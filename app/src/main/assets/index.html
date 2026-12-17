@@ -125,7 +125,8 @@ body{padding-bottom:128px}
 <option value="English">English Medium</option><option value="Urdu">Urdu Medium</option><option value="Both">Bilingual (Urdu + English)</option></select></div>
 <div><label>Unlock Code (locked chapters)</label><input id="unlock" placeholder="Enter code to unlock all"></div></div>
 <button class="alt" onclick="tryUnlock()">🔓 Unlock All Chapters</button>
-<div class="grid" id="chapters" style="margin-top:16px"></div></div>
+<div class="grid" id="chapters" style="margin-top:16px"></div>
+<button onclick="continueChapters()">✔ Continue — Selected Chapters ke Sawal Dikhao</button></div>
 <div class="step panel" id="pickStep" style="display:none">
 <h2 class="sec" style="margin-top:0">4. Pick Questions (Pick &amp; Drop)</h2>
 <p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks update at the top.</p>
@@ -213,6 +214,7 @@ const $=id=>document.getElementById(id);
 const uniq=a=>[...new Set(a)];
 const MARKS={mcq:1,short:2,long:8,quick_check:2};
 let selClass=null,selSubject=null,selChapter='',selType='mcq',unlocked=false;
+const selChapters=new Set();
 const sessionUnlocked=new Set(); let pendingChapter=null;
 const picked=new Map();
 setTimeout(()=>$('splash').classList.add('hide'),2300);
@@ -226,7 +228,7 @@ function classCards(){
     <div class="big">${c}</div><div>Class ${c}</div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
 }
 function pickClass(c){
-  selClass=c;selSubject=null;selChapter='';classCards();
+  selClass=c;selSubject=null;selChapter='';selChapters.clear();classCards();
   const ALL={'9':['ICT','Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat','Pakistan Studies'],
   '10':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat','Pakistan Studies'],
   '11':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat'],
@@ -254,7 +256,7 @@ function mediumPool(){
 }
 function pickSubject(s){
   if(!BANK.some(q=>q.class==selClass&&q.subject==s))return;
-  selSubject=s;selChapter='';
+  selSubject=s;selChapter='';selChapters.clear();
   const meds=uniq(BANK.filter(q=>q.class==selClass&&q.subject==s).map(q=>q.medium));
   if(meds.length==1)$('medium').value=meds[0];
   refreshChapters();
@@ -265,11 +267,13 @@ $('medium').addEventListener('change',()=>{selChapter='';refreshChapters()});
 function refreshChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
-  $('chapters').innerHTML=chapters.map((q,idx)=>{
+  const allCard=`<div class="card ${selChapters.size==chapters.length&&chapters.length?'sel':''}" onclick="pickAllChapters()">
+    <div class="big">★</div><div><b>All Chapters</b></div><small>Full Book • ${f.length.toLocaleString()} questions</small></div>`;
+  $('chapters').innerHTML=allCard+chapters.map((q,idx)=>{
     const n=f.filter(x=>x.chapter_no==q.chapter_no).length;
     const name=q.chapter.replace(/^(Chapter|Ch#|باب|سبق( نمبر)?)\s*\d+[:：—-]?\s*/,'');
     const locked=idx>0&&!unlocked&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
-    return `<div class="card ${selChapter==q.chapter_no?'sel':''}" onclick="pickChapter(${q.chapter_no},${locked})">
+    return `<div class="card ${selChapters.has(q.chapter_no)?'sel':''}" onclick="pickChapter(${q.chapter_no},${locked})">
     ${idx==0?'<span class="free">FREE</span>':''}${locked?'<span class="lock">🔒</span>':(idx>0?'<span class="lock">🔓</span>':'')}
     <div class="big">${q.chapter_no}</div><div><b>${esc(name)}</b></div><small>${n} questions${locked?' • Locked':''}</small></div>`}).join('');
 }
@@ -279,12 +283,31 @@ function tryUnlock(){
 }
 function pickChapter(no,locked){
   if(locked){pendingChapter=no;startRewardAd();return}
-  selChapter=no;refreshChapters();renderTabs();renderList();
+  if(selChapters.has(no))selChapters.delete(no);else selChapters.add(no);
+  selChapter=no;refreshChapters();
+}
+function pickAllChapters(){
+  const f=mediumPool();
+  const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
+  const allSelected=chapters.every((q,idx)=>idx==0||unlocked||sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no)||selChapters.has(q.chapter_no));
+  if(selChapters.size==chapters.length){selChapters.clear();refreshChapters();return}
+  // locked chapters need ad/premium; select free+unlocked, warn about locked
+  let lockedCount=0;
+  chapters.forEach((q,idx)=>{
+    const locked=idx>0&&!unlocked&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
+    if(locked)lockedCount++;else selChapters.add(q.chapter_no);
+  });
+  refreshChapters();
+  if(lockedCount)alert(lockedCount+' chapters locked hain — ad dekh kar ya Premium se unlock karen. Baaki select ho gaye hain.');
+}
+function continueChapters(){
+  if(!selChapters.size){alert('Pehle kam az kam ek chapter select karen');return}
+  renderTabs();renderList();
   $('pickStep').style.display='block';$('setup').style.display='block';
   $('pickStep').scrollIntoView({behavior:'smooth'});
 }
 const TYPES=[['mcq','MCQs'],['short','Short Questions'],['long','Long Questions'],['quick_check','Quick Check']];
-function chapterPool(){return mediumPool().filter(q=>q.chapter_no==selChapter)}
+function chapterPool(){return mediumPool().filter(q=>selChapters.has(q.chapter_no))}
 function renderTabs(){
   const p=chapterPool();
   $('typeTabs').innerHTML=TYPES.map(([t,label])=>{
@@ -437,7 +460,7 @@ function startRewardAd(){
 }
 function unlockChapter(no){
   sessionUnlocked.add(selClass+'-'+selSubject+'-'+no);
-  refreshChapters();pickChapter(no,false);
+  selChapters.add(no);refreshChapters();
 }
 function navGo(el,where){
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
