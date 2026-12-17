@@ -431,7 +431,9 @@ contact:`<h2>Contact Us</h2>
 <p>We would love to hear from you — suggestions, new subjects, chapter requests, or unlock codes.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>Tap the number to chat with us on WhatsApp.</p>`};
-function showPage(name){toggleMenu(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex'}
+function showPage(name){toggleMenu(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex';
+  if(name=='privacy'){fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/privacy.html',{cache:'no-store'})
+    .then(r=>r.ok?r.text():'').then(t=>{if(t){const d=new DOMParser().parseFromString(t,'text/html');$('pageContent').innerHTML=d.body.innerHTML}}).catch(()=>{})}}
 function shareApp(){toggleMenu(false);const data={title:'Paper Generator',text:'Paper Generator app — chapter-wise papers for Classes 9-12, Urdu + English',url:location.href};
 if(navigator.share)navigator.share(data);else alert('Copy this link to share: '+location.href)}
 let adReady=false,adLoading=false;
