@@ -183,9 +183,6 @@ body{padding-bottom:128px}
 <a onclick="navGo(this,'premium')"><span>👑</span>Premium</a>
 <a onclick="toggleMenu(true)"><span>☰</span>Menu</a>
 </nav>
-<div id="bannerAd" onclick="showInterstitial()" style="cursor:pointer;background:linear-gradient(90deg,#1a73e8,#34a853);color:#fff;font-weight:700">
-<span style="background:#fbbc04;color:#000;padding:2px 7px;border-radius:4px;margin-right:8px;font-size:11px">Ad</span>
-Google Test Ad — Banner 320×50 &nbsp;▶</div>
 <div id="adModal"><div id="adBox">
 <div style="font-size:52px">🎬</div>
 <h2 style="font-family:Georgia,serif;color:#f3d98a">Watch Ad to Unlock</h2>
@@ -565,6 +562,6 @@ generate=function(){_gen();
     img.style.cssText='width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px';
     $('paper').prepend(img)}
 };
-if(window.AndroidAds){$('bannerAd').style.display='none';document.body.style.paddingBottom='70px'}
+document.body.style.paddingBottom='70px'
 classCards();updateTray();calcTotal();
 </script></body></html>
