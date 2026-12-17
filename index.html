@@ -273,7 +273,7 @@ function refreshChapters(){
   $('chapters').innerHTML=allCard+chapters.map((q,idx)=>{
     const n=f.filter(x=>x.chapter_no==q.chapter_no).length;
     const name=q.chapter.replace(/^(Chapter|Ch#|باب|سبق( نمبر)?)\s*\d+[:：—-]?\s*/,'');
-    const locked=idx>0&&!unlocked&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
+    const locked=idx>0&&!premiumFor(selClass)&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
     return `<div class="card ${selChapters.has(q.chapter_no)?'sel':''}" onclick="pickChapter(${q.chapter_no},${locked})">
     ${idx==0?'<span class="free">FREE</span>':''}${locked?'<span class="lock">🔒</span>':(idx>0?'<span class="lock">🔓</span>':'')}
     <div class="big">${q.chapter_no}</div><div><b>${esc(name)}</b></div><small>${n} questions${locked?' • Locked':''}</small></div>`}).join('');
@@ -287,6 +287,14 @@ function pickChapter(no,locked){
   if(selChapters.has(no))selChapters.delete(no);else selChapters.add(no);
   selChapter=no;refreshChapters();
 }
+function premiumFor(c){
+  const pkg=localStorage.getItem('pgPremium')||'';
+  if(!pkg)return unlocked;
+  if(pkg.includes('Both'))return true;
+  if(pkg.includes('Matric'))return c=='9'||c=='10';
+  if(pkg.includes('Inter'))return c=='11'||c=='12';
+  return unlocked;
+}
 function pickAllChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
@@ -295,7 +303,7 @@ function pickAllChapters(){
   // locked chapters need ad/premium; select free+unlocked, warn about locked
   let lockedCount=0;
   chapters.forEach((q,idx)=>{
-    const locked=idx>0&&!unlocked&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
+    const locked=idx>0&&!premiumFor(selClass)&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
     if(locked)lockedCount++;else selChapters.add(q.chapter_no);
   });
   refreshChapters();
