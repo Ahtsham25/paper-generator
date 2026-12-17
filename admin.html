@@ -10,23 +10,80 @@ button{background:linear-gradient(180deg,#f2d98c,#c9962e);font-weight:700;cursor
 small{color:#bcd}</style></head><body>
 <header><h1>🛠 PG Admin Panel</h1><small>صرف مالک کے لیے — Paper Generator</small></header>
 <main>
+<div class="card"><h2>🔐 Owner Login (Firebase)</h2>
+<label>Owner Gmail</label><input id="ogmail" placeholder="owner@gmail.com">
+<label>Password</label><input id="opass" type="password" placeholder="Password">
+<button onclick="ownerLogin()">Login</button>
+<small id="ostatus">Buyer register karne se pehle apne Firebase wale Gmail se login karen. Pehli dafa account ban jayega, verification email aayegi — link daba kar dobara login karen.</small></div>
 <div class="card"><h2>👑 Premium Buyer Register</h2>
 <label>Buyer Gmail</label><input id="gmail" placeholder="buyer@gmail.com">
 <label>Package</label><select id="pkg"><option>Matric (9+10)</option><option>Inter (11+12)</option><option>Both</option></select>
 <label>Plan</label><select id="plan"><option>1 Month — Rs 500</option><option>3 Months — Rs 1,000</option><option>1 Year — Rs 4,000</option></select>
 <button onclick="save()">Register Buyer</button>
-<small>ابھی یہ فہرست اسی موبائل میں محفوظ ہوتی ہے۔ Firebase لگنے پر یہی پینل آن لائن اکاؤنٹ فعال کرے گا۔</small></div>
+<small>Register دبانے سے buyer کا Premium Firebase پر فوراً فعال ہو جائے گا۔</small></div>
 <div class="card"><h2>📋 Registered Buyers</h2><div id="list"></div></div>
 <div class="card"><h2>📊 App Status</h2><div id="status">Loading…</div></div>
 </main>
 <script>
-function buyers(){try{return JSON.parse(localStorage.getItem('pgBuyers')||'[]')}catch(e){return[]}}
-function render(){const b=buyers();document.getElementById('list').innerHTML=b.length?b.map((x,i)=>
-`<p><b>${x.gmail}</b><br>${x.pkg} • ${x.plan}<br><small>${x.date}</small> <button style="width:auto;padding:4px 12px" onclick="del(${i})">Delete</button></p>`).join(''):'<small>ابھی کوئی buyer register نہیں</small>'}
-function save(){const g=document.getElementById('gmail').value.trim();if(!g)return alert('Gmail likhen');
-const b=buyers();b.unshift({gmail:g,pkg:document.getElementById('pkg').value,plan:document.getElementById('plan').value,date:new Date().toLocaleString()});
-localStorage.setItem('pgBuyers',JSON.stringify(b));render();alert('Register ho gaya: '+g)}
-function del(i){const b=buyers();b.splice(i,1);localStorage.setItem('pgBuyers',JSON.stringify(b));render()}
+const FB_KEY='AIzaSyDPwJL1g4LDm2lINYUooTQ_HX7PlJ1Ytl8',FB_PROJ='paper-generator-c5975';
+let oToken=localStorage.getItem('pgOwnerToken')||'';
+const $=id=>document.getElementById(id);
+async function fbAuth(email,pass,signup){
+  const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:'+(signup?'signUp':'signInWithPassword')+'?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,returnSecureToken:true})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||'Auth error');return d;
+}
+async function ownerLogin(){
+  const email=$('ogmail').value.trim().toLowerCase(),pass=$('opass').value;
+  if(!email.includes('@')||pass.length<6)return alert('Owner Gmail aur kam az kam 6 haroof ka password likhen');
+  try{
+    let auth;
+    try{auth=await fbAuth(email,pass,false)}
+    catch(e){ try{auth=await fbAuth(email,pass,true)}catch(e2){throw new Error(/EMAIL_EXISTS/.test(e2.message)?'Password ghalat hai':e2.message)} }
+    const lr=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:auth.idToken})});
+    const ld=await lr.json();
+    if(!(ld.users&&ld.users[0]&&ld.users[0].emailVerified)){
+      await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'VERIFY_EMAIL',idToken:auth.idToken})});
+      $('ostatus').textContent='Verification email bheji hai: '+email+' — email mein link dabayen, phir dobara Login karen.';
+      return;
+    }
+    oToken=auth.idToken;localStorage.setItem('pgOwnerToken',oToken);localStorage.setItem('pgOwnerGmail',email);
+    $('ostatus').textContent='Login ho gaya: '+email;
+    loadBuyers();
+  }catch(e){alert('Login nahi hua: '+e.message)}
+}
+function fsUrl(g){return 'https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users'+(g?'/'+encodeURIComponent(g):'')}
+async function save(){
+  const g=$('gmail').value.trim().toLowerCase();
+  if(!g.includes('@'))return alert('Buyer ka Gmail likhen');
+  if(!oToken)return alert('Pehle Owner Login karen');
+  const plan=$('plan').value,months=plan.startsWith('1 Month')?1:plan.startsWith('3 Months')?3:12;
+  const exp=new Date();exp.setMonth(exp.getMonth()+months);
+  const expiry=exp.toISOString().slice(0,10);
+  const r=await fetch(fsUrl(g),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},
+    body:JSON.stringify({fields:{package:{stringValue:$('pkg').value},plan:{stringValue:plan},expiry:{stringValue:expiry},device:{stringValue:''}}})});
+  if(!r.ok){const d=await r.json();return alert('Register nahi hua: '+((d.error&&d.error.message)||r.status)+'\nFirestore Rules lagaye hain?')}
+  alert('Premium active ho gaya: '+g+'\nExpiry: '+expiry);
+  loadBuyers();
+}
+async function loadBuyers(){
+  if(!oToken){$('list').innerHTML='<small>Owner login ke baad buyers ki list aayegi</small>';return}
+  const r=await fetch(fsUrl('')+'?pageSize=200',{headers:{Authorization:'Bearer '+oToken}});
+  if(!r.ok){$('list').innerHTML='<small>List nahi aayi — Firestore Rules check karen</small>';return}
+  const d=await r.json(),docs=d.documents||[];
+  $('list').innerHTML=docs.length?docs.map(doc=>{
+    const g=decodeURIComponent(doc.name.split('/').pop()),f=doc.fields||{};
+    const v=k=>f[k]&&f[k].stringValue||'';
+    return `<p><b>${g}</b><br>${v('package')} • ${v('plan')}<br><small>Expiry: ${v('expiry')} • Device: ${v('device')?'bandha hua':'abhi nahi'}</small> <button style="width:auto;padding:4px 12px" onclick="del('${g}')">Delete</button> <button style="width:auto;padding:4px 12px" onclick="resetDevice('${g}')">Device Reset</button></p>`;
+  }).join(''):'<small>ابھی کوئی buyer register نہیں</small>';
+}
+async function del(g){if(!confirm(g+' ka premium band kar dun?'))return;
+  await fetch(fsUrl(g),{method:'DELETE',headers:{Authorization:'Bearer '+oToken}});loadBuyers();}
+async function resetDevice(g){
+  await fetch(fsUrl(g)+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},
+    body:JSON.stringify({fields:{device:{stringValue:''}}})});
+  alert('Device reset ho gaya: '+g);loadBuyers();}
+if(localStorage.getItem('pgOwnerGmail'))$('ogmail').value=localStorage.getItem('pgOwnerGmail');
+loadBuyers();
 render();
 fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/question-bank.json',{cache:'no-store'})
 .then(r=>r.json()).then(b=>{document.getElementById('status').innerHTML=
