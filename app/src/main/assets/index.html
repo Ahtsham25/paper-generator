@@ -233,10 +233,10 @@ function classCards(){
 }
 function pickClass(c){
   selClass=c;selSubject=null;picked.clear();updateTray();selChapter='';selChapters.clear();classCards();
-  const ALL={'9':['ICT','Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat','Pakistan Studies'],
-  '10':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat','Pakistan Studies'],
-  '11':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat'],
-  '12':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat']};
+  const ALL={'9':['ICT','Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat','Tarjuma-tul-Quran'],
+  '10':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Pakistan Studies','Tarjuma-tul-Quran'],
+  '11':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Islamiyat','Tarjuma-tul-Quran'],
+  '12':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Pakistan Studies','Tarjuma-tul-Quran']};
   let have=uniq(BANK.filter(q=>q.class==c).map(q=>q.subject));
   let subs=[...have,...ALL[c].filter(x=>!have.includes(x))];
   $('subjects').innerHTML=subs.map(s=>{
