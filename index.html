@@ -161,6 +161,7 @@ body{padding-bottom:128px}
 <h2 class="sec" style="margin-top:0">👑 Premium Plans</h2>
 <p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b>, bina ad ke. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
 <label>Your Gmail</label><input id="gmail" type="email" placeholder="you@gmail.com">
+<label>Password (apna password banayen)</label><input id="gpass" type="password" placeholder="Password">
 <label>Package Select Karen (ek se zyada bhi pick kar sakte hain)</label>
 <div class="grid">
 <label class="plan" style="cursor:pointer"><input type="checkbox" class="pkg" value="Matric (Class 9+10)" checked onchange="calcTotal()" style="width:auto"> 🎓 <b>Matric</b><br><small>Class 9 + 10</small></label>
@@ -512,11 +513,38 @@ function buyPlan(plan,price){
   const msg=encodeURIComponent(`Assalam o Alaikum! Main Paper Generator Premium kharidna chahta hun.\nPackage: ${pkgs.join(' + ')}\nPlan: ${plan}\nTotal: Rs ${total}\nMera Gmail: ${gmail}`);
   window.open('https://wa.me/923087179003?text='+msg,'_blank');
 }
-function gmailLogin(){
-  const gmail=$('gmail').value.trim();
-  if(!gmail.includes('@')){alert('Pehle apna Gmail likhen');return}
-  localStorage.setItem('pgGmail',gmail);
-  alert('Gmail save ho gaya: '+gmail+'\nPremium activate hone par saare chapters unlock ho jayenge.');
+const FB_KEY='AIzaSyDPwJL1g4LDm2lINYUooTQ_HX7PlJ1Ytl8',FB_PROJ='paper-generator-c5975';
+function deviceId(){let d=localStorage.getItem('pgDevice');if(!d){d='dev-'+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem('pgDevice',d)}return d}
+async function fbAuth(email,pass,signup){
+  const url='https://identitytoolkit.googleapis.com/v1/accounts:'+(signup?'signUp':'signInWithPassword')+'?key='+FB_KEY;
+  const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,returnSecureToken:true})});
+  const d=await r.json();if(!r.ok)throw new Error(d.error&&d.error.message||'Auth error');return d;
+}
+async function gmailLogin(){
+  const gmail=$('gmail').value.trim().toLowerCase(),pass=$('gpass').value;
+  if(!gmail.includes('@')||pass.length<6){alert('Gmail aur kam az kam 6 haroof ka password likhen');return}
+  try{
+    let auth;
+    try{auth=await fbAuth(gmail,pass,false)}catch(e){auth=await fbAuth(gmail,pass,true)}
+    localStorage.setItem('pgGmail',gmail);localStorage.setItem('pgToken',auth.idToken);
+    await checkPremium(gmail,auth.idToken);
+  }catch(e){alert('Login nahi hua: '+e.message)}
+}
+async function checkPremium(gmail,token){
+  const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(gmail);
+  const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok){alert('Login ho gaya: '+gmail+'\nAbhi premium active nahi hai. Kharidne ke liye WhatsApp par rabta karen.');return}
+  const d=await r.json(),f=d.fields||{};
+  const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
+  if(expiry&&new Date(expiry)<new Date()){alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
+  if(dev&&dev!=deviceId()){alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
+  if(!dev){
+    await fetch(url+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
+      body:JSON.stringify({fields:{device:{stringValue:deviceId()}}})});
+  }
+  unlocked=true;localStorage.setItem('pgPremium',pkg);
+  alert('👑 Premium active hai! Package: '+pkg+'\nSaare chapters unlock ho gaye, bina ad ke.');
+  refreshChapters();
 }
 // Anti-leak: block copy, right-click, long-press save
 document.addEventListener('contextmenu',e=>e.preventDefault());
