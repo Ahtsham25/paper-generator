@@ -173,7 +173,7 @@ body{padding-bottom:128px}
 <div class="plan"><div>3 Months</div><div class="price">Rs 1,000</div><small>per package</small><button onclick="buyPlan('3 Months',1000)">Buy</button></div>
 <div class="plan"><div>1 Year</div><div class="price">Rs 4,000</div><small>per package</small><button onclick="buyPlan('1 Year',4000)">Buy</button></div>
 </div>
-<button class="alt" onclick="gmailLogin()">🔐 Login with Gmail</button>
+<button class="alt" onclick="gmailLogin()">🔐 Login with Gmail</button><p id="loginStatus" style="color:#f3d98a;font-weight:700"></p>
 <p style="color:#bcd"><small>Login ke baad aapka premium plan aapke Gmail account se juda rahega. Payment aur activation WhatsApp par hoga.</small></p>
 </div>
 <div id="paperWrap"><div id="paper" class="a4"></div></div>
@@ -289,6 +289,8 @@ function pickChapter(no,locked){
 }
 function premiumFor(c){
   const pkg=localStorage.getItem('pgPremium')||'';
+  const exp=localStorage.getItem('pgPremiumExpiry')||'';
+  if(pkg&&exp&&new Date(exp)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');return unlocked}
   if(!pkg)return unlocked;
   if(pkg.includes('Both'))return true;
   if(pkg.includes('Matric'))return c=='9'||c=='10';
@@ -530,28 +532,38 @@ async function fbAuth(email,pass,signup){
 }
 async function gmailLogin(){
   const gmail=$('gmail').value.trim().toLowerCase(),pass=$('gpass').value;
-  if(!gmail.includes('@')||pass.length<6){alert('Gmail aur kam az kam 6 haroof ka password likhen');return}
+  if(!gmail.includes('@')||pass.length<6){$('loginStatus').textContent='Gmail aur kam az kam 6 haroof ka password likhen';return}
   try{
     let auth;
-    try{auth=await fbAuth(gmail,pass,false)}catch(e){auth=await fbAuth(gmail,pass,true)}
+    try{auth=await fbAuth(gmail,pass,false)}
+    catch(e){try{auth=await fbAuth(gmail,pass,true)}catch(e2){throw new Error(/EMAIL_EXISTS/.test(e2.message)?'Password ghalat hai':e2.message)}}
+    // Firestore rules sirf verified Gmail ko apna premium record parhne dete hain,
+    // is liye pehle verification email bhejna zaroori hai
+    const lr=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:lookup?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({idToken:auth.idToken})});
+    const ld=await lr.json();
+    if(!(ld.users&&ld.users[0]&&ld.users[0].emailVerified)){
+      await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'VERIFY_EMAIL',idToken:auth.idToken})});
+      alert('Verification email bheji hai: '+gmail+'\nApne Gmail mein ja kar link dabayen, phir yahan dobara Login karen. Us ke baad premium active ho jayega.');
+      return;
+    }
     localStorage.setItem('pgGmail',gmail);localStorage.setItem('pgToken',auth.idToken);
     await checkPremium(gmail,auth.idToken);
-  }catch(e){alert('Login nahi hua: '+e.message)}
+  }catch(e){$('loginStatus').textContent='Login nahi hua: '+e.message}
 }
 async function checkPremium(gmail,token){
   const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(gmail);
   const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok){alert('Login ho gaya: '+gmail+'\nAbhi premium active nahi hai. Kharidne ke liye WhatsApp par rabta karen.');return}
+  if(!r.ok){$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
   const d=await r.json(),f=d.fields||{};
   const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
-  if(expiry&&new Date(expiry)<new Date()){alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
-  if(dev&&dev!=deviceId()){alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
+  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
+  if(dev&&dev!=deviceId()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
   if(!dev){
     await fetch(url+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify({fields:{device:{stringValue:deviceId()}}})});
   }
-  unlocked=true;localStorage.setItem('pgPremium',pkg);
-  alert('👑 Premium active hai! Package: '+pkg+'\nSaare chapters unlock ho gaye, bina ad ke.');
+  unlocked=true;localStorage.setItem('pgPremium',pkg);localStorage.setItem('pgPremiumExpiry',expiry);
+  $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+' — Saare chapters unlock ho gaye.';
   refreshChapters();
 }
 // Anti-leak: block copy, right-click, long-press save
@@ -589,10 +601,6 @@ function doSearch(){
     `<div style="border-bottom:1px solid #dde;padding:10px 0"><b>Class ${q.class} ${esc(q.subject)}</b> — ${esc(q.chapter)}<br>${esc(q.question)}</div>`).join('')
     :'<p>Koi sawal nahi mila.</p>';
 }
-PAGES.admin=`<h2>🛠 Admin Panel</h2>
-<p>Yeh panel sirf owner ke liye hai. Firebase lagne ke baad yahan buyers ki list, plan expiry, device reset aur account band karne ke options aayenge.</p>
-<p><b>Abhi ke liye:</b> Premium kharidari WhatsApp (03087179003) par aayegi — buyer ka Gmail, package aur plan wahan milega. Register mein likh kar rakhen: Gmail, Matric/Inter, shuru ki tareekh, khatam ki tareekh.</p>
-<p><b>Firebase setup ke liye chahiye:</b> aapka Google account, phir main step-by-step project, login, database aur device lock lagwa dunga.</p>`;
 const _gen=generate;
 generate=function(){_gen();
   if(logoData){const img=document.createElement('img');img.src=logoData;
