@@ -8,6 +8,9 @@ import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
+import android.webkit.WebResourceRequest;
+import android.content.Intent;
+import android.net.Uri;
 import android.widget.LinearLayout;
 import android.os.Handler;
 import android.os.Looper;
@@ -97,7 +100,23 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                String url = request.getUrl().toString();
+                if (url.startsWith("http://") || url.startsWith("https://")) {
+                    // wa.me and other external links open in their app/browser
+                    if (url.contains("wa.me") || url.contains("whatsapp")) {
+                        try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); return true; }
+                        catch (Exception e) { return false; }
+                    }
+                    return false;
+                }
+                // whatsapp://, tel:, mailto: etc. open in the right app
+                try { startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(url))); }
+                catch (Exception e) { /* app not installed */ }
+                return true;
+            }
+        });
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
         webView.evaluateJavascript(
