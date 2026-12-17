@@ -1,0 +1,35 @@
+<!DOCTYPE html><html lang="ur"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>PG Admin Panel</title>
+<style>body{margin:0;font-family:Georgia,serif;background:#06162e;color:#fff}
+header{padding:18px;background:#04122a;border-bottom:2px solid #d4af37}
+h1{margin:0;color:#f2d98c}main{padding:18px;max-width:700px;margin:auto}
+.card{background:#0b2a52;border:1px solid #d4af37;border-radius:14px;padding:16px;margin:14px 0}
+input,select,button{width:100%;padding:12px;margin:6px 0;border-radius:10px;border:1px solid #d4af37;font-size:16px;box-sizing:border-box}
+button{background:linear-gradient(180deg,#f2d98c,#c9962e);font-weight:700;cursor:pointer}
+small{color:#bcd}</style></head><body>
+<header><h1>🛠 PG Admin Panel</h1><small>صرف مالک کے لیے — Paper Generator</small></header>
+<main>
+<div class="card"><h2>👑 Premium Buyer Register</h2>
+<label>Buyer Gmail</label><input id="gmail" placeholder="buyer@gmail.com">
+<label>Package</label><select id="pkg"><option>Matric (9+10)</option><option>Inter (11+12)</option><option>Both</option></select>
+<label>Plan</label><select id="plan"><option>1 Month — Rs 500</option><option>3 Months — Rs 1,000</option><option>1 Year — Rs 4,000</option></select>
+<button onclick="save()">Register Buyer</button>
+<small>ابھی یہ فہرست اسی موبائل میں محفوظ ہوتی ہے۔ Firebase لگنے پر یہی پینل آن لائن اکاؤنٹ فعال کرے گا۔</small></div>
+<div class="card"><h2>📋 Registered Buyers</h2><div id="list"></div></div>
+<div class="card"><h2>📊 App Status</h2><div id="status">Loading…</div></div>
+</main>
+<script>
+function buyers(){try{return JSON.parse(localStorage.getItem('pgBuyers')||'[]')}catch(e){return[]}}
+function render(){const b=buyers();document.getElementById('list').innerHTML=b.length?b.map((x,i)=>
+`<p><b>${x.gmail}</b><br>${x.pkg} • ${x.plan}<br><small>${x.date}</small> <button style="width:auto;padding:4px 12px" onclick="del(${i})">Delete</button></p>`).join(''):'<small>ابھی کوئی buyer register نہیں</small>'}
+function save(){const g=document.getElementById('gmail').value.trim();if(!g)return alert('Gmail likhen');
+const b=buyers();b.unshift({gmail:g,pkg:document.getElementById('pkg').value,plan:document.getElementById('plan').value,date:new Date().toLocaleString()});
+localStorage.setItem('pgBuyers',JSON.stringify(b));render();alert('Register ho gaya: '+g)}
+function del(i){const b=buyers();b.splice(i,1);localStorage.setItem('pgBuyers',JSON.stringify(b));render()}
+render();
+fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/question-bank.json',{cache:'no-store'})
+.then(r=>r.json()).then(b=>{document.getElementById('status').innerHTML=
+`Total Questions: <b>${b.length.toLocaleString()}</b><br>Class 9: ${b.filter(q=>q.class=='9').length.toLocaleString()}<br>Class 10: ${b.filter(q=>q.class=='10').length.toLocaleString()}`})
+.catch(()=>document.getElementById('status').textContent='Internet nahi hai');
+</script></body></html>
