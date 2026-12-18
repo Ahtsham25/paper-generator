@@ -351,7 +351,9 @@ let selClass=null,selSubject=null,selChapter='',selType='mcq',unlocked=false;
 const selChapters=new Set();
 const sessionUnlocked=new Set(); let pendingChapter=null;
 const picked=new Map();
-setTimeout(()=>$('splash').classList.add('hide'),2300);
+// Splash 5 second: is doran ads (banner/interstitial/rewarded/app-open)
+// background mein load hote hain. Premium users ko koi ad load nahi hota.
+setTimeout(()=>$('splash').classList.add('hide'),5000);
 $('count').textContent=MANIFEST.total.toLocaleString()+' questions • Classes 9–12';
 const ICONS={'Physics':'⚛️','Chemistry':'🧪','Biology':'🧬','Mathematics':'➗','Computer Science & Entrepreneurship':'💻','Computer Science':'💻','ICT':'🖥️','English':'📖','Urdu':'📜','Islamiyat':'🕌'};
 function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
