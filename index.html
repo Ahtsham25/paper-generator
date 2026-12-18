@@ -56,12 +56,12 @@ button.alt{background:transparent;color:#f3d98a;border:2px solid #d4af37}
 #paper{background:#fff;color:#111;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 #paper.a4{width:100%;max-width:210mm;min-height:auto;padding:14px;box-sizing:border-box}
 @media(min-width:700px){#paper.a4{padding:10mm;min-height:297mm}}
-#paper.landscape{display:flex;gap:0;max-width:none;align-items:stretch;page:landscape}
-#paper.landscape .cutLine{border-left:2px dashed #000;margin:0 10px;flex:0 0 0}
-#paper.landscape .twoCol{flex:1 1 0;min-width:0;overflow-wrap:break-word}
-#paper.landscape .opts{grid-template-columns:1fr 1fr}
-@media(max-width:699px){#paper.landscape{padding:8px}#paper.landscape .cutLine{margin:0 5px}#paper.landscape .opts{grid-template-columns:1fr;margin-left:10px}#paper.landscape .meta{gap:2px}}
-@media print{#paper.landscape{flex-direction:row;width:100%!important}#paper.landscape .twoCol{flex:1 1 0}}
+#paper.landscape{display:flex;gap:0;max-width:none;align-items:stretch}
+#paper.landscape .cutLine{border-left:2px dashed #000;margin:0 10px}
+.pageBreak{text-align:center;color:#888;border-top:2px dashed #bbb;margin:18px 0;padding-top:8px;font-size:13px}
+@media print{.pageBreak{display:none}#pageCount{display:none}}
+#paper.landscape .twoCol{flex:1;min-width:0}
+@media print{#paper.landscape{flex-direction:row}}
 #paper h2{text-align:center;margin:2px;font-family:Georgia,serif;font-weight:800}
 .meta{display:flex;justify-content:space-between;border-top:2.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin:8px 0;font-weight:700;flex-wrap:wrap;gap:8px}
 .q{margin:4px 0;line-height:1.45}
@@ -418,14 +418,35 @@ function generate(){
     ? '<div class="twoCol">'+full+'</div><div class="cutLine"></div><div class="twoCol">'+full+'</div>'
     : full;
   $('paperWrap').style.display='block';
+  paginatePaper(ver);
   $('paperWrap').scrollIntoView({behavior:'smooth'});
   genCount++; if(genCount%2==0) setTimeout(showInterstitial,600);
+}
+function paginatePaper(ver){
+  const paper=$('paper'); if(!paper)return;
+  const old=document.getElementById('pageCount'); if(old)old.remove();
+  paper.querySelectorAll('.pageBreak').forEach(e=>e.remove());
+  const pageH=ver=='landscape'?794:1123; // A4 px at 96dpi approx
+  let y=0,count=1;
+  const kids=[...paper.querySelectorAll('.q, h3, table, .twoCol')];
+  kids.forEach(el=>{
+    const h=el.offsetHeight||0;
+    if(y+h>pageH && y>0){
+      const br=document.createElement('div'); br.className='pageBreak';
+      br.textContent='— Page '+(++count)+' —';
+      el.parentNode.insertBefore(br,el); y=h;
+    } else y+=h;
+  });
+  const info=document.createElement('div'); info.id='pageCount';
+  info.style.cssText='text-align:center;font-weight:700;color:#c9a227;margin:10px 0';
+  info.textContent='Total Pages: '+count;
+  paper.parentNode.insertBefore(info,paper);
 }
 function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none'}
 const PAGES={
 about:`<h2>About Us</h2>
 <p><b>Paper Generator</b> is an educational app for teachers, students, schools and academies in Pakistan. It helps you create chapter-wise test papers for Classes 9, 10, 11 and 12 in Urdu medium, English medium, or bilingual format.</p>
-<p>Features: named chapters for every subject, Pick &amp; Drop question selection, separate MCQ / Short / Long / Quick Check sections, live marks counter, institute name on the paper, A4 paper in Standard, Table, Spacious and Landscape Double versions (the same paper printed twice side by side on one landscape sheet, to save paper), adjustable font size, and print / save as PDF.</p>
+<p>Features: named chapters for every subject, Pick &amp; Drop question selection, separate MCQ / Short / Long / Quick Check sections, live marks counter, institute name on the paper, A4 paper in Standard, Table and Spacious versions, adjustable font size, and print / save as PDF.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>For questions, suggestions, or to unlock all chapters, contact us on WhatsApp.</p>`,
 how:`<h2>How to Use</h2>
@@ -515,7 +536,8 @@ function renderSaved(){
 function openSaved(i){
   const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
   const paper=$('paper');paper.innerHTML=saved[i].html;paper.style.fontSize=saved[i].fs;paper.className=saved[i].rtl;
-  $('paperWrap').style.display='block';$('paperWrap').scrollIntoView({behavior:'smooth'});
+  $('paperWrap').style.display='block';
+  paginatePaper(ver);$('paperWrap').scrollIntoView({behavior:'smooth'});
 }
 function deleteSaved(i){
   const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
