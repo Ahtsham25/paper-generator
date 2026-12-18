@@ -431,8 +431,10 @@ function generate(){
   openPreview(); paginatePaper(ver);
   genCount++; if(genCount%2==0) setTimeout(showInterstitial,600);
 }
-function renderMathIn(el){
+function renderMathIn(el,tries){
   if(!el)return;
+  tries=tries||0;
+  if(!window.renderMathInElement && tries<20){setTimeout(()=>renderMathIn(el,tries+1),300);return}
   if(window.renderMathInElement){
     renderMathInElement(el,{delimiters:[
       {left:'$$',right:'$$',display:true},
