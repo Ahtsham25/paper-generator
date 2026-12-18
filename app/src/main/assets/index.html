@@ -178,9 +178,9 @@ body{padding-bottom:128px}
 <span class="chip" id="trayCount">0 Questions</span><span class="chip" id="trayDetail">MCQ 0 • Short 0 • Long 0 • Quick 0</span>
 <button class="alt" style="width:auto;margin:0;padding:8px 16px" onclick="clearPicks()">Clear</button></div>
 <main>
-<div class="step"><h2 class="sec">1. Select Class</h2><div class="grid" id="classes"></div></div>
-<div class="step" id="subjectStep" style="display:none"><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
-<div class="step" id="chapterStep" style="display:none"><h2 class="sec">3. Select Chapter</h2>
+<div class="step" id="classStep"><h2 class="sec">1. Select Class</h2><div class="grid" id="classes"></div></div>
+<div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="showFlowStep('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
+<div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="showFlowStep('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
 <div class="row"><div><label>Language / Medium</label><select id="medium">
 <option value="English">English Medium</option><option value="Urdu">Urdu Medium</option><option value="Both">Bilingual (Urdu + English)</option></select></div>
 <div><label>Unlock Code (locked chapters)</label><input id="unlock" placeholder="Enter code to unlock all"></div></div>
@@ -188,7 +188,8 @@ body{padding-bottom:128px}
 <div class="grid" id="chapters" style="margin-top:16px"></div>
 <button onclick="continueChapters()">✔ Continue — Selected Chapters ke Sawal Dikhao</button></div>
 <div class="step panel" id="pickStep" style="display:none">
-<h2 class="sec" style="margin-top:0">4. Pick Questions (Pick &amp; Drop)</h2>
+<button class="alt" style="margin-top:0" onclick="showFlowStep('chapter')">← Back — Chapters</button>
+<h2 class="sec">4. Pick Questions (Pick &amp; Drop)</h2>
 <p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks update at the top.</p>
 <div class="tabs" id="typeTabs"></div>
 <div class="row"><div><label>Auto Pick Count</label><input id="autoN" type="number" value="10" min="1"></div>
@@ -202,9 +203,11 @@ body{padding-bottom:128px}
 <div><label>MCQ options ( | se alag karen)</label><input id="ownOpts" placeholder="Option A | Option B | Option C | Option D"></div></div>
 <button class="alt" onclick="addOwnQuestion()">＋ Apna Sawal Paper Mein Shamil Karen</button>
 <div id="ownList" style="margin-top:10px"></div>
+<button onclick="showFlowStep('setup')">✔ Continue — Paper Settings</button>
 </div>
 <div class="step panel" id="setup" style="display:none">
-<h2 class="sec" style="margin-top:0">5. Paper Settings &amp; Generate (A4)</h2>
+<button class="alt" style="margin-top:0" onclick="showFlowStep('pick')">← Back — Sawal Pick Karen</button>
+<h2 class="sec">5. Paper Settings &amp; Generate (A4)</h2>
 <label>Institute / School Name</label><input id="inst" placeholder="Your institute name">
 <div class="row"><div><label>Student Name</label><input id="stuName" placeholder="Student name (optional)"></div>
 <div><label>Class</label><input id="stuClass" placeholder="e.g. 10th-A"></div>
@@ -370,8 +373,7 @@ function pickClass(c){
     const n=(subjMeta(c,s)||{}).count||0;
     return `<div class="card" onclick="pickSubject('${s.replace(/'/g,"\\'")}')">
     <div style="font-size:34px">${ICONS[s]||'📚'}</div><div><b>${s}</b></div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
-  $('subjectStep').style.display='block';$('chapterStep').style.display='none';$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false);
-  $('subjectStep').scrollIntoView({behavior:'smooth'});
+  showFlowStep('subject');
 }
 function mediumPool(){
   const m=$('medium').value;
@@ -388,19 +390,17 @@ function mediumPool(){
 async function pickSubject(s){
   const meta=subjMeta(selClass,s); if(!meta)return;
   selSubject=s;selChapter='';selChapters.clear();picked.clear();updateTray();
-  $('chapterStep').style.display='block';$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false);
+  showFlowStep('chapter');
   $('chapters').innerHTML='<p style="color:#cfe0f2">⏳ '+esc(s)+' ke sawal load ho rahe hain…</p>';
-  $('chapterStep').scrollIntoView({behavior:'smooth'});
   try{await loadSubject(selClass,s)}
   catch(e){$('chapters').innerHTML='<p style="color:#ffb3b3">Sawal load nahi hue. Internet on karke dobara subject tap karen.</p>';return}
   if(selSubject!=s)return;
   const meds=meta.mediums||uniq(BANK.filter(q=>q.class==selClass&&q.subject==s).map(q=>q.medium));
   if(meds.length==1)$('medium').value=meds[0];
   refreshChapters();
-  $('chapterStep').style.display='block';$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false);
-  $('chapterStep').scrollIntoView({behavior:'smooth'});
+  showFlowStep('chapter',false);
 }
-$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false)});
+$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();showFlowStep('chapter',false)});
 function refreshChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
@@ -450,8 +450,7 @@ function pickAllChapters(){
 function continueChapters(){
   if(!selChapters.size){alert('Pehle kam az kam ek chapter select karen');return}
   renderTabs();renderList();
-  $('pickStep').style.display='block';$('setup').style.display='block';trayVis(true);
-  $('pickStep').scrollIntoView({behavior:'smooth'});
+  showFlowStep('pick');
 }
 const TYPES=[['mcq','MCQs'],['short','Short Questions'],['long','Long Questions'],['quick_check','Quick Check']];
 function chapterPool(){return mediumPool().filter(q=>selChapters.has(q.chapter_no))}
@@ -725,21 +724,27 @@ function unlockChapter(no){
   selChapters.add(no);refreshChapters();
 }
 function trayVis(show){$('tray').style.display=show?'flex':'none'}
-function trayShouldShow(){return $('pickStep').style.display!='none'&&$('pastStep').style.display=='none'&&$('savedStep').style.display=='none'&&$('premiumStep').style.display=='none'&&$('previewPage').style.display=='none'}
+function trayShouldShow(){return ($('pickStep').style.display!='none'||$('setup').style.display!='none')&&$('pastStep').style.display=='none'&&$('savedStep').style.display=='none'&&$('premiumStep').style.display=='none'&&$('previewPage').style.display=='none'}
+// ===== Proper screen switching: har tab/step sirf apni screen =====
+let currentScreen='home',currentFlowStep='class';
+const FLOW_SCREENS={class:'classStep',subject:'subjectStep',chapter:'chapterStep',pick:'pickStep',setup:'setup'};
+function showFlowStep(step,scroll){
+  currentScreen='home';currentFlowStep=step;
+  $('previewPage').style.display='none';previewSavedDisplay=null;
+  flowSteps().forEach(e=>e.style.display=e.id===FLOW_SCREENS[step]?'block':'none');
+  $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';
+  trayVis(step=='pick'||step=='setup');
+  if(scroll!==false)window.scrollTo({top:0});
+}
 function navGo(el,where){
-  // Preview screen chhodte hi paper + Print/Save/WhatsApp buttons hide
+  // Preview screen chhodte hi paper + uske buttons hide
   hidePreview();
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
   if(el)el.classList.add('sel');
-  if(where=='home'){
-    // Paper banane wale steps wapas, jese chhode thay
-    if(flowSavedDisplay){flowSteps().forEach((e,i)=>e.style.display=flowSavedDisplay[i]||'');flowSavedDisplay=null}
-    $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';
-    trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'});return;
-  }
-  // Saved / Past / Premium: sirf wahi screen, flow steps (setup ke
-  // Print/Save buttons samait) peeche nahi dikhne chahiye
-  if(!flowSavedDisplay)flowSavedDisplay=flowSteps().map(e=>e.style.display);
+  if(where=='home'){showFlowStep(currentFlowStep);return}
+  // Saved / Past / Premium: SIRF wahi screen — home ke saare steps hide,
+  // page top se shuru, neeche koi doosri section nahi
+  currentScreen=where;
   flowSteps().forEach(e=>e.style.display='none');
   $('pastStep').style.display=where=='past'?'block':'none';
   $('savedStep').style.display=where=='saved'?'block':'none';
@@ -1292,5 +1297,5 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('pastViewer').clas
 $('inst').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();
+classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);
 </script></body></html>
