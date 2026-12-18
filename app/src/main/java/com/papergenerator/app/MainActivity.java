@@ -52,6 +52,13 @@ public class MainActivity extends Activity {
     private AppOpenAd appOpenAd;
     private boolean appOpenShown = false;
 
+    // Premium buyer ko KOI ad nahi: banner, interstitial, rewarded,
+    // app-open — chaaron band. Web app AndroidAds.setPremium() se batati
+    // hai; halat SharedPreferences mein rehti hai taake app khulte hi
+    // (web load hone se pehle) bhi ad na aaye. Expiry guzar jaye to
+    // ads khud wapas aa jate hain.
+    private boolean premiumActive = false;
+
     private WebView webView;
     private RewardedAd rewardedAd;
     private final Handler retryHandler = new Handler(Looper.getMainLooper());
@@ -109,7 +116,22 @@ public class MainActivity extends Activity {
     }
 
     public class AdsBridge {
+        @JavascriptInterface public void setPremium(boolean active, long expiryMs) {
+            SharedPreferences sp = getSharedPreferences("pg_ads", MODE_PRIVATE);
+            sp.edit().putBoolean("premium", active).putLong("premiumExpiry", expiryMs).apply();
+            runOnUiThread(() -> {
+                premiumActive = active && (expiryMs <= 0 || System.currentTimeMillis() < expiryMs);
+                if (premiumActive) {
+                    if (bannerView != null) { rootLayout.removeView(bannerView); bannerView.destroy(); bannerView = null; }
+                    rewardedAd = null; interstitialAd = null; appOpenAd = null;
+                } else {
+                    if (bannerView == null && rootLayout != null) setupBanner();
+                    loadRewarded(); loadInterstitial();
+                }
+            });
+        }
         @JavascriptInterface public void showRewardedAd(String chapterNo) {
+            if (premiumActive) return;
             runOnUiThread(() -> {
                 if (rewardedAd != null) {
                     rewardedAd.show(MainActivity.this, reward -> {
@@ -133,10 +155,11 @@ public class MainActivity extends Activity {
                 if (validAdId(rewarded) && !rewarded.equals(rewardedId)) { rewardedId = rewarded; e.putString("rewarded", rewarded); changed = true; }
                 if (validAdId(appOpen) && !appOpen.equals(appOpenId)) { appOpenId = appOpen; e.putString("appOpen", appOpen); changed = true; }
                 e.apply();
-                if (changed) { setupBanner(); rewardedAd = null; interstitialAd = null; appOpenAd = null; loadRewarded(); loadInterstitial(); loadAppOpen(); }
+                if (changed && !premiumActive) { setupBanner(); rewardedAd = null; interstitialAd = null; appOpenAd = null; loadRewarded(); loadInterstitial(); loadAppOpen(); }
             });
         }
         @JavascriptInterface public void showInterstitial() {
+            if (premiumActive) return;
             runOnUiThread(() -> {
                 if (interstitialAd != null) {
                     interstitialAd.show(MainActivity.this);
@@ -147,6 +170,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadRewarded() {
+        if (premiumActive) return;
         RewardedAd.load(this, rewardedId, new AdRequest.Builder().build(),
             new RewardedAdLoadCallback() {
                 @Override public void onAdLoaded(RewardedAd ad) { rewardedAd = ad; }
@@ -155,6 +179,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadInterstitial() {
+        if (premiumActive) return;
         InterstitialAd.load(this, interstitialId, new AdRequest.Builder().build(),
             new InterstitialAdLoadCallback() {
                 @Override public void onAdLoaded(InterstitialAd ad) { interstitialAd = ad; }
@@ -167,6 +192,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadAppOpen() {
+        if (premiumActive) return;
         AppOpenAd.load(this, appOpenId, new AdRequest.Builder().build(),
             new AppOpenAd.AppOpenAdLoadCallback() {
                 @Override public void onAdLoaded(AppOpenAd ad) {
@@ -175,7 +201,7 @@ public class MainActivity extends Activity {
                         appOpenShown = true;
                         // Show once, after splash (2.3s) has passed
                         retryHandler.postDelayed(() -> {
-                            if (appOpenAd != null) { appOpenAd.show(MainActivity.this); appOpenAd = null; }
+                            if (!premiumActive && appOpenAd != null) { appOpenAd.show(MainActivity.this); appOpenAd = null; }
                         }, 3500);
                     }
                 }
@@ -184,6 +210,7 @@ public class MainActivity extends Activity {
     }
 
     private void setupBanner() {
+        if (premiumActive) return;
         if (bannerView != null) { rootLayout.removeView(bannerView); bannerView.destroy(); }
         bannerView = new AdView(this);
         bannerView.setAdSize(AdSize.BANNER);
@@ -200,6 +227,9 @@ public class MainActivity extends Activity {
         interstitialId = sp.getString("interstitial", DEF_INTERSTITIAL);
         rewardedId = sp.getString("rewarded", DEF_REWARDED);
         appOpenId = sp.getString("appOpen", DEF_APP_OPEN);
+        long premiumExpiry = sp.getLong("premiumExpiry", 0);
+        premiumActive = sp.getBoolean("premium", false)
+                && (premiumExpiry <= 0 || System.currentTimeMillis() < premiumExpiry);
         MobileAds.initialize(this, status -> {});
 
         LinearLayout root = new LinearLayout(this);
