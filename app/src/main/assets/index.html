@@ -355,6 +355,7 @@ function renderList(){
     <div><small>${MARKS[q.type]} mark(s) • ${esc(q.section||'')}</small></div></div>
     <button class="pickbtn ${on?'on':''}" onclick="togglePick('${q.id}')">${on?'✓ Picked':'＋ Pick'}</button></div>`}).join('')
     :'<p style="color:#cfe0f2">No questions in this section.</p>';
+  renderMathIn($('qlist'));
 }
 function findQ(id){return mediumPool().find(q=>q.id==id)||BANK.find(q=>q.id==id)}
 function togglePick(id){
@@ -429,6 +430,17 @@ function generate(){
   $('paperWrap').style.display='block';
   openPreview(); paginatePaper(ver);
   genCount++; if(genCount%2==0) setTimeout(showInterstitial,600);
+}
+function renderMathIn(el){
+  if(!el)return;
+  if(window.renderMathInElement){
+    renderMathInElement(el,{delimiters:[
+      {left:'$$',right:'$$',display:true},
+      {left:'$',right:'$',display:false},
+      {left:'\\(',right:'\\)',display:false},
+      {left:'\\[',right:'\\]',display:true}
+    ],throwOnError:false});
+  }
 }
 function renderMath(){
   if(window.renderMathInElement){
