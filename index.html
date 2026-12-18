@@ -21,7 +21,7 @@ header{display:flex;align-items:center;gap:14px;padding:14px 20px}
 header img{width:54px;height:54px;border-radius:14px}
 header h1{font-family:Georgia,serif;margin:0;font-size:23px}
 header small{color:#cfe0f2}
-#tray{position:sticky;top:0;z-index:50;background:rgba(4,18,42,.94);border-bottom:2px solid #d4af37;padding:10px 16px;display:flex;gap:14px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(8px)}
+#tray{display:none;position:sticky;top:0;z-index:50;background:rgba(4,18,42,.94);border-bottom:2px solid #d4af37;padding:10px 16px;gap:14px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(8px)}
 #tray b{color:#f3d98a;font-size:18px}
 #tray .chip{background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.5);padding:5px 12px;border-radius:99px}
 main{max-width:980px;margin:auto;padding:8px 16px 50px}
@@ -52,6 +52,14 @@ button.alt{background:transparent;color:#f3d98a;border:2px solid #d4af37}
 .qitem .opts{opacity:.85;font-size:.92em}
 .pickbtn{width:auto;margin:0;padding:9px 16px;font-size:14px;border-radius:99px;flex-shrink:0}
 .pickbtn.on{background:#1d9d55;color:#fff}
+.pastcard{background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.15);border-radius:14px;padding:14px 16px;margin-top:10px;text-align:left}
+.pastcard .ptitle{font-size:18px;font-weight:700;line-height:1.35;word-break:break-word}
+.pastcard .pmeta{color:#bcd;font-size:13px;line-height:1.5;margin-top:4px;word-break:break-word}
+.pastcard .pbtns{display:flex;gap:10px;margin-top:12px}
+.pastcard .pbtns a{flex:1 1 0;min-width:0;text-decoration:none}
+.pastcard .pbtns button{width:100%;margin:0;padding:11px 8px;font-size:15px;border-radius:12px;white-space:nowrap}
+@media(max-width:480px){.pastcard{padding:12px 14px}.pastcard .ptitle{font-size:17px}.pastcard .pbtns button{font-size:14px;padding:10px 4px}}
+
 #paperWrap{display:none;margin-top:22px}
 #paper{background:#fff;color:#111;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 #paper.a4{width:100%;max-width:210mm;min-height:auto;padding:14px;box-sizing:border-box}
@@ -286,7 +294,7 @@ function pickClass(c){
     const n=BANK.filter(q=>q.class==c&&q.subject==s).length;
     return `<div class="card" onclick="pickSubject('${s.replace(/'/g,"\\'")}')">
     <div style="font-size:34px">${ICONS[s]||'📚'}</div><div><b>${s}</b></div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
-  $('subjectStep').style.display='block';$('chapterStep').style.display='none';$('pickStep').style.display='none';$('setup').style.display='none';
+  $('subjectStep').style.display='block';$('chapterStep').style.display='none';$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false);
   $('subjectStep').scrollIntoView({behavior:'smooth'});
 }
 function mediumPool(){
@@ -307,10 +315,10 @@ function pickSubject(s){
   const meds=uniq(BANK.filter(q=>q.class==selClass&&q.subject==s).map(q=>q.medium));
   if(meds.length==1)$('medium').value=meds[0];
   refreshChapters();
-  $('chapterStep').style.display='block';$('pickStep').style.display='none';$('setup').style.display='none';
+  $('chapterStep').style.display='block';$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false);
   $('chapterStep').scrollIntoView({behavior:'smooth'});
 }
-$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();$('pickStep').style.display='none';$('setup').style.display='none'});
+$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();$('pickStep').style.display='none';$('setup').style.display='none';trayVis(false)});
 function refreshChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
@@ -360,7 +368,7 @@ function pickAllChapters(){
 function continueChapters(){
   if(!selChapters.size){alert('Pehle kam az kam ek chapter select karen');return}
   renderTabs();renderList();
-  $('pickStep').style.display='block';$('setup').style.display='block';
+  $('pickStep').style.display='block';$('setup').style.display='block';trayVis(true);
   $('pickStep').scrollIntoView({behavior:'smooth'});
 }
 const TYPES=[['mcq','MCQs'],['short','Short Questions'],['long','Long Questions'],['quick_check','Quick Check']];
@@ -541,8 +549,8 @@ function paginatePaper(ver){
   paper.parentNode.insertBefore(info,paper);
 }
 let previewSavedDisplay=null;
-function closePreview(){$('previewPage').style.display='none';if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}window.scrollTo({top:0,behavior:'smooth'})}
-function openPreview(){const steps=[...document.querySelectorAll('main>.step')];previewSavedDisplay=steps.map(e=>e.style.display);steps.forEach(e=>e.style.display='none');$('previewPage').style.display='block';window.scrollTo({top:0})}
+function closePreview(){$('previewPage').style.display='none';if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}trayVis($('pickStep').style.display!='none'&&$('pastStep').style.display=='none');window.scrollTo({top:0,behavior:'smooth'})}
+function openPreview(){trayVis(false);const steps=[...document.querySelectorAll('main>.step')];previewSavedDisplay=steps.map(e=>e.style.display);steps.forEach(e=>e.style.display='none');$('previewPage').style.display='block';window.scrollTo({top:0})}
 function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none'}
 const PAGES={
 about:`<h2>About Us</h2>
@@ -610,7 +618,9 @@ function unlockChapter(no){
   sessionUnlocked.add(selClass+'-'+selSubject+'-'+no);
   selChapters.add(no);refreshChapters();
 }
+function trayVis(show){$('tray').style.display=show?'flex':'none'}
 function navGo(el,where){
+  trayVis(where=='home'&&$('pickStep').style.display!='none');
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
   el.classList.add('sel');
   $('pastStep').style.display=where=='past'?'block':'none';
@@ -894,10 +904,10 @@ function renderPast(){
   if(!pastBoard&&!q){$('pastList').innerHTML='<p style="color:#cfe0f2">Upar se apna board chunen — us board ke saare 2026 papers subject-wise aa jayenge. Ya subject search karen.</p>';return;}
   if(!list.length){$('pastList').innerHTML='<p style="color:#cfe0f2">Is board ke 2026 papers abhi nahi mile — jald shamil kiye jayenge.</p>';return;}
   $('pastList').innerHTML='<p style="color:#f3d98a;font-weight:700">'+list.length+' papers • FREE Download</p>'+list.map(p=>
-    `<div class="qitem" style="margin-top:8px"><div class="txt"><b>${esc(p.subject)}</b>${p.group?' — '+esc(p.group):''}${p.type?' • '+esc(p.type):''}
-     <div><small>${esc(p.board)} • Class ${p.class} • 2026 New Syllabus • ${p.kind=='pdf'?'PDF':'Image'} • ${Math.max(1,Math.round((p.size||0)/1024))} KB • Source: ${esc(p.source||'ilmkidunya')}</small></div></div>
-     <a href="${p.url}" target="_blank" rel="noopener" style="text-decoration:none"><button class="pickbtn">👁 View</button></a>
-     <a href="${p.url}" download target="_blank" rel="noopener" style="text-decoration:none"><button class="pickbtn" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download FREE</button></a></div>`).join('');
+    `<div class="pastcard"><div class="ptitle">${esc(p.subject)}${p.group?' — '+esc(p.group):''}${p.type?' • '+esc(p.type):''}</div>
+     <div class="pmeta">${esc(p.board)} • Class ${p.class} • 2026 New Syllabus • ${p.kind=='pdf'?'PDF':'Image'} • ${Math.max(1,Math.round((p.size||0)/1024))} KB • Source: ${esc(p.source||'ilmkidunya')}</div>
+     <div class="pbtns"><a href="${p.url}" target="_blank" rel="noopener"><button>👁 View</button></a>
+     <a href="${p.url}" download target="_blank" rel="noopener"><button style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download FREE</button></a></div></div>`).join('');
 }
 $('inst').addEventListener('input',saveInstitute);
 
