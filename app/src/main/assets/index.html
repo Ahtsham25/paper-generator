@@ -54,7 +54,8 @@ button.alt{background:transparent;color:#f3d98a;border:2px solid #d4af37}
 .pickbtn.on{background:#1d9d55;color:#fff}
 #paperWrap{display:none;margin-top:22px}
 #paper{background:#fff;color:#111;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-#paper.a4{width:210mm;min-height:297mm;padding:10mm}
+#paper.a4{width:100%;max-width:210mm;min-height:auto;padding:14px;box-sizing:border-box}
+@media(min-width:700px){#paper.a4{padding:10mm;min-height:297mm}}
 #paper h2{text-align:center;margin:2px;font-family:Georgia,serif;font-weight:800}
 .meta{display:flex;justify-content:space-between;border-top:2.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin:8px 0;font-weight:700;flex-wrap:wrap;gap:8px}
 .q{margin:4px 0;line-height:1.45}
@@ -543,7 +544,7 @@ async function gmailLogin(){
     const ld=await lr.json();
     if(!(ld.users&&ld.users[0]&&ld.users[0].emailVerified)){
       await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'VERIFY_EMAIL',idToken:auth.idToken})});
-      $('loginStatus').textContent='Verification email bheji hai: '+gmail+' — Apne Gmail mein ja kar link dabayen, phir yahan dobara Login karen. Us ke baad premium active ho jayega.';
+      alert('Verification email bheji hai: '+gmail+'\nApne Gmail mein ja kar link dabayen, phir yahan dobara Login karen. Us ke baad premium active ho jayega.');
       return;
     }
     localStorage.setItem('pgGmail',gmail);localStorage.setItem('pgToken',auth.idToken);
@@ -556,15 +557,14 @@ async function checkPremium(gmail,token){
   if(!r.ok){$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
   const d=await r.json(),f=d.fields||{};
   const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
-  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');$('loginStatus').textContent='Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.';return}
-  if(dev&&dev!=deviceId()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');$('loginStatus').textContent='Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.';return}
+  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
+  if(dev&&dev!=deviceId()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
   if(!dev){
     await fetch(url+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify({fields:{device:{stringValue:deviceId()}}})});
   }
   unlocked=true;localStorage.setItem('pgPremium',pkg);localStorage.setItem('pgPremiumExpiry',expiry);
-  const dinBaqi=expiry?Math.max(0,Math.ceil((new Date(expiry)-new Date())/86400000)):0;
-  $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+(expiry?' — Expiry: '+expiry+' ('+dinBaqi+' din baqi)':'')+' — Package ke chapters unlock ho gaye.';
+  $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+' — Saare chapters unlock ho gaye.';
   refreshChapters();
 }
 // Anti-leak: block copy, right-click, long-press save
