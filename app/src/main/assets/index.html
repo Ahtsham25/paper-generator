@@ -93,7 +93,7 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .oldprice{color:#9fb3c8;text-decoration:line-through;font-size:18px;font-weight:700}
 .offbadge{display:inline-block;background:#e63946;color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px;animation:offpulse 1.2s ease-in-out infinite}
 @keyframes offpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.offbanner{background:linear-gradient(90deg,#e63946,#f77f00,#e63946);background-size:200% 100%;color:#fff;font-weight:800;text-align:center;border-radius:12px;padding:12px;margin:12px 0;font-size:18px;animation:offslide 2.5s linear infinite}
+.offbanner{line-height:1.5;background:linear-gradient(90deg,#e63946,#f77f00,#e63946);background-size:200% 100%;color:#fff;font-weight:800;text-align:center;border-radius:12px;padding:12px;margin:12px 0;font-size:18px;animation:offslide 2.5s linear infinite}
 @keyframes offslide{0%{background-position:0% 0}100%{background-position:200% 0}}
 #bannerAd{position:fixed;bottom:62px;left:0;right:0;height:56px;background:rgba(4,18,42,.96);border-top:1px solid #d4af37;display:flex;align-items:center;justify-content:center;color:#bcd;z-index:60;font-size:14px}
 body{padding-bottom:128px}
@@ -150,9 +150,9 @@ body{padding-bottom:128px}
 <a onclick="enableNotifications()">🔔 Notifications On Karen</a>
 <a onclick="shareApp()">↗️ Share App</a>
 </nav>
-<div id="pageModal" onclick="if(event.target==this)this.style.display='none'">
+<div id="pageModal" onclick="if(event.target==this){this.style.display='none';trayVis(trayShouldShow())}">
 <div id="pageBox"><div id="pageContent"></div>
-<button onclick="$('pageModal').style.display='none'">Close</button></div></div>
+<button onclick="$('pageModal').style.display='none';trayVis(trayShouldShow())">Close</button></div></div>
 <div id="pastViewer" oncontextmenu="return false">
 <div id="pvHead"><div id="pvTitle">Past Paper</div><button onclick="downloadPast(pvIndex,this)" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download</button><button class="alt" onclick="closePastViewer()">✕ Close</button></div>
 <div id="pvTools"><button class="alt" onclick="pvZoom(-25)">−</button><span id="pvZoomLbl">100%</span><button class="alt" onclick="pvZoom(25)">＋</button><button class="alt" onclick="pvZoom(0)">Fit</button><span style="color:#bcd;font-size:13px">Double-tap image to zoom</span></div>
@@ -222,7 +222,7 @@ body{padding-bottom:128px}
 <div id="savedList"></div></div>
 <div class="step panel" id="premiumStep" style="display:none">
 <h2 class="sec" style="margin-top:0">👑 Premium Plans</h2>
-<div class="offbanner">🎉 پہلے 100 اساتذہ کے لیے 25% رعایت &nbsp;•&nbsp; 25% OFF for first 100 teachers 🎉</div>
+<div class="offbanner"><div dir="rtl" lang="ur">🎉 پہلے 100 اساتذہ کے لیے 25 فیصد رعایت 🎉</div><div dir="ltr" lang="en" style="font-size:15px;margin-top:2px">25% OFF for first 100 teachers</div></div>
 <p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b>, bina ad ke. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
 <label>Your Gmail</label><input id="gmail" type="email" placeholder="you@gmail.com">
 <label>Password (apna password banayen)</label><input id="gpass" type="password" placeholder="Password">
@@ -565,9 +565,9 @@ function paginatePaper(ver){
   paper.parentNode.insertBefore(info,paper);
 }
 let previewSavedDisplay=null;
-function closePreview(){$('previewPage').style.display='none';if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}trayVis($('pickStep').style.display!='none'&&$('pastStep').style.display=='none');window.scrollTo({top:0,behavior:'smooth'})}
+function closePreview(){$('previewPage').style.display='none';if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'})}
 function openPreview(){trayVis(false);const steps=[...document.querySelectorAll('main>.step')];previewSavedDisplay=steps.map(e=>e.style.display);steps.forEach(e=>e.style.display='none');$('previewPage').style.display='block';window.scrollTo({top:0})}
-function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none'}
+function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none';trayVis(!open&&trayShouldShow())}
 const PAGES={
 about:`<h2>About Us</h2>
 <p><b>Paper Generator</b> is an educational app for teachers, students, schools and academies in Pakistan. It helps you create chapter-wise test papers for Classes 9, 10, 11 and 12 in Urdu medium, English medium, or bilingual format.</p>
@@ -599,7 +599,7 @@ contact:`<h2>Contact Us</h2>
 <p>We would love to hear from you — suggestions, new subjects, chapter requests, or unlock codes.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>Tap the number to chat with us on WhatsApp.</p>`};
-function showPage(name){toggleMenu(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex';
+function showPage(name){toggleMenu(false);trayVis(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex';
   if(name=='privacy'){fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/privacy.html',{cache:'no-store'})
     .then(r=>r.ok?r.text():'').then(t=>{if(t){const d=new DOMParser().parseFromString(t,'text/html');$('pageContent').innerHTML=d.body.innerHTML}}).catch(()=>{})}}
 function shareApp(){toggleMenu(false);const data={title:'Paper Generator',text:'Paper Generator app — chapter-wise papers for Classes 9-12, Urdu + English',url:location.href};
@@ -635,8 +635,9 @@ function unlockChapter(no){
   selChapters.add(no);refreshChapters();
 }
 function trayVis(show){$('tray').style.display=show?'flex':'none'}
+function trayShouldShow(){return $('pickStep').style.display!='none'&&$('pastStep').style.display=='none'&&$('savedStep').style.display=='none'&&$('premiumStep').style.display=='none'&&$('previewPage').style.display=='none'}
 function navGo(el,where){
-  trayVis(where=='home'&&$('pickStep').style.display!='none');
+  trayVis(where=='home'&&trayShouldShow());
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
   el.classList.add('sel');
   $('pastStep').style.display=where=='past'?'block':'none';
