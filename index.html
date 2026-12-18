@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Paper Generator — PG</title>
 <link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png">
 <meta name="theme-color" content="#071c3a">
@@ -17,14 +17,17 @@
 @keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-10px)}}
 @keyframes rise{from{transform:translateY(24px);opacity:0}to{transform:none;opacity:1}}
 @keyframes load{to{width:100%}}
-header{display:flex;align-items:center;gap:14px;padding:14px 20px}
-header img{width:54px;height:54px;border-radius:14px}
-header h1{font-family:Georgia,serif;margin:0;font-size:23px}
-header small{color:#cfe0f2}
-#tray{display:none;position:sticky;top:0;z-index:50;background:rgba(4,18,42,.94);border-bottom:2px solid #d4af37;padding:10px 16px;gap:14px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(8px)}
+html,body{max-width:100%;overflow-x:hidden}
+header{display:flex;align-items:center;gap:12px;padding:calc(10px + env(safe-area-inset-top,0px)) 16px 10px;position:sticky;top:0;z-index:55;background:linear-gradient(160deg,#071c3a,#0b3d5c);border-bottom:1px solid rgba(212,175,55,.35)}
+header img{width:48px;height:48px;border-radius:13px;flex:0 0 auto;object-fit:contain}
+header>div{flex:1 1 auto;min-width:0}
+header h1{font-family:Georgia,serif;margin:0;font-size:clamp(19px,5.6vw,23px);line-height:1.15;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+header small{color:#cfe0f2;display:block;font-size:13px;line-height:1.35;overflow-wrap:break-word}
+#tray{display:none;position:sticky;top:calc(69px + env(safe-area-inset-top,0px));z-index:50;background:rgba(4,18,42,.94);border-bottom:2px solid #d4af37;padding:10px 16px;gap:14px;flex-wrap:wrap;align-items:center;backdrop-filter:blur(8px)}
 #tray b{color:#f3d98a;font-size:18px}
 #tray .chip{background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.5);padding:5px 12px;border-radius:99px}
-main{max-width:980px;margin:auto;padding:8px 16px 50px}
+main{max-width:980px;margin:auto;padding:8px 16px 50px;min-width:0}
+@media(max-width:480px){main{padding:8px 12px 50px}header{gap:10px;padding-left:12px;padding-right:12px}header img{width:44px;height:44px}#menuBtn{padding:9px 13px!important}}
 h2.sec{font-family:Georgia,serif;color:#f3d98a;margin:24px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px}
 .card{background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.35);border-radius:18px;padding:20px 12px;text-align:center;cursor:pointer;transition:.25s;position:relative}
@@ -62,23 +65,29 @@ button.alt{background:transparent;color:#f3d98a;border:2px solid #d4af37}
 .pastcard .pbtns button{flex:1 1 0;min-width:0;width:auto;margin:0;padding:11px 8px;font-size:15px;border-radius:12px;white-space:nowrap}
 @media(max-width:480px){.pastcard{padding:12px 14px}.pastcard .ptitle{font-size:17px}.pastcard .pbtns button{font-size:14px;padding:10px 4px}}
 
-#paperWrap{display:none;margin-top:22px}
-#paper{background:#fff;color:#111;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
-#paper.a4{width:100%;max-width:210mm;min-height:auto;padding:14px;box-sizing:border-box}
+#previewPage{min-width:0;max-width:100%}
+#paperWrap{display:none;margin-top:22px;max-width:100%;overflow-x:hidden}
+#paper{background:#fff;color:#111;margin:0 auto;box-shadow:0 20px 50px rgba(0,0,0,.4);max-width:100%;overflow-wrap:break-word;word-break:break-word}
+#paper img{max-width:100%}
+#paper.a4{width:100%;max-width:min(210mm,100%);min-height:auto;padding:16px 14px;box-sizing:border-box}
 @media(min-width:700px){#paper.a4{padding:10mm;min-height:297mm}}
-#paper.landscape{display:flex;gap:0;max-width:none;align-items:stretch;width:297mm;min-width:297mm}
-#paperWrap{overflow-x:auto}
-#paper.landscape .cutLine{border-left:2px dashed #000;margin:0 10px}
+#paper.landscape{display:flex;gap:0;align-items:stretch;width:100%;max-width:100%;min-width:0}
+@media(min-width:900px){#paper.landscape{width:297mm;max-width:100%}}
+#paper.landscape .cutLine{border-left:2px dashed #000;margin:0 8px;flex:0 0 auto}
+#paper .q,#paper h2,#paper h3,#paper td,#paper th{overflow-wrap:anywhere;word-break:break-word}
+#paper .meta span{min-width:0;overflow-wrap:anywhere}
 .pageBreak{text-align:center;color:#888;border-top:2px dashed #bbb;margin:18px 0;padding-top:8px;font-size:13px}
 @media print{.pageBreak{display:none}#pageCount{display:none}#previewPage>button{display:none!important}}
 #paper.landscape{page:landscape}
-#paper.landscape .twoCol{flex:1;min-width:0}
+#paper.landscape .twoCol{flex:1 1 0;min-width:0;overflow-wrap:anywhere}
+@media(max-width:700px){#paper.landscape .twoCol{font-size:.68em}#paper.landscape{padding:10px 8px}}
 @media print{#paper.landscape{flex-direction:row}}
 #paper h2{text-align:center;margin:2px;font-family:Georgia,serif;font-weight:800}
 .meta{display:flex;justify-content:space-between;border-top:2.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin:8px 0;font-weight:700;flex-wrap:wrap;gap:8px}
 .q{margin:4px 0;line-height:1.45}
-.opts{display:grid;grid-template-columns:1fr 1fr;gap:0 14px;margin-left:22px;line-height:1.4}
-table.paperTable{width:100%;border-collapse:collapse}
+.opts{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:0 14px;margin-left:22px;line-height:1.4}
+@media(max-width:480px){.opts{margin-left:14px;gap:0 10px}.rtl .opts{margin-right:14px}#paper h2{font-size:1.15em}}
+table.paperTable{width:100%;max-width:100%;border-collapse:collapse;table-layout:fixed}
 table.paperTable td,table.paperTable th{border:1.8px solid #000;padding:2px 4px;line-height:1.2;vertical-align:top;text-align:left}
 table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .rtl{direction:rtl;text-align:right}
@@ -146,7 +155,7 @@ body{padding-bottom:128px}
 <img src="logo.png" alt="PG">
 <h2 style="font-family:Georgia,serif;color:#f3d98a;margin:12px 0 4px">Paper Generator</h2>
 <div style="color:#bcd;margin-bottom:12px">Classes 9–12 • Urdu + English</div>
-<a onclick="toggleMenu(false);window.scrollTo({top:0,behavior:'smooth'})">🏠 Home</a>
+<a onclick="toggleMenu(false);navGo(document.querySelectorAll('#bottomNav a')[0],'home')">🏠 Home</a>
 <a onclick="showPage('about')">ℹ️ About Us</a>
 <a onclick="showPage('how')">📖 How to Use</a>
 <a onclick="showPage('privacy')">🔒 Privacy Policy</a>
@@ -214,8 +223,8 @@ body{padding-bottom:128px}
 <div class="row"><div><label>Time</label><input id="time" value="1 Hour 30 Minutes"></div>
 <div><label>Date</label><input id="pdate" type="date"></div></div>
 <button onclick="generate()">✨ Generate A4 Paper</button>
-<button class="alt" onclick="window.print()">🖨 Print / Save PDF</button>
-<button class="alt" onclick="savePaper()">💾 Save Paper</button>
+<button class="alt" onclick="savePaperPDF(this)">⬇ Save PDF (Phone Mein Download)</button>
+<button class="alt" onclick="savePaper()">💾 Save Paper (Saved Papers Mein)</button>
 <button onclick="sharePaperWhatsApp()" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">💬 WhatsApp Par Paper PDF Bhejen</button>
 </div>
 <div class="step panel" id="pastStep" style="display:none">
@@ -251,7 +260,9 @@ body{padding-bottom:128px}
 </div>
 <div id="previewPage" style="display:none">
 <button class="alt" onclick="closePreview()">← Back</button>
-<button onclick="window.print()">🖨 Print / Save PDF</button>
+<button onclick="savePaperPDF(this)">⬇ Save PDF (Phone Mein Download)</button>
+<button class="alt" onclick="savePaper()">💾 Save Paper (Saved Papers Mein)</button>
+<button class="alt" onclick="printPaper()">🖨 Print Karen</button>
 <button onclick="sharePaperWhatsApp()" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">💬 WhatsApp Par Paper PDF Bhejen</button>
 <div id="paperWrap"><div id="paper" class="a4"></div></div>
 </div>
@@ -636,10 +647,17 @@ function paginatePaper(ver){
   info.textContent='Total Pages: '+count;
   paper.parentNode.insertBefore(info,paper);
 }
-let previewSavedDisplay=null;
-function closePreview(){$('previewPage').style.display='none';if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'})}
+let previewSavedDisplay=null,flowSavedDisplay=null;
+const FLOW_IDS=['subjectStep','chapterStep','pickStep','setup'];
+function flowSteps(){return [...document.querySelectorAll('main>.step')].filter(e=>!['pastStep','savedStep','premiumStep'].includes(e.id))}
+function restorePreviewSteps(){if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}}
+function hidePreview(){$('previewPage').style.display='none';restorePreviewSteps()}
+function closePreview(){hidePreview();trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'})}
 function openPreview(){trayVis(false);const steps=[...document.querySelectorAll('main>.step')];previewSavedDisplay=steps.map(e=>e.style.display);steps.forEach(e=>e.style.display='none');$('previewPage').style.display='block';window.scrollTo({top:0})}
-function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none';trayVis(!open&&trayShouldShow())}
+function toggleMenu(open){
+  // Menu khulte hi preview band: peeche leftover paper/buttons na rahen
+  if(open&&$('previewPage').style.display!='none')hidePreview();
+  $('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none';trayVis(!open&&trayShouldShow())}
 const PAGES={
 about:`<h2>About Us</h2>
 <p><b>Paper Generator</b> is an educational app for teachers, students, schools and academies in Pakistan. It helps you create chapter-wise test papers for Classes 9, 10, 11 and 12 in Urdu medium, English medium, or bilingual format.</p>
@@ -709,41 +727,134 @@ function unlockChapter(no){
 function trayVis(show){$('tray').style.display=show?'flex':'none'}
 function trayShouldShow(){return $('pickStep').style.display!='none'&&$('pastStep').style.display=='none'&&$('savedStep').style.display=='none'&&$('premiumStep').style.display=='none'&&$('previewPage').style.display=='none'}
 function navGo(el,where){
-  trayVis(where=='home'&&trayShouldShow());
+  // Preview screen chhodte hi paper + Print/Save/WhatsApp buttons hide
+  hidePreview();
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
-  el.classList.add('sel');
+  if(el)el.classList.add('sel');
+  if(where=='home'){
+    // Paper banane wale steps wapas, jese chhode thay
+    if(flowSavedDisplay){flowSteps().forEach((e,i)=>e.style.display=flowSavedDisplay[i]||'');flowSavedDisplay=null}
+    $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';
+    trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'});return;
+  }
+  // Saved / Past / Premium: sirf wahi screen, flow steps (setup ke
+  // Print/Save buttons samait) peeche nahi dikhne chahiye
+  if(!flowSavedDisplay)flowSavedDisplay=flowSteps().map(e=>e.style.display);
+  flowSteps().forEach(e=>e.style.display='none');
   $('pastStep').style.display=where=='past'?'block':'none';
   $('savedStep').style.display=where=='saved'?'block':'none';
   $('premiumStep').style.display=where=='premium'?'block':'none';
-  if(where=='home')window.scrollTo({top:0,behavior:'smooth'});
-  if(where=='saved'){renderSaved();$('savedStep').scrollIntoView({behavior:'smooth'})}
-  if(where=='premium')$('premiumStep').scrollIntoView({behavior:'smooth'});
-  if(where=='past'){renderPast();$('pastStep').scrollIntoView({behavior:'smooth'})}
+  trayVis(false);window.scrollTo({top:0});
+  if(where=='saved')renderSaved();
+  if(where=='past')renderPast();
 }
+function paperTitle(){
+  const d=new Date();
+  const date=d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+  const time=d.toLocaleTimeString('en-US',{hour:'numeric',minute:'2-digit'});
+  return 'Class '+(selClass||'')+' — '+(selSubject||'Paper')+' — '+date+', '+time;
+}
+function paperFileName(){
+  const d=new Date(),p=n=>String(n).padStart(2,'0');
+  const base='Class-'+(selClass||'')+'-'+(selSubject||'Paper')+'-Paper-'+d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())+'-'+p(d.getHours())+p(d.getMinutes());
+  return base.replace(/[^A-Za-z0-9.\-]+/g,'-')+'.pdf';
+}
+function savedPapersList(){try{return JSON.parse(localStorage.getItem('savedPapers')||'[]')}catch(e){return[]}}
 function savePaper(){
-  if($('paperWrap').style.display=='none'||!$('paper').innerHTML){alert('Pehle paper generate karen');return}
-  const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
-  saved.unshift({title:`Class ${selClass} ${selSubject} — ${new Date().toLocaleString()}`,html:$('paper').innerHTML,fs:$('paper').style.fontSize,rtl:$('paper').className});
-  localStorage.setItem('savedPapers',JSON.stringify(saved.slice(0,50)));
-  alert('Paper save ho gaya — neeche Saved Papers mein milega');
+  if(!$('paper').innerHTML.trim()){alert('Pehle paper generate karen, phir Save Paper dabayen');return}
+  const title=paperTitle();
+  const entry={title,cls:selClass||'',subject:selSubject||'',medium:($('medium')||{}).value||'',
+    savedAt:new Date().toISOString(),html:$('paper').innerHTML,
+    fs:$('paper').style.fontSize,rtl:$('paper').className};
+  let saved=savedPapersList().filter(p=>p.html!==entry.html);
+  saved.unshift(entry);saved=saved.slice(0,50);
+  // Phone storage full ho to sab se purane papers hata kar dobara try,
+  // taake save khamoshi se fail na ho
+  while(saved.length){
+    try{localStorage.setItem('savedPapers',JSON.stringify(saved));break}
+    catch(e){if(saved.length<=1){alert('Paper save nahi ho saka — phone storage full hai. Kuch purane Saved Papers delete karke dobara try karen.');return}saved.pop()}
+  }
+  renderSaved();
+  alert('✅ Paper save ho gaya:\n'+title+'\n\nNeeche Saved Papers mein milega.');
 }
 function renderSaved(){
-  const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
-  $('savedList').innerHTML=saved.length?saved.map((p,i)=>
-    `<div class="qitem"><div class="txt"><b>${esc(p.title)}</b></div>
+  const saved=savedPapersList();
+  $('savedList').innerHTML=saved.length?('<p style="color:#f3d98a;font-weight:700">'+saved.length+' saved paper(s)</p>'+saved.map((p,i)=>
+    `<div class="qitem" style="margin-top:10px"><div class="txt"><b>${esc(p.title||'Saved Paper')}</b>
+     <div><small>${esc(p.subject||'')}${p.medium?' • '+esc(p.medium)+' Medium':''}</small></div></div>
      <button class="pickbtn" onclick="openSaved(${i})">Open</button>
-     <button class="pickbtn" onclick="deleteSaved(${i})">🗑</button></div>`).join('')
+     <button class="pickbtn" onclick="deleteSaved(${i})">🗑</button></div>`).join(''))
     :'<p style="color:#cfe0f2">Abhi koi paper save nahi. Paper generate karke Save Paper dabayen.</p>';
 }
 function openSaved(i){
-  const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
+  const saved=savedPapersList();if(!saved[i])return;
+  if(saved[i].cls)selClass=saved[i].cls;
+  if(saved[i].subject)selSubject=saved[i].subject;
   const paper=$('paper');paper.innerHTML=saved[i].html;paper.style.fontSize=saved[i].fs;paper.className=saved[i].rtl;
   $('paperWrap').style.display='block';
   openPreview();paginatePaper(paper.className.includes('landscape')?'landscape':'standard');
 }
 function deleteSaved(i){
-  const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
-  saved.splice(i,1);localStorage.setItem('savedPapers',JSON.stringify(saved));renderSaved();
+  const saved=savedPapersList();
+  saved.splice(i,1);try{localStorage.setItem('savedPapers',JSON.stringify(saved))}catch(e){}renderSaved();
+}
+// ---- Asal PDF file banana aur phone mein save karna ----
+let html2pdfPromise=null;
+function loadHtml2Pdf(){
+  if(window.html2pdf)return Promise.resolve(true);
+  if(html2pdfPromise)return html2pdfPromise;
+  html2pdfPromise=new Promise(res=>{
+    const trySrc=(src,next)=>{const sc=document.createElement('script');sc.src=src;
+      sc.onload=()=>res(!!window.html2pdf);sc.onerror=next;document.head.appendChild(sc)};
+    // Pehle apni hosting / APK ke andar wali copy (offline bhi chalegi),
+    // phir CDN fallback
+    trySrc('html2pdf.bundle.min.js',()=>trySrc('https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js',()=>res(false)));
+  });
+  return html2pdfPromise;
+}
+async function makePaperPdfBlob(){
+  if(!$('paper').innerHTML.trim())throw new Error('no-paper');
+  if($('previewPage').style.display=='none'){openPreview();await new Promise(r=>setTimeout(r,350))}
+  if(!await loadHtml2Pdf())throw new Error('pdf-library');
+  const paper=$('paper');
+  const opt={margin:8,filename:paperFileName(),image:{type:'jpeg',quality:.92},
+    html2canvas:{scale:2,useCORS:true,windowWidth:Math.max(paper.scrollWidth,700)},
+    jsPDF:{unit:'mm',format:'a4',orientation:paper.className.includes('landscape')?'landscape':'portrait'}};
+  return await html2pdf().set(opt).from(paper).outputPdf('blob');
+}
+function blobToBase64(blob){return new Promise((res,rej)=>{const r=new FileReader();
+  r.onload=()=>res(String(r.result).split(',')[1]||'');r.onerror=rej;r.readAsDataURL(blob)})}
+// Web: blob download. APK WebView mein blob download nahi chalta, is liye
+// native bridge file ko phone ke Downloads folder mein save karta hai.
+async function saveBlobToPhone(blob,filename,mime){
+  if(window.AndroidFiles&&AndroidFiles.saveBase64File){
+    const b64=await blobToBase64(blob);
+    return !!AndroidFiles.saveBase64File(b64,filename,mime||blob.type||'application/octet-stream');
+  }
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');a.href=url;a.download=filename;
+  document.body.appendChild(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),4000);
+  return true;
+}
+async function savePaperPDF(btn){
+  if(!$('paper').innerHTML.trim()){alert('Pehle paper generate karen, phir Save PDF dabayen');return}
+  const old=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.innerHTML='⏳ PDF ban rahi hai…'}
+  try{
+    const blob=await makePaperPdfBlob();
+    const name=paperFileName();
+    const ok=await saveBlobToPhone(blob,name,'application/pdf');
+    if(btn)btn.innerHTML=ok?'✅ PDF Save Ho Gayi':'⬇ Save PDF (Phone Mein Download)';
+    alert(ok?('✅ PDF phone mein save ho gayi:\nDownloads / '+name):'PDF save nahi ho saki. Dobara try karen.');
+  }catch(e){
+    if(btn)btn.innerHTML=old;
+    alert('PDF nahi ban saki. Internet check karke dobara try karen, ya Print Karen se PDF bana len.');
+  }finally{if(btn)setTimeout(()=>{btn.disabled=false;btn.innerHTML=old},2500)}
+}
+function printPaper(){
+  if(!$('paper').innerHTML.trim()){alert('Pehle paper generate karen');return}
+  if($('previewPage').style.display=='none')openPreview();
+  setTimeout(()=>{if(window.AndroidPrint&&AndroidPrint.print)AndroidPrint.print();else window.print()},150);
 }
 function selectedPkgs(){return [...document.querySelectorAll('.pkg:checked')].map(x=>x.value)}
 function calcTotal(){
@@ -1071,25 +1182,18 @@ async function sharePaperWhatsApp(){
   if(!$('paper').innerHTML.trim()){alert('Pehle paper generate karen, phir WhatsApp par bhejen');return}
   const title='Class '+(selClass||'')+' '+(selSubject||'')+' Paper — Paper Generator by Shami Academy';
   try{
-    if(!window.html2pdf){await new Promise((res,rej)=>{const sc=document.createElement('script');
-      sc.src='https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js';
-      sc.onload=res;sc.onerror=rej;document.head.appendChild(sc)})}
-    if(!window.html2pdf)throw new Error('pdf library offline');
-    const paper=$('paper');
-    const opt={margin:8,filename:'paper-generator-paper.pdf',image:{type:'jpeg',quality:.92},
-      html2canvas:{scale:2,useCORS:true,windowWidth:paper.scrollWidth},
-      jsPDF:{unit:'mm',format:'a4',orientation:paper.className.includes('landscape')?'landscape':'portrait'}};
-    const blob=await html2pdf().set(opt).from(paper).outputPdf('blob');
-    const file=new File([blob],'paper-generator-paper.pdf',{type:'application/pdf'});
+    const blob=await makePaperPdfBlob();
+    const name=paperFileName();
+    const file=new File([blob],name,{type:'application/pdf'});
     if(navigator.canShare&&navigator.canShare({files:[file]})){
       await navigator.share({files:[file],title,text:title});return;
     }
-    const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='paper-generator-paper.pdf';a.click();
-    alert('PDF download ho gayi hai. Ab WhatsApp khul raha hai — wahan se ye PDF attach kar ke bhej den.');
+    await saveBlobToPhone(blob,name,'application/pdf');
+    alert('PDF phone mein save ho gayi hai (Downloads / '+name+'). Ab WhatsApp khul raha hai — wahan se ye PDF attach kar ke bhej den.');
     window.open('https://wa.me/?text='+encodeURIComponent(title),'_blank');
   }catch(e){
     if(e&&e.name=='AbortError')return;
-    alert('PDF share nahi ho saka. Print / Save PDF se PDF bana kar WhatsApp par bhej den.');
+    alert('PDF share nahi ho saka. Save PDF se PDF bana kar WhatsApp par bhej den.');
     window.open('https://wa.me/?text='+encodeURIComponent(title),'_blank');
   }
 }
@@ -1173,10 +1277,8 @@ async function downloadPast(i,btn){
   const old=btn?btn.innerHTML:'';if(btn){btn.disabled=true;btn.innerHTML='⏳ Downloading…'}
   try{
     const blob=await pvFetchBlob(p);
-    const url=URL.createObjectURL(blob);
-    const a=document.createElement('a');a.href=url;a.download=pvFileName(p);
-    document.body.appendChild(a);a.click();a.remove();
-    setTimeout(()=>URL.revokeObjectURL(url),4000);
+    const ok=await saveBlobToPhone(blob,pvFileName(p),blob.type);
+    if(!ok)throw new Error('save-failed');
     if(btn)btn.innerHTML='✅ Downloaded';
   }catch(e){
     alert('Download nahi ho saka. Internet check karke dobara try karen.');
