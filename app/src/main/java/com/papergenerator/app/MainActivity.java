@@ -51,6 +51,7 @@ public class MainActivity extends Activity {
     private AdView bannerView;
     private AppOpenAd appOpenAd;
     private boolean appOpenShown = false;
+    private long appStartMs = 0; // splash 5s: app-open us ke baad hi dikhe
 
     // Premium buyer ko KOI ad nahi: banner, interstitial, rewarded,
     // app-open — chaaron band. Web app AndroidAds.setPremium() se batati
@@ -126,7 +127,7 @@ public class MainActivity extends Activity {
                     rewardedAd = null; interstitialAd = null; appOpenAd = null;
                 } else {
                     if (bannerView == null && rootLayout != null) setupBanner();
-                    loadRewarded(); loadInterstitial();
+                    loadRewarded(); loadInterstitial(); loadAppOpen();
                 }
             });
         }
@@ -199,10 +200,12 @@ public class MainActivity extends Activity {
                     appOpenAd = ad;
                     if (!appOpenShown) {
                         appOpenShown = true;
-                        // Show once, after splash (2.3s) has passed
+                        // Show once, after the 5s splash has passed (ads
+                        // preload during splash; premium never loads them)
+                        long wait = Math.max(0, 5300 - (System.currentTimeMillis() - appStartMs));
                         retryHandler.postDelayed(() -> {
                             if (!premiumActive && appOpenAd != null) { appOpenAd.show(MainActivity.this); appOpenAd = null; }
-                        }, 3500);
+                        }, wait);
                     }
                 }
                 @Override public void onAdFailedToLoad(LoadAdError e) { appOpenAd = null; }
@@ -222,6 +225,7 @@ public class MainActivity extends Activity {
 
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        appStartMs = System.currentTimeMillis();
         SharedPreferences sp = getSharedPreferences("pg_ads", MODE_PRIVATE);
         bannerId = sp.getString("banner", DEF_BANNER);
         interstitialId = sp.getString("interstitial", DEF_INTERSTITIAL);
@@ -288,6 +292,9 @@ public class MainActivity extends Activity {
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
         setContentView(root);
+        // Ads preload app start par hi shuru: 5s splash ke doran banner,
+        // interstitial, rewarded aur app-open load ho jate hain.
+        // Premium user ke liye chaaron band (har load premiumActive check karta hai).
         setupBanner();
         loadRewarded();
         loadInterstitial();
