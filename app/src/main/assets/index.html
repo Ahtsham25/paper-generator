@@ -185,7 +185,11 @@ body{padding-bottom:128px}
 <button class="alt" onclick="gmailLogin()">🔐 Login with Gmail</button><p id="loginStatus" style="color:#f3d98a;font-weight:700"></p>
 <p style="color:#bcd"><small>Login ke baad aapka premium plan aapke Gmail account se juda rahega. Payment aur activation WhatsApp par hoga.</small></p>
 </div>
+<div id="previewPage" style="display:none">
+<button class="alt" onclick="closePreview()">← Back</button>
+<button onclick="window.print()">🖨 Print / Save PDF</button>
 <div id="paperWrap"><div id="paper" class="a4"></div></div>
+</div>
 <nav id="bottomNav">
 <a class="sel" onclick="navGo(this,'home')"><span>🏠</span>Home</a>
 <a onclick="navGo(this,'saved')"><span>💾</span>Saved Papers</a>
@@ -419,8 +423,7 @@ function generate(){
     ? '<div class="twoCol">'+full+'</div><div class="cutLine"></div><div class="twoCol">'+full+'</div>'
     : full;
   $('paperWrap').style.display='block';
-  paginatePaper(ver);
-  $('paperWrap').scrollIntoView({behavior:'smooth'});
+  openPreview(); paginatePaper(ver);
   genCount++; if(genCount%2==0) setTimeout(showInterstitial,600);
 }
 function paginatePaper(ver){
@@ -443,6 +446,8 @@ function paginatePaper(ver){
   info.textContent='Total Pages: '+count;
   paper.parentNode.insertBefore(info,paper);
 }
+function closePreview(){$('previewPage').style.display='none';document.querySelectorAll('main>.step,header').forEach(e=>e.style.display='');window.scrollTo({top:0,behavior:'smooth'})}
+function openPreview(){$('previewPage').style.display='block';document.querySelectorAll('main>.step').forEach(e=>e.style.display='none');window.scrollTo({top:0})}
 function toggleMenu(open){$('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none'}
 const PAGES={
 about:`<h2>About Us</h2>
@@ -538,7 +543,7 @@ function openSaved(i){
   const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
   const paper=$('paper');paper.innerHTML=saved[i].html;paper.style.fontSize=saved[i].fs;paper.className=saved[i].rtl;
   $('paperWrap').style.display='block';
-  paginatePaper(ver);$('paperWrap').scrollIntoView({behavior:'smooth'});
+  openPreview();paginatePaper(ver);
 }
 function deleteSaved(i){
   const saved=JSON.parse(localStorage.getItem('savedPapers')||'[]');
