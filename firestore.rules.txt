@@ -1,0 +1,49 @@
+FIRESTORE RULES — Paper Generator
+==================================
+YEH ZAROORI HAI: Firestore "production mode" mein banta hai, matlab
+default mein SAB band hota hai. Yeh rules lagaye baghair Premium
+login/register kaam nahi karega — buyer ko hamesha "premium active
+nahi hai" aayega.
+
+Lagane ka tareeqa:
+1. Firebase console mein Firestore Database kholen
+2. Upar "Rules" tab dabayen
+3. Wahan jo likha hai woh mita kar neeche wala pura code paste karen
+4. OWNER_GMAIL_YAHAN_LIKHEN ki jagah apna woh Gmail likhen jis se
+   Firebase project banaya hai (wahi Gmail admin app mein login hoga)
+5. "Publish" dabayen
+
+----- YAHAN SE COPY KAREN -----
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner() {
+      return request.auth != null
+        && request.auth.token.email == 'OWNER_GMAIL_YAHAN_LIKHEN'
+        && request.auth.token.email_verified == true;
+    }
+    match /config/{doc} {
+      // App settings (Ad Manager IDs, prices, announcement): sab parh sakte hain,
+      // sirf owner likh sakta hai. Admin Panel ka Ad Manager isi par chalta hai.
+      allow get: if true;
+      allow write: if isOwner();
+    }
+    match /users/{gmail} {
+      // Buyer sirf apna record parh sakta hai, woh bhi Gmail verify ke baad
+      allow get: if isOwner()
+        || (request.auth != null
+            && request.auth.token.email == gmail
+            && request.auth.token.email_verified == true);
+      // Buyer pehle login par sirf apna device bandh sakta hai, aur kuch nahi badal sakta
+      allow update: if isOwner()
+        || (request.auth != null
+            && request.auth.token.email == gmail
+            && request.auth.token.email_verified == true
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['device'])
+            && (!('device' in resource.data) || resource.data.device == ''));
+      // Register, list aur delete sirf owner (admin app)
+      allow list, create, delete: if isOwner();
+    }
+  }
+}
+----- YAHAN TAK COPY KAREN -----

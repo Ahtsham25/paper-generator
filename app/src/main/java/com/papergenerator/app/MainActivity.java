@@ -24,15 +24,24 @@ import com.google.android.gms.ads.interstitial.InterstitialAd;
 import com.google.android.gms.ads.interstitial.InterstitialAdLoadCallback;
 import com.google.android.gms.ads.rewarded.RewardedAd;
 import com.google.android.gms.ads.rewarded.RewardedAdLoadCallback;
+import com.google.android.gms.ads.appopen.AppOpenAd;
+import android.content.SharedPreferences;
 
-// TODO: Replace these TEST ad unit IDs with your own AdMob IDs before publishing.
-// Test IDs are Google's official sample IDs and do not earn revenue.
+// Ad unit IDs: Google TEST IDs by default. Owner changes them from the
+// Admin Panel (Ad Manager) -> Firestore config -> web app passes them here
+// via AndroidAds.setAdUnitIds(); saved in SharedPreferences for next launch.
+// NOTE: AdMob App ID lives in AndroidManifest and can only change with a new APK.
 public class MainActivity extends Activity {
-    private static final String BANNER_ID = "ca-app-pub-3940256099942544/6300978111";
-    private static final String INTERSTITIAL_ID = "ca-app-pub-3940256099942544/1033173712";
-    private static final String REWARDED_ID = "ca-app-pub-3940256099942544/5224354917";
-    // App Open ad unit (load on launch; shown once after splash if ready)
-    private static final String APP_OPEN_ID = "ca-app-pub-3940256099942544/9257395921";
+    private static final String DEF_BANNER = "ca-app-pub-3940256099942544/6300978111";
+    private static final String DEF_INTERSTITIAL = "ca-app-pub-3940256099942544/1033173712";
+    private static final String DEF_REWARDED = "ca-app-pub-3940256099942544/5224354917";
+    private static final String DEF_APP_OPEN = "ca-app-pub-3940256099942544/9257395921";
+    private String bannerId = DEF_BANNER, interstitialId = DEF_INTERSTITIAL;
+    private String rewardedId = DEF_REWARDED, appOpenId = DEF_APP_OPEN;
+    private LinearLayout rootLayout;
+    private AdView bannerView;
+    private AppOpenAd appOpenAd;
+    private boolean appOpenShown = false;
 
     private WebView webView;
     private RewardedAd rewardedAd;
@@ -62,6 +71,20 @@ public class MainActivity extends Activity {
                 }
             });
         }
+        // Called by web app after fetching Admin Panel config (Firestore config/app)
+        @JavascriptInterface public void setAdUnitIds(String banner, String interstitial, String rewarded, String appOpen) {
+            runOnUiThread(() -> {
+                SharedPreferences sp = getSharedPreferences("pg_ads", MODE_PRIVATE);
+                SharedPreferences.Editor e = sp.edit();
+                boolean changed = false;
+                if (validAdId(banner) && !banner.equals(bannerId)) { bannerId = banner; e.putString("banner", banner); changed = true; }
+                if (validAdId(interstitial) && !interstitial.equals(interstitialId)) { interstitialId = interstitial; e.putString("interstitial", interstitial); changed = true; }
+                if (validAdId(rewarded) && !rewarded.equals(rewardedId)) { rewardedId = rewarded; e.putString("rewarded", rewarded); changed = true; }
+                if (validAdId(appOpen) && !appOpen.equals(appOpenId)) { appOpenId = appOpen; e.putString("appOpen", appOpen); changed = true; }
+                e.apply();
+                if (changed) { setupBanner(); rewardedAd = null; interstitialAd = null; appOpenAd = null; loadRewarded(); loadInterstitial(); loadAppOpen(); }
+            });
+        }
         @JavascriptInterface public void showInterstitial() {
             runOnUiThread(() -> {
                 if (interstitialAd != null) {
@@ -73,7 +96,7 @@ public class MainActivity extends Activity {
     }
 
     private void loadRewarded() {
-        RewardedAd.load(this, REWARDED_ID, new AdRequest.Builder().build(),
+        RewardedAd.load(this, rewardedId, new AdRequest.Builder().build(),
             new RewardedAdLoadCallback() {
                 @Override public void onAdLoaded(RewardedAd ad) { rewardedAd = ad; }
                 @Override public void onAdFailedToLoad(LoadAdError e) { rewardedAd = null; retryHandler.postDelayed(() -> loadRewarded(), 5000); }
@@ -81,18 +104,55 @@ public class MainActivity extends Activity {
     }
 
     private void loadInterstitial() {
-        InterstitialAd.load(this, INTERSTITIAL_ID, new AdRequest.Builder().build(),
+        InterstitialAd.load(this, interstitialId, new AdRequest.Builder().build(),
             new InterstitialAdLoadCallback() {
                 @Override public void onAdLoaded(InterstitialAd ad) { interstitialAd = ad; }
                 @Override public void onAdFailedToLoad(LoadAdError e) { interstitialAd = null; retryHandler.postDelayed(() -> loadInterstitial(), 5000); }
             });
     }
 
+    private boolean validAdId(String id) {
+        return id != null && id.matches("ca-app-pub-\\d+/\\d+");
+    }
+
+    private void loadAppOpen() {
+        AppOpenAd.load(this, appOpenId, new AdRequest.Builder().build(),
+            new AppOpenAd.AppOpenAdLoadCallback() {
+                @Override public void onAdLoaded(AppOpenAd ad) {
+                    appOpenAd = ad;
+                    if (!appOpenShown) {
+                        appOpenShown = true;
+                        // Show once, after splash (2.3s) has passed
+                        retryHandler.postDelayed(() -> {
+                            if (appOpenAd != null) { appOpenAd.show(MainActivity.this); appOpenAd = null; }
+                        }, 3500);
+                    }
+                }
+                @Override public void onAdFailedToLoad(LoadAdError e) { appOpenAd = null; }
+            });
+    }
+
+    private void setupBanner() {
+        if (bannerView != null) { rootLayout.removeView(bannerView); bannerView.destroy(); }
+        bannerView = new AdView(this);
+        bannerView.setAdSize(AdSize.BANNER);
+        bannerView.setAdUnitId(bannerId);
+        bannerView.loadAd(new AdRequest.Builder().build());
+        rootLayout.addView(bannerView, new LinearLayout.LayoutParams(
+            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+    }
+
     @Override protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
+        SharedPreferences sp = getSharedPreferences("pg_ads", MODE_PRIVATE);
+        bannerId = sp.getString("banner", DEF_BANNER);
+        interstitialId = sp.getString("interstitial", DEF_INTERSTITIAL);
+        rewardedId = sp.getString("rewarded", DEF_REWARDED);
+        appOpenId = sp.getString("appOpen", DEF_APP_OPEN);
         MobileAds.initialize(this, status -> {});
 
         LinearLayout root = new LinearLayout(this);
+        rootLayout = root;
         root.setOrientation(LinearLayout.VERTICAL);
 
         webView = new WebView(this);
@@ -125,17 +185,11 @@ public class MainActivity extends Activity {
         root.addView(webView, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
 
-        // Banner ad at bottom
-        AdView banner = new AdView(this);
-        banner.setAdSize(AdSize.BANNER);
-        banner.setAdUnitId(BANNER_ID);
-        banner.loadAd(new AdRequest.Builder().build());
-        root.addView(banner, new LinearLayout.LayoutParams(
-            LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
-
         setContentView(root);
+        setupBanner();
         loadRewarded();
         loadInterstitial();
+        loadAppOpen();
     }
 
     @Override public void onBackPressed() {
