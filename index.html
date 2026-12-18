@@ -244,7 +244,7 @@ body{padding-bottom:128px}
 <div class="step panel" id="premiumStep" style="display:none">
 <h2 class="sec" style="margin-top:0">👑 Premium Plans</h2>
 <div class="offbanner" id="offBanner"><div class="ur" dir="rtl" lang="ur">پہلے 100 اساتذہ کے لیے 25 فیصد رعایت</div><div class="en" dir="ltr" lang="en">25% OFF — First 100 Teachers Only</div></div>
-<p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b>, bina ad ke. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
+<p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b> aur <b>koi ad nahi</b> — banner, interstitial, rewarded aur app-open, chaaron ads band. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
 <label>Your Gmail</label><input id="gmail" type="email" placeholder="you@gmail.com">
 <label>Password (apna password banayen)</label><input id="gpass" type="password" placeholder="Password">
 <label>Package Select Karen (ek se zyada bhi pick kar sakte hain)</label>
@@ -419,15 +419,41 @@ function tryUnlock(){
   else alert('Wrong unlock code');
 }
 function pickChapter(no,locked){
-  if(locked){pendingChapter=no;startRewardAd();return}
+  if(locked){
+    // Premium buyer ko koi ad nahi — doosre package ki class ho to
+    // rewarded ad ke bajaye saaf message
+    if(isPremiumActive()){alert('Ye class aapke Premium package mein shamil nahi hai. Is class ke liye Premium package upgrade karen — WhatsApp par rabta karen.');return}
+    pendingChapter=no;startRewardAd();return}
   if(selChapters.has(no))selChapters.delete(no);else selChapters.add(no);
   selChapter=no;refreshChapters();
 }
-function premiumFor(c){
+// Premium active hai ya nahi (koi bhi package) — ads ke liye yahi faisla hai:
+// premium buyer ko banner/interstitial/rewarded/app-open, koi ad nahi.
+function isPremiumActive(){
   const pkg=localStorage.getItem('pgPremium')||'';
   const exp=localStorage.getItem('pgPremiumExpiry')||'';
-  if(pkg&&exp&&new Date(exp)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');return unlocked}
-  if(!pkg)return unlocked;
+  if(!pkg)return false;
+  if(exp&&new Date(exp)<new Date()){
+    localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');
+    syncAdsPremium();return false;
+  }
+  return true;
+}
+// Native (APK) ko batao taake banner hat jaye aur app-open/interstitial/
+// rewarded load hi na hon. Expiry bhi bhejte hain taake premium khatam
+// hone par agli launch par ads khud wapas aa jayen.
+function syncAdsPremium(){
+  const pkg=localStorage.getItem('pgPremium')||'';
+  const exp=localStorage.getItem('pgPremiumExpiry')||'';
+  const active=!!pkg&&!(exp&&new Date(exp)<new Date());
+  const expMs=exp?new Date(exp).getTime():0;
+  if(window.AndroidAds&&AndroidAds.setPremium){try{AndroidAds.setPremium(active,expMs)}catch(e){}}
+  const b=$('bannerAd');if(b)b.style.display=active?'none':'flex';
+  return active;
+}
+function premiumFor(c){
+  if(!isPremiumActive())return unlocked;
+  const pkg=localStorage.getItem('pgPremium')||'';
   if(pkg.includes('Both'))return true;
   if(pkg.includes('Matric'))return c=='9'||c=='10';
   if(pkg.includes('Inter'))return c=='11'||c=='12';
@@ -505,6 +531,7 @@ function qHtml(q,i,rtl){
 }
 let genCount=0;
 function showInterstitial(){
+  if(isPremiumActive())return; // Premium: koi interstitial ad nahi
   if(window.AndroidAds){window.AndroidAds.showInterstitial();return}
   const ad=document.createElement('div');
   ad.style.cssText='position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center';
@@ -695,6 +722,7 @@ function shareApp(){toggleMenu(false);const data={title:'Paper Generator',text:'
 if(navigator.share)navigator.share(data);else alert('Copy this link to share: '+location.href)}
 let adReady=false,adLoading=false;
 function preloadAd(){
+  if(isPremiumActive())return; // Premium: ad load hi nahi karna
   if(adReady||adLoading)return;adLoading=true;
   // Background preload; retry every 5 seconds until an ad is ready
   setTimeout(()=>{adLoading=false;adReady=true},1500);
@@ -702,6 +730,11 @@ function preloadAd(){
 setInterval(()=>{if(!adReady)preloadAd()},5000);
 preloadAd();
 function startRewardAd(){
+  if(isPremiumActive()){ // Premium: rewarded ad kabhi nahi
+    if(premiumFor(selClass)&&pendingChapter!=null)unlockChapter(pendingChapter);
+    else alert('Ye class aapke Premium package mein shamil nahi hai. Package upgrade ke liye WhatsApp par rabta karen.');
+    return;
+  }
   // Android app: real AdMob rewarded ad opens directly, no window
   if(window.AndroidAds){window.AndroidAds.showRewardedAd(String(pendingChapter));return}
   // Web preview: Google test ad simulation opens directly full-screen
@@ -945,17 +978,18 @@ async function gmailLogin(){
 async function checkPremium(gmail,token){
   const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(gmail);
   const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok){$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
+  if(!r.ok){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
   const d=await r.json(),f=d.fields||{};
   const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
-  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
-  if(dev&&dev!=deviceId()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
+  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
+  if(dev&&dev!=deviceId()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
   if(!dev){
     await fetch(url+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
       body:JSON.stringify({fields:{device:{stringValue:deviceId()}}})});
   }
   unlocked=true;localStorage.setItem('pgPremium',pkg);localStorage.setItem('pgPremiumExpiry',expiry);
-  $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+' — Saare chapters unlock ho gaye.';
+  syncAdsPremium(); // banner/interstitial/rewarded/app-open — saare ads band
+  $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+' — Saare chapters unlock, aur koi ad nahi aayega.';
   refreshChapters();
 }
 // Anti-leak: block copy, right-click, long-press save
@@ -1297,5 +1331,5 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('pastViewer').clas
 $('inst').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);
+classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();
 </script></body></html>
