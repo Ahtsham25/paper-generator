@@ -56,6 +56,9 @@ button.alt{background:transparent;color:#f3d98a;border:2px solid #d4af37}
 #paper{background:#fff;color:#111;margin:auto;box-shadow:0 20px 50px rgba(0,0,0,.4)}
 #paper.a4{width:100%;max-width:210mm;min-height:auto;padding:14px;box-sizing:border-box}
 @media(min-width:700px){#paper.a4{padding:10mm;min-height:297mm}}
+#paper.landscape{display:flex;gap:18px;max-width:none}
+#paper.landscape .twoCol{flex:1;min-width:0}
+@media print{#paper.landscape{flex-direction:row}}
 #paper h2{text-align:center;margin:2px;font-family:Georgia,serif;font-weight:800}
 .meta{display:flex;justify-content:space-between;border-top:2.5px solid #000;border-bottom:1.5px solid #000;padding:5px 0;margin:8px 0;font-weight:700;flex-wrap:wrap;gap:8px}
 .q{margin:4px 0;line-height:1.45}
@@ -67,8 +70,8 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .rtl .opts{margin-left:0;margin-right:26px}
 .rtl table.paperTable td{text-align:right}
 .bothUr{color:#333}
-@page{size:A4;margin:10mm}@media print{header,#tray,main>.step,#splash,#bottomNav,#bannerAd{display:none!important}body{background:#fff}main{padding:0}#paperWrap{display:block!important;margin:0}#paper{box-shadow:none;width:auto!important;min-height:auto!important;height:auto!important;overflow:visible!important;padding:0}#paper .q{page-break-inside:avoid}#paper h3{page-break-after:avoid}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}}
-@page{size:A4;margin:10mm}
+@page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}@media print{header,#tray,main>.step,#splash,#bottomNav,#bannerAd{display:none!important}body{background:#fff}main{padding:0}#paperWrap{display:block!important;margin:0}#paper{box-shadow:none;width:auto!important;min-height:auto!important;height:auto!important;overflow:visible!important;padding:0}#paper .q{page-break-inside:avoid}#paper h3{page-break-after:avoid}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}}
+@page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#04122a;border-top:2px solid #d4af37;display:flex;z-index:65}
 #bottomNav a{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;color:#cfe0f2;text-decoration:none;font-size:12px;cursor:pointer}
 #bottomNav a span{font-size:22px}
@@ -147,7 +150,8 @@ body{padding-bottom:128px}
 <div class="row"><div><label>Paper Version</label><select id="version">
 <option value="standard">Standard Version</option>
 <option value="table">Table Version (compact, less space)</option>
-<option value="spacious">Spacious Version (more writing space)</option></select></div>
+<option value="spacious">Spacious Version (more writing space)</option>
+<option value="landscape">Landscape Double Version (2 columns, save paper)</option></select></div>
 <div><label>Font Size: <span id="fsVal">14</span>px</label><input id="fontsize" type="range" min="8" max="24" value="14" oninput="$('fsVal').textContent=this.value"></div></div>
 <div class="row"><div><label>Time</label><input id="time" value="1 Hour 30 Minutes"></div>
 <div><label>Date</label><input id="pdate" type="date"></div></div>
@@ -400,7 +404,8 @@ function generate(){
     }
   }
   const paper=$('paper');
-  paper.className='a4'+(rtl?' rtl':'');
+  paper.className='a4'+(rtl?' rtl':'')+(ver=='landscape'?' landscape':'');
+  if(ver=='landscape')body='<div class="twoCol">'+body+'</div><div class="twoCol">'+body+'</div>';
   paper.style.fontSize=fs+'px';
   paper.innerHTML=`<h2>${esc($('inst').value||'Paper Generator')}</h2>
   <h2>Class ${selClass} — ${esc(selSubject)} (${esc($('medium').value)} Medium)</h2>
