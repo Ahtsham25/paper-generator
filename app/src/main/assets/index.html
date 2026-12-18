@@ -91,9 +91,11 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .plan{background:rgba(255,255,255,.07);border:1px solid rgba(212,175,55,.4);border-radius:16px;padding:18px;text-align:center}
 .plan .price{font-size:30px;font-weight:800;color:#f3d98a}
 .oldprice{color:#9fb3c8;text-decoration:line-through;font-size:18px;font-weight:700}
-.offbadge{display:inline-block;background:#e63946;color:#fff;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px;animation:offpulse 1.2s ease-in-out infinite}
+.offbadge{display:inline-block;background:linear-gradient(90deg,#d4af37,#f0d47a);color:#071c3a;font-weight:800;border-radius:999px;padding:2px 10px;font-size:13px;animation:offpulse 1.6s ease-in-out infinite}
 @keyframes offpulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
-.offbanner{line-height:1.5;background:linear-gradient(90deg,#e63946,#f77f00,#e63946);background-size:200% 100%;color:#fff;font-weight:800;text-align:center;border-radius:12px;padding:12px;margin:12px 0;font-size:18px;animation:offslide 2.5s linear infinite}
+.offbanner{line-height:1.55;background:linear-gradient(135deg,#04122a,#0b3d5c);border:1.5px solid #d4af37;color:#fff;font-weight:800;text-align:center;border-radius:14px;padding:14px 16px;margin:12px 0;font-size:19px;box-shadow:0 8px 24px rgba(0,0,0,.35),inset 0 0 0 1px rgba(212,175,55,.25)}
+.offbanner .ur{color:#f3d98a;font-family:Georgia,serif}
+.offbanner .en{color:#cfe0f2;font-size:14px;font-weight:700;letter-spacing:.4px;margin-top:3px}
 @keyframes offslide{0%{background-position:0% 0}100%{background-position:200% 0}}
 #bannerAd{position:fixed;bottom:62px;left:0;right:0;height:56px;background:rgba(4,18,42,.96);border-top:1px solid #d4af37;display:flex;align-items:center;justify-content:center;color:#bcd;z-index:60;font-size:14px}
 body{padding-bottom:128px}
@@ -222,7 +224,7 @@ body{padding-bottom:128px}
 <div id="savedList"></div></div>
 <div class="step panel" id="premiumStep" style="display:none">
 <h2 class="sec" style="margin-top:0">👑 Premium Plans</h2>
-<div class="offbanner"><div dir="rtl" lang="ur">🎉 پہلے 100 اساتذہ کے لیے 25 فیصد رعایت 🎉</div><div dir="ltr" lang="en" style="font-size:15px;margin-top:2px">25% OFF for first 100 teachers</div></div>
+<div class="offbanner"><div class="ur" dir="rtl" lang="ur">پہلے 100 اساتذہ کے لیے 25 فیصد رعایت</div><div class="en" dir="ltr" lang="en">25% OFF — First 100 Teachers Only</div></div>
 <p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b>, bina ad ke. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
 <label>Your Gmail</label><input id="gmail" type="email" placeholder="you@gmail.com">
 <label>Password (apna password banayen)</label><input id="gpass" type="password" placeholder="Password">
