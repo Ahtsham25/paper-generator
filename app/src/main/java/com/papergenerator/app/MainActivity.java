@@ -12,8 +12,17 @@ import android.webkit.WebResourceRequest;
 import android.content.Intent;
 import android.net.Uri;
 import android.widget.LinearLayout;
+import android.widget.Toast;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.Build;
+import android.os.Environment;
+import android.provider.MediaStore;
+import android.content.ContentValues;
+import android.util.Base64;
+import java.io.File;
+import java.io.FileOutputStream;
+import java.io.OutputStream;
 
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
@@ -54,6 +63,48 @@ public class MainActivity extends Activity {
                 PrintManager pm = (PrintManager) getSystemService(Context.PRINT_SERVICE);
                 pm.print("Paper Generator", webView.createPrintDocumentAdapter("Paper"), null);
             });
+        }
+    }
+
+    // WebView mein blob download kaam nahi karta, is liye web app PDF/file
+    // base64 mein bhejti hai aur ye bridge use phone ke Downloads folder
+    // mein asal file bana kar save karta hai. true = save ho gayi.
+    public class FilesBridge {
+        @JavascriptInterface public boolean saveBase64File(String base64, String filename, String mime) {
+            try {
+                byte[] bytes = Base64.decode(base64, Base64.DEFAULT);
+                String name = (filename == null || filename.trim().isEmpty())
+                        ? "paper-generator-paper.pdf" : filename.replaceAll("[\\\\/:*?\"<>|]", "-");
+                String type = (mime == null || mime.trim().isEmpty()) ? "application/pdf" : mime;
+                if (Build.VERSION.SDK_INT >= 29) {
+                    ContentValues values = new ContentValues();
+                    values.put(MediaStore.Downloads.DISPLAY_NAME, name);
+                    values.put(MediaStore.Downloads.MIME_TYPE, type);
+                    values.put(MediaStore.Downloads.RELATIVE_PATH, Environment.DIRECTORY_DOWNLOADS);
+                    Uri uri = getContentResolver().insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values);
+                    if (uri == null) return false;
+                    try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+                        if (out == null) return false;
+                        out.write(bytes);
+                    }
+                } else {
+                    File dir = Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_DOWNLOADS);
+                    if (dir == null || (!dir.exists() && !dir.mkdirs())) {
+                        dir = getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS);
+                    }
+                    if (dir == null) return false;
+                    try (FileOutputStream out = new FileOutputStream(new File(dir, name))) {
+                        out.write(bytes);
+                    }
+                }
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "Save ho gayi: Downloads/" + name, Toast.LENGTH_LONG).show());
+                return true;
+            } catch (Exception e) {
+                runOnUiThread(() -> Toast.makeText(MainActivity.this,
+                        "File save nahi ho saki", Toast.LENGTH_LONG).show());
+                return false;
+            }
         }
     }
 
@@ -161,6 +212,13 @@ public class MainActivity extends Activity {
         s.setDomStorageEnabled(true);
         s.setAllowFileAccess(true);
         webView.setWebViewClient(new WebViewClient() {
+            @Override public void onPageFinished(WebView view, String url) {
+                super.onPageFinished(view, url);
+                // Page load ke BAAD lagana zaroori hai, warna override mit jata
+                // hai aur window.print() WebView mein kuch nahi karta.
+                view.evaluateJavascript(
+                    "window.print = function(){ if(window.AndroidPrint) AndroidPrint.print(); };", null);
+            }
             @Override public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
                 String url = request.getUrl().toString();
                 if (url.startsWith("http://") || url.startsWith("https://")) {
@@ -178,9 +236,23 @@ public class MainActivity extends Activity {
             }
         });
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
+        webView.addJavascriptInterface(new FilesBridge(), "AndroidFiles");
         webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
-        webView.evaluateJavascript(
-            "window.print = function(){ if(window.AndroidPrint) AndroidPrint.print(); };", null);
+        // http(s) downloads (blob ke ilawa) system DownloadManager se
+        webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
+            try {
+                android.app.DownloadManager dm =
+                        (android.app.DownloadManager) getSystemService(Context.DOWNLOAD_SERVICE);
+                android.app.DownloadManager.Request req =
+                        new android.app.DownloadManager.Request(Uri.parse(url));
+                req.setMimeType(mimeType);
+                req.setNotificationVisibility(
+                        android.app.DownloadManager.Request.VISIBILITY_VISIBLE_NOTIFY_COMPLETED);
+                req.setDestinationInExternalPublicDir(Environment.DIRECTORY_DOWNLOADS,
+                        android.webkit.URLUtil.guessFileName(url, contentDisposition, mimeType));
+                if (dm != null) dm.enqueue(req);
+            } catch (Exception e) { /* blob files AndroidFiles bridge se save hoti hain */ }
+        });
         webView.loadUrl("file:///android_asset/index.html");
         root.addView(webView, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, 0, 1f));
