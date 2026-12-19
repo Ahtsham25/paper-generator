@@ -330,7 +330,13 @@ body{padding-bottom:128px}
 <div id="instSaved" style="margin-top:8px;color:#bcd"></div>
 <button class="alt" onclick="clearInstitute()">🗑 Saved Institute Name/Logo Hatayen</button>
 <label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
-<button class="alt" onclick="boardPattern()">📋 Board Pattern Paper (Auto) 🔒 Premium / Ad Unlock</button>
+<label>Board Pattern Test — Kitni Book?</label><select id="boardPortion" onchange="boardPortionInfo()">
+<option value="25">Quarter Book Test (25% Chapters)</option>
+<option value="50">Half Book Test (50% Chapters)</option>
+<option value="75">75% Book Test (75% Chapters)</option>
+<option value="100" selected>Full Book Test (100% Chapters)</option></select>
+<div id="boardPortionInfo" style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:9px 12px;margin:8px 0;color:#ffe9a3;font-size:.92em"></div>
+<button class="alt" onclick="boardPattern()">📋 Board Pattern Test Banayen (Auto) 🔒 Premium / Ad Unlock</button>
 <button class="alt" onclick="pairingInfo()">🔗 Pairing Scheme 2027 Dekhen</button>
 <div class="row"><div><label>Long Question Marks — Ek Part (a ya b) Ke Marks</label><input id="setupLongMarks" type="number" min="0.5" step="0.5" value="4" oninput="setTypeMarksValue('long',this.value)">
 <small style="color:#bcd">Long ke marks har book mein alag hote hain, is liye khud likhen. Har picked long sawal ek <b>part</b> hai; do parts (a) aur (b) mil kar full long banta hai (maslan 4 likhen to (a) 4 + (b) 4 = 8, 5 likhen to 5 + 5 = 10). Board Pattern mein marks pairing scheme ke mutabiq rehte hain.</small></div></div>
@@ -1167,7 +1173,7 @@ terms:`<h2>Terms of Use</h2>
 <p><i>Last updated: 19 December 2026</i></p>
 <p>By using <b>Paper Generator</b> (A Project by Shami Academy), you agree to these terms. The app is made for <b>teachers and adult users</b>; it is not directed at children.</p>
 <p><b>Educational use:</b> Papers generated with this app are for educational purposes — class tests, revision and exam preparation. Please verify questions against your board syllabus before use in official examinations; boards may change syllabus, pairing schemes and patterns.</p>
-<p><b>Free version and ads:</b> The first chapter of each subject is free. Other chapters can be unlocked for a session by watching a rewarded ad, and the free version shows Google AdMob ads. Unlocked chapters re-lock when the app restarts. The <b>Board Pattern Paper</b> is generated from the full book, so it requires Premium or a rewarded-ad unlock for that subject in the current session. The <b>E-Sheet Maker</b> allows 5 free e-sheets in total for free users; after that, Premium is required, and Premium users can generate unlimited e-sheets.</p>
+<p><b>Free version and ads:</b> The first chapter of each subject is free. Other chapters can be unlocked for a session by watching a rewarded ad, and the free version shows Google AdMob ads. Unlocked chapters re-lock when the app restarts. The <b>Board Pattern Paper</b> is generated from the full book, so it requires Premium or a rewarded-ad unlock for that subject in the current session. Board Pattern Tests can be made for a Quarter Book (25% chapters), Half Book (50%), 75% Book or Full Book (100%), with the same Premium or rewarded-ad gating. The <b>E-Sheet Maker</b> allows 5 free e-sheets in total for free users; after that, Premium is required, and Premium users can generate unlimited e-sheets.</p>
 <p><b>Premium subscription:</b> Premium packages (Matric Classes 9+10 and Inter Classes 11+12) are bought by contacting us on WhatsApp <a href="https://wa.me/923087179003" target="_blank">03087179003</a> and paying the stated price (currently Rs 500/month, Rs 1,000/3 months or Rs 4,000/year per package; prices may change and any discount offer is limited as stated in the app). After payment, Premium is activated on your Gmail address; you log in with that Gmail and password. Premium works on <b>one device</b> at a time, unlocks the chapters of your package classes, and removes all ads until expiry. Do not share your login; sharing may cause the account to be blocked. Premium is not transferable and fees are generally non-refundable once activated, except where we cannot provide the service.</p>
 <p><b>Acceptable use:</b> Do not copy, extract, resell or redistribute the question bank or app content, and do not attempt to bypass ads, locks or Premium checks.</p>
 <p><b>Content:</b> Questions, past papers, pairing schemes, smart syllabus and model papers are provided for study and teaching. We try to keep them accurate but do not guarantee they are error-free or identical to official board papers.</p>
@@ -1334,6 +1340,7 @@ function showFlowStep(step,scroll){
   $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';$('docsStep').style.display='none';$('esheetStep').style.display='none';
   document.querySelectorAll('#bottomNav a').forEach((a,i)=>a.classList.toggle('sel',i==0));
   trayVis(step=='pick'||step=='setup');
+  if(step=='setup'&&typeof boardPortionInfo=='function')boardPortionInfo();
   if(scroll!==false)window.scrollTo({top:0});
   pgNavRecord();
 }
@@ -1695,10 +1702,33 @@ function pairingInfo(){
   alert(t);
 }
 let boardSections=null;
+// Board Pattern Test portions: Quarter (25%) / Half (50%) / 75% / Full
+// (100%). Chapters book ki asal tartib ke pehle hisse se liye jate hain;
+// paper board pattern/pairing ke marks par hi banta hai, lekin sawal
+// sirf unhi chapters se aate hain. Gating Board Pattern wali hi hai:
+// Premium ya rewarded ad unlock.
+function boardPortionChapters(){
+  const pct=parseInt(($('boardPortion')||{}).value||'100',10)||100;
+  const present=new Set(mediumPool().map(q=>q.chapter_no));
+  const order=chapterOrder(selClass,selSubject).filter(no=>present.has(no));
+  const count=Math.max(1,Math.ceil(order.length*pct/100));
+  return {pct,order,allowed:order.slice(0,count),
+    label:pct==25?'Quarter Book Test (25%)':pct==50?'Half Book Test (50%)':pct==75?'75% Book Test':'Full Book Test (100%)'};
+}
+function boardPortionInfo(){
+  const el=document.getElementById('boardPortionInfo');if(!el)return;
+  if(!selClass||!selSubject){el.textContent='Pehle class aur subject select karen.';return}
+  const b=boardPortionChapters();
+  el.innerHTML='📚 <b>'+b.label+'</b> — Chapters <b>'+b.allowed[0]+' se '+b.allowed[b.allowed.length-1]+'</b> ('+b.allowed.length+' / '+b.order.length+' chapters). Paper board pattern ke marks par banega, sawal sirf inhi chapters se aayenge. 🔒 Premium / Ad Unlock';
+}
 function boardPattern(){
-  const p=mediumPool();
-  if(!p.length){alert('Pehle class aur subject select karen');return}
+  const pAll=mediumPool();
+  if(!pAll.length){alert('Pehle class aur subject select karen');return}
   if(!boardAllowed()){requestBoardUnlock();return}
+  const portion=boardPortionChapters();
+  const allowedSet=new Set(portion.allowed);
+  const p=pAll.filter(q=>allowedSet.has(q.chapter_no));
+  if(!p.length){alert('In chapters mein sawal nahi mile.');return}
   const pat=patternFor(); if(!pat)return;
   const ownKeep=[...picked.values()].filter(q=>q.own); picked.clear(); boardSections=[]; ownKeep.forEach(q=>picked.set(q.id,q));
   const used=new Set(),seenText=new Set(); let fallbacks=0;
@@ -1760,7 +1790,7 @@ function boardPattern(){
   });
   $('time').value=pat[1];
   updateTray();renderList();
-  alert('Board Pattern (Pairing Scheme 2027) tayyar hai: Total '+pat[0]+' marks, Time '+pat[1]+(fallbacks?'\nNote: '+fallbacks+' sawal bank mein us chapter/type ke na hone ki wajah se qareebi chapter se liye gaye.':'')+'\nGenerate dabayen');
+  alert(portion.label+' — Board Pattern (Pairing Scheme 2027) tayyar hai:\nChapters '+portion.allowed[0]+' se '+portion.allowed[portion.allowed.length-1]+' ('+portion.allowed.length+' / '+portion.order.length+' chapters)\nTotal '+pat[0]+' marks, Time '+pat[1]+(fallbacks?'\nNote: '+fallbacks+' sawal in chapters mein us type ke na hone ki wajah se inhi chapters ke doosre sawalon se liye gaye.':'')+'\nGenerate dabayen');
 }
 function enableNotifications(){
   toggleMenu(false);
