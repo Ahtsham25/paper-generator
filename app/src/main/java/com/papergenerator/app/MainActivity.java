@@ -24,6 +24,7 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.OutputStream;
 
+import com.google.android.gms.ads.AdListener;
 import com.google.android.gms.ads.AdRequest;
 import com.google.android.gms.ads.AdSize;
 import com.google.android.gms.ads.AdView;
@@ -62,8 +63,44 @@ public class MainActivity extends Activity {
 
     private WebView webView;
     private RewardedAd rewardedAd;
-    private final Handler retryHandler = new Handler(Looper.getMainLooper());
     private InterstitialAd interstitialAd;
+
+    // Har ad type BILKUL alag load hota hai — koi chaining nahi.
+    // Har ek ka apna Handler (retry), apna in-flight guard aur apna
+    // callback hai: ek ad fail/retry ho to baaki teen par koi asar
+    // nahi padta, aur ek hi ad ki duplicate load/retry loops bhi
+    // nahi banti. Premium user ke liye chaaron band rehte hain.
+    private final Handler bannerHandler = new Handler(Looper.getMainLooper());
+    private final Handler interstitialHandler = new Handler(Looper.getMainLooper());
+    private final Handler rewardedHandler = new Handler(Looper.getMainLooper());
+    private final Handler appOpenHandler = new Handler(Looper.getMainLooper());
+    private boolean bannerLoading = false;
+    private boolean interstitialLoading = false;
+    private boolean rewardedLoading = false;
+    private boolean appOpenLoading = false;
+    private final Runnable bannerRetry = () -> loadBannerAd();
+    private final Runnable interstitialRetry = () -> loadInterstitial();
+    private final Runnable rewardedRetry = () -> loadRewarded();
+    private final Runnable appOpenRetry = () -> loadAppOpen();
+
+    // Chaaron ads ko alag alag Runnable mein start karo taake kisi ek
+    // ki synchronous ghalti baakiyon ko rok hi na sake. AdMob ki har
+    // load wese bhi async hai, is liye chaaron parallel chalte hain.
+    private void startAdsIndependently() {
+        if (premiumActive) return;
+        bannerHandler.post(() -> { try { setupBanner(false); } catch (Exception ignored) {} });
+        interstitialHandler.post(() -> { try { loadInterstitial(); } catch (Exception ignored) {} });
+        rewardedHandler.post(() -> { try { loadRewarded(); } catch (Exception ignored) {} });
+        appOpenHandler.post(() -> { try { loadAppOpen(); } catch (Exception ignored) {} });
+    }
+
+    private void cancelAllAdRetries() {
+        bannerHandler.removeCallbacks(bannerRetry);
+        interstitialHandler.removeCallbacks(interstitialRetry);
+        rewardedHandler.removeCallbacks(rewardedRetry);
+        appOpenHandler.removeCallbacks(appOpenRetry);
+        bannerLoading = interstitialLoading = rewardedLoading = appOpenLoading = false;
+    }
 
     public class PrintBridge {
         @JavascriptInterface public void print() {
@@ -123,11 +160,11 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 premiumActive = active && (expiryMs <= 0 || System.currentTimeMillis() < expiryMs);
                 if (premiumActive) {
+                    cancelAllAdRetries();
                     if (bannerView != null) { rootLayout.removeView(bannerView); bannerView.destroy(); bannerView = null; }
                     rewardedAd = null; interstitialAd = null; appOpenAd = null;
                 } else {
-                    if (bannerView == null && rootLayout != null) setupBanner();
-                    loadRewarded(); loadInterstitial(); loadAppOpen();
+                    startAdsIndependently();
                 }
             });
         }
@@ -135,7 +172,9 @@ public class MainActivity extends Activity {
             if (premiumActive) return;
             runOnUiThread(() -> {
                 if (rewardedAd != null) {
-                    rewardedAd.show(MainActivity.this, reward -> {
+                    RewardedAd adToShow = rewardedAd;
+                    rewardedAd = null; // guard clear: next rewarded alag load ho
+                    adToShow.show(MainActivity.this, reward -> {
                         webView.evaluateJavascript("unlockChapter(" + chapterNo + ")", null);
                         loadRewarded();
                     });
@@ -150,20 +189,32 @@ public class MainActivity extends Activity {
             runOnUiThread(() -> {
                 SharedPreferences sp = getSharedPreferences("pg_ads", MODE_PRIVATE);
                 SharedPreferences.Editor e = sp.edit();
-                boolean changed = false;
-                if (validAdId(banner) && !banner.equals(bannerId)) { bannerId = banner; e.putString("banner", banner); changed = true; }
-                if (validAdId(interstitial) && !interstitial.equals(interstitialId)) { interstitialId = interstitial; e.putString("interstitial", interstitial); changed = true; }
-                if (validAdId(rewarded) && !rewarded.equals(rewardedId)) { rewardedId = rewarded; e.putString("rewarded", rewarded); changed = true; }
-                if (validAdId(appOpen) && !appOpen.equals(appOpenId)) { appOpenId = appOpen; e.putString("appOpen", appOpen); changed = true; }
+                // Sirf wohi ad reload hota hai jis ki ID badli ho —
+                // baaki ads apni jagah loaded/loading rehte hain.
+                boolean bannerChanged = validAdId(banner) && !banner.equals(bannerId);
+                boolean interstitialChanged = validAdId(interstitial) && !interstitial.equals(interstitialId);
+                boolean rewardedChanged = validAdId(rewarded) && !rewarded.equals(rewardedId);
+                boolean appOpenChanged = validAdId(appOpen) && !appOpen.equals(appOpenId);
+                if (bannerChanged) { bannerId = banner; e.putString("banner", banner); }
+                if (interstitialChanged) { interstitialId = interstitial; e.putString("interstitial", interstitial); }
+                if (rewardedChanged) { rewardedId = rewarded; e.putString("rewarded", rewarded); }
+                if (appOpenChanged) { appOpenId = appOpen; e.putString("appOpen", appOpen); }
                 e.apply();
-                if (changed && !premiumActive) { setupBanner(); rewardedAd = null; interstitialAd = null; appOpenAd = null; loadRewarded(); loadInterstitial(); loadAppOpen(); }
+                if (!premiumActive) {
+                    if (bannerChanged) bannerHandler.post(() -> { try { setupBanner(true); } catch (Exception ignored) {} });
+                    if (interstitialChanged) { interstitialAd = null; interstitialLoading = false; interstitialHandler.removeCallbacks(interstitialRetry); interstitialHandler.post(() -> loadInterstitial()); }
+                    if (rewardedChanged) { rewardedAd = null; rewardedLoading = false; rewardedHandler.removeCallbacks(rewardedRetry); rewardedHandler.post(() -> loadRewarded()); }
+                    if (appOpenChanged) { appOpenAd = null; appOpenLoading = false; appOpenHandler.removeCallbacks(appOpenRetry); appOpenHandler.post(() -> loadAppOpen()); }
+                }
             });
         }
         @JavascriptInterface public void showInterstitial() {
             if (premiumActive) return;
             runOnUiThread(() -> {
                 if (interstitialAd != null) {
-                    interstitialAd.show(MainActivity.this);
+                    InterstitialAd adToShow = interstitialAd;
+                    interstitialAd = null; // guard clear: next interstitial alag load ho
+                    adToShow.show(MainActivity.this);
                     loadInterstitial();
                 }
             });
@@ -171,20 +222,31 @@ public class MainActivity extends Activity {
     }
 
     private void loadRewarded() {
-        if (premiumActive) return;
+        if (premiumActive || rewardedLoading || rewardedAd != null) return;
+        rewardedLoading = true;
         RewardedAd.load(this, rewardedId, new AdRequest.Builder().build(),
             new RewardedAdLoadCallback() {
-                @Override public void onAdLoaded(RewardedAd ad) { rewardedAd = ad; }
-                @Override public void onAdFailedToLoad(LoadAdError e) { rewardedAd = null; retryHandler.postDelayed(() -> loadRewarded(), 5000); }
+                @Override public void onAdLoaded(RewardedAd ad) { rewardedLoading = false; rewardedAd = ad; }
+                @Override public void onAdFailedToLoad(LoadAdError e) {
+                    rewardedLoading = false; rewardedAd = null;
+                    // Sirf rewarded apni retry schedule karta hai
+                    rewardedHandler.removeCallbacks(rewardedRetry);
+                    if (!premiumActive) rewardedHandler.postDelayed(rewardedRetry, 5000);
+                }
             });
     }
 
     private void loadInterstitial() {
-        if (premiumActive) return;
+        if (premiumActive || interstitialLoading || interstitialAd != null) return;
+        interstitialLoading = true;
         InterstitialAd.load(this, interstitialId, new AdRequest.Builder().build(),
             new InterstitialAdLoadCallback() {
-                @Override public void onAdLoaded(InterstitialAd ad) { interstitialAd = ad; }
-                @Override public void onAdFailedToLoad(LoadAdError e) { interstitialAd = null; retryHandler.postDelayed(() -> loadInterstitial(), 5000); }
+                @Override public void onAdLoaded(InterstitialAd ad) { interstitialLoading = false; interstitialAd = ad; }
+                @Override public void onAdFailedToLoad(LoadAdError e) {
+                    interstitialLoading = false; interstitialAd = null;
+                    interstitialHandler.removeCallbacks(interstitialRetry);
+                    if (!premiumActive) interstitialHandler.postDelayed(interstitialRetry, 5000);
+                }
             });
     }
 
@@ -193,34 +255,64 @@ public class MainActivity extends Activity {
     }
 
     private void loadAppOpen() {
-        if (premiumActive) return;
+        if (premiumActive || appOpenLoading || appOpenAd != null || appOpenShown) return;
+        // App-open sirf launch ke qareeb maani rakhta hai: 60s ke baad
+        // retry band, taake der se load hokar beech istemal mein na aaye.
+        if (System.currentTimeMillis() - appStartMs > 60000) return;
+        appOpenLoading = true;
         AppOpenAd.load(this, appOpenId, new AdRequest.Builder().build(),
             new AppOpenAd.AppOpenAdLoadCallback() {
                 @Override public void onAdLoaded(AppOpenAd ad) {
+                    appOpenLoading = false;
                     appOpenAd = ad;
                     if (!appOpenShown) {
                         appOpenShown = true;
                         // Show once, after the 5s splash has passed (ads
                         // preload during splash; premium never loads them)
                         long wait = Math.max(0, 5300 - (System.currentTimeMillis() - appStartMs));
-                        retryHandler.postDelayed(() -> {
+                        appOpenHandler.postDelayed(() -> {
                             if (!premiumActive && appOpenAd != null) { appOpenAd.show(MainActivity.this); appOpenAd = null; }
                         }, wait);
                     }
                 }
-                @Override public void onAdFailedToLoad(LoadAdError e) { appOpenAd = null; }
+                @Override public void onAdFailedToLoad(LoadAdError e) {
+                    appOpenLoading = false; appOpenAd = null;
+                    appOpenHandler.removeCallbacks(appOpenRetry);
+                    if (!premiumActive && !appOpenShown
+                            && System.currentTimeMillis() - appStartMs <= 60000) {
+                        appOpenHandler.postDelayed(appOpenRetry, 5000);
+                    }
+                }
             });
     }
 
-    private void setupBanner() {
-        if (premiumActive) return;
+    private void setupBanner(boolean forceRecreate) {
+        if (premiumActive || rootLayout == null) return;
+        if (bannerView != null && !forceRecreate) { loadBannerAd(); return; }
+        bannerHandler.removeCallbacks(bannerRetry);
+        bannerLoading = false;
         if (bannerView != null) { rootLayout.removeView(bannerView); bannerView.destroy(); }
         bannerView = new AdView(this);
         bannerView.setAdSize(AdSize.BANNER);
         bannerView.setAdUnitId(bannerId);
-        bannerView.loadAd(new AdRequest.Builder().build());
+        bannerView.setAdListener(new AdListener() {
+            @Override public void onAdLoaded() { bannerLoading = false; }
+            @Override public void onAdFailedToLoad(LoadAdError e) {
+                bannerLoading = false;
+                // Banner bhi apni alag retry rakhta hai (pehle nahi thi)
+                bannerHandler.removeCallbacks(bannerRetry);
+                if (!premiumActive) bannerHandler.postDelayed(bannerRetry, 5000);
+            }
+        });
         rootLayout.addView(bannerView, new LinearLayout.LayoutParams(
             LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT));
+        loadBannerAd();
+    }
+
+    private void loadBannerAd() {
+        if (premiumActive || bannerView == null || bannerLoading) return;
+        bannerLoading = true;
+        bannerView.loadAd(new AdRequest.Builder().build());
     }
 
     @Override protected void onCreate(Bundle savedInstanceState) {
@@ -295,10 +387,7 @@ public class MainActivity extends Activity {
         // Ads preload app start par hi shuru: 5s splash ke doran banner,
         // interstitial, rewarded aur app-open load ho jate hain.
         // Premium user ke liye chaaron band (har load premiumActive check karta hai).
-        setupBanner();
-        loadRewarded();
-        loadInterstitial();
-        loadAppOpen();
+        startAdsIndependently();
     }
 
     @Override public void onBackPressed() {
