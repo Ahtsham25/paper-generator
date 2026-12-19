@@ -129,15 +129,21 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 @media print{.bsQ{page-break-inside:avoid}.bsPart,.bsSecHead{page-break-after:avoid}}
 @media(max-width:560px){.bsLogo{width:48px;height:48px}.bsSpacer{width:48px}.bsInst{font-size:1.3em}.bsOpts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 /* E-Sheet (OMR bubble answer sheet, practice format) */
-#paper.esheetPaper{font-family:Arial,Helvetica,sans-serif;color:#000}
-.esPage{border:2.5px solid var(--esColor,#000);padding:14px 24px 14px 16px;margin-bottom:18px;background:#fff;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+#paper.esheetPaper{font-family:Arial,Helvetica,sans-serif;color:#000;background:transparent;box-shadow:none;padding:0;max-width:820px}
+/* Har E-Sheet page asal A4 (794x1123px) par banta hai, phir poora page
+   mobile ki chaudai par scale ho jata hai — is liye preview mein koi
+   box, line ya page number beech se nahi katta; page khatam, agla page. */
+.esPageMarker{text-align:center;color:#c9a227;border-top:2px dashed #8a7433;margin:22px 0 10px;padding-top:8px;font-size:14px;font-weight:800}
+.esPageWrap{position:relative;width:100%;margin:0 auto;overflow:hidden;background:#fff;box-shadow:0 14px 36px rgba(0,0,0,.45)}
+.esPage{width:794px;height:1123px;box-sizing:border-box;display:flex;flex-direction:column;border:2.5px solid var(--esColor,#000);padding:26px 42px 22px 30px;margin:0;background:#fff;position:relative;overflow:hidden;transform-origin:top left;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.esPage>*{flex:0 0 auto}
 .esPage>*{position:relative;z-index:1}
 .esPage>.esWatermark{position:absolute;z-index:0;top:50%;left:50%;transform:translate(-50%,-50%);width:55%;max-width:420px;opacity:.07;pointer-events:none}
 .esEdge{position:absolute;z-index:1;right:3px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:9px;letter-spacing:1px;color:#555;white-space:nowrap}
 .esHead{display:flex;align-items:center;gap:12px;border-bottom:3px double var(--esColor,#000);padding-bottom:8px}
 .esLogo{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
 .esHeadMid{flex:1;text-align:center;min-width:0}
-.esInst{font-size:clamp(1.15em,5vw,1.55em);font-weight:800;text-transform:uppercase;line-height:1.35;overflow-wrap:anywhere;font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
+.esInst{font-size:1.55em;font-weight:800;text-transform:uppercase;line-height:1.35;overflow-wrap:anywhere;font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
 .esBoard{font-weight:700;text-transform:uppercase;margin-top:3px;font-size:.92em}
 .esTitle{text-align:center;font-weight:800;font-size:1.2em;letter-spacing:1px;margin:10px 0 2px;text-transform:uppercase;color:var(--esColor,#000)}
 .esSub{text-align:center;font-size:.85em;margin-bottom:8px}
@@ -155,9 +161,8 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .esChoice{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-weight:700}
 .esChoice .opt{display:inline-flex;align-items:center;gap:5px}
 .esInstBox{border:1.5px solid #000;padding:10px 14px;margin:12px 0;line-height:1.55;font-size:.92em}
-.esMcqCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:12px 0}
-@media(min-width:760px){.esMcqCols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media print{.esMcqCols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.esMcqCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:12px 0;flex:1 1 auto;align-content:start}
+.esMcqCols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}
 .esMcqRow{display:flex;align-items:center;gap:6px;border-bottom:1px dotted #999;padding:4px 2px;min-width:0}
 .esMcqRow .qn{font-weight:800;min-width:28px;flex:0 0 auto;text-align:right}
 .esMcqRow .esBub{width:26px;height:26px;flex:0 0 auto;font-size:13px;margin:0}
@@ -165,34 +170,24 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .esAward div{border-right:1px solid #000;padding:8px 4px;font-weight:700;font-size:.85em}
 .esAward div:last-child{border-right:0}
 .esAward .awBox{height:42px;border-top:1px solid #000}
-.esAnsBlock{border:1.8px solid var(--esColor,#000);margin:12px 0;padding:10px 12px}
+.esAnsBlock{border:1.8px solid var(--esColor,#000);margin:12px 0;padding:10px 12px;flex:1 1 0;min-height:0;display:flex;flex-direction:column}
 .esAnsHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;margin-bottom:6px}
 .esPartBubs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
-.esLines{background:repeating-linear-gradient(#fff,#fff 27px,#bbb 28px);min-height:168px;border-top:1px solid #999}
-.esLines.long{min-height:560px}
-.esLines.rough{min-height:760px;background:repeating-linear-gradient(#fff,#fff 27px,#ddd 28px)}
-.esFoot{display:flex;justify-content:space-between;font-size:.82em;margin-top:8px}
+.esLines{background:repeating-linear-gradient(#fff,#fff 27px,#bbb 28px);flex:1 1 auto;min-height:0!important;border-top:1px solid #999}
+.esLines.rough{background:repeating-linear-gradient(#fff,#fff 27px,#ddd 28px)}
+.esFoot{display:flex;justify-content:space-between;gap:12px;font-size:.82em;margin-top:auto;padding-top:8px}
 .esAddr{text-align:center;font-size:.85em;margin-top:2px;line-height:1.5;overflow-wrap:anywhere;font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
 .esMarksBox{border:1.5px solid #000;padding:2px 10px;font-size:.85em;white-space:nowrap}
-.esBlankBox{border:2px dashed #666;min-height:640px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3em;font-weight:800;color:#444;padding:20px}
+.esBlankBox{border:2px dashed #666;flex:1 1 auto;min-height:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3em;font-weight:800;color:#444;padding:20px}
 .esAwardTable{width:100%;border-collapse:collapse;margin:14px 0}
 .esAwardTable th,.esAwardTable td{border:1.8px solid #000;padding:10px 6px;text-align:center;font-weight:700}
 .esAwardTable td.awCell{height:46px}
-@media(max-width:560px){
-#paper.esheetPaper{padding:10px 6px}
-.esPage{padding:10px 18px 10px 8px}
-.esLogo{width:44px;height:44px}
-.esMcqCols{gap:4px 10px}
-.esMcqRow{gap:4px;padding:3px 0}
-.esMcqRow .qn{min-width:24px;font-size:.92em}
-.esMcqRow .esBub{width:20px;height:20px;font-size:11px;border-width:1.5px}
-.esGrid2{gap:8px}.esBox{padding:6px}.esRoll .esBub{width:18px;height:18px;font-size:10px}
-.esBar{font-size:.82em;padding:5px 7px}
-.esAwardTable th,.esAwardTable td{padding:6px 2px;font-size:.8em}
-.esFields{gap:8px 12px}
-}
-@media print{.esPage{page-break-after:always;margin:0}.esPage:last-child{page-break-after:auto}.esMcqRow,.esAnsBlock{page-break-inside:avoid}}
-@media(max-width:560px){.esFields,.esGrid2{grid-template-columns:1fr}.esInst{font-size:1.25em}.esLogo{width:48px;height:48px}.esLines.long{min-height:420px}.esLines.rough{min-height:520px}}
+/* Print/PDF: scale khatam, har .esPage bilkul ek A4 page */
+@media print{.esPageMarker{display:none!important}.esPageWrap{height:auto!important;margin:0;overflow:visible;box-shadow:none;page-break-after:always;break-after:page}.esPageWrap:last-child{page-break-after:auto;break-after:auto}.esPage{transform:none!important;width:100%;height:276mm;page-break-after:auto;break-after:auto}.esMcqRow,.esAnsBlock{page-break-inside:avoid;break-inside:avoid}}
+#paper.pdfCapture{width:794px;max-width:794px;padding:0}
+#paper.pdfCapture .esPageMarker{display:none!important}
+#paper.pdfCapture .esPageWrap{height:1123px!important;margin:0;box-shadow:none}
+#paper.pdfCapture .esPage{transform:none!important}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}@media print{header,#tray,main>.step,#splash,#bottomNav,#bannerAd{display:none!important}body{background:#fff}main{padding:0}#paperWrap{display:block!important;margin:0}#paper{box-shadow:none;width:auto!important;min-height:auto!important;height:auto!important;overflow:visible!important;padding:0}#paper .q{page-break-inside:avoid}#paper h3{page-break-after:avoid}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#04122a;border-top:2px solid #d4af37;display:flex;z-index:65}
@@ -1401,7 +1396,15 @@ function openSaved(i){
   if(saved[i].subject)selSubject=saved[i].subject;
   const paper=$('paper');paper.innerHTML=saved[i].html;paper.style.fontSize=saved[i].fs;paper.className=saved[i].rtl;
   $('paperWrap').style.display='block';
-  openPreview();paginatePaper(paper.className.includes('landscape')?'landscape':(paper.className.includes('boardStyle')?'board':'standard'));
+  openPreview();
+  if(paper.classList.contains('esheetPaper')){
+    const n=paper.querySelectorAll('.esPage').length;
+    const old=$('pageCount');if(old)old.remove();
+    const info=document.createElement('div');info.id='pageCount';
+    info.style.cssText='text-align:center;font-weight:700;color:#c9a227;margin:10px 0';
+    info.textContent='E-Sheet • Total Pages: '+n+' — Save PDF ya Print dabayen';
+    paper.parentNode.insertBefore(info,paper);esFitPages();requestAnimationFrame(esFitPages);
+  }else paginatePaper(paper.className.includes('landscape')?'landscape':(paper.className.includes('boardStyle')?'board':'standard'));
 }
 function deleteSaved(i){
   const saved=savedPapersList();
@@ -1426,9 +1429,11 @@ async function makePaperPdfBlob(){
   if($('previewPage').style.display=='none'){openPreview();await new Promise(r=>setTimeout(r,350))}
   if(!await loadHtml2Pdf())throw new Error('pdf-library');
   const paper=$('paper');
-  const opt={margin:8,filename:paperFileName(),image:{type:'jpeg',quality:.92},
-    html2canvas:{scale:2,useCORS:true,windowWidth:Math.max(paper.scrollWidth,700)},
+  const isEsheet=paper.classList.contains('esheetPaper');
+  const opt={margin:isEsheet?0:8,filename:paperFileName(),image:{type:'jpeg',quality:.92},
+    html2canvas:{scale:2,useCORS:true,windowWidth:isEsheet?794:Math.max(paper.scrollWidth,700)},
     jsPDF:{unit:'mm',format:'a4',orientation:paper.className.includes('landscape')?'landscape':'portrait'}};
+  if(isEsheet)opt.pagebreak={mode:['css','legacy']};
   if(paper.classList.contains('boardStyle')){
     paper.classList.add('pdfCapture');
     try{
@@ -1439,6 +1444,24 @@ async function makePaperPdfBlob(){
         return pdf.output('blob');
       });
     }finally{paper.classList.remove('pdfCapture')}
+  }
+  if(isEsheet){
+    // Preview wala scale hata kar har A4 page (794x1123) alag render:
+    // jitne pages preview mein, utne hi PDF mein — koi page kata nahi.
+    paper.classList.add('pdfCapture');
+    try{
+      const pages=[...paper.querySelectorAll('.esPage')];
+      if(window.html2canvas&&window.jspdf&&jspdf.jsPDF&&pages.length){
+        const pdf=new jspdf.jsPDF({unit:'mm',format:'a4',orientation:'portrait'});
+        for(let i=0;i<pages.length;i++){
+          const cv=await html2canvas(pages[i],{scale:2,useCORS:true,width:794,height:1123,windowWidth:1100,backgroundColor:'#ffffff'});
+          if(i)pdf.addPage('a4','portrait');
+          pdf.addImage(cv.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297);
+        }
+        return pdf.output('blob');
+      }
+      return await html2pdf().set(opt).from(paper).outputPdf('blob');
+    }finally{paper.classList.remove('pdfCapture');esFitPages()}
   }
   return await html2pdf().set(opt).from(paper).outputPdf('blob');
 }
@@ -2153,6 +2176,29 @@ function esBuildPlan(cls,subject,mcq,complete){
   for(let i=1;i<=lay.rough;i++)plan.push({type:'rough',n:i,of:lay.rough});
   return {lay,plan};
 }
+// Har page ko alag A4 block mein lapet kar oopar page marker lagana,
+// phir poore page ko screen ki chaudai par scale karna (mobile par bhi
+// poora page, koi box/line/page-number kata hua nahi).
+function esWrapPages(total){
+  const paper=$('paper');if(!paper)return;
+  [...paper.querySelectorAll(':scope > .esPage')].forEach((pg,i)=>{
+    const marker=document.createElement('div');marker.className='esPageMarker';
+    marker.textContent='— Page '+(i+1)+' of '+total+' —';
+    const wrap=document.createElement('div');wrap.className='esPageWrap';
+    pg.parentNode.insertBefore(marker,pg);pg.parentNode.insertBefore(wrap,pg);wrap.appendChild(pg);
+  });
+}
+function esFitPages(){
+  const paper=$('paper');if(!paper||!paper.classList.contains('esheetPaper'))return;
+  const w=paper.clientWidth;if(!w)return;
+  const scale=Math.min(1,w/794);
+  paper.querySelectorAll('.esPageWrap').forEach(wrap=>{
+    wrap.style.height=Math.round(1123*scale)+'px';
+    const pg=wrap.querySelector('.esPage');if(pg)pg.style.transform='scale('+scale+')';
+  });
+}
+window.addEventListener('resize',esFitPages);
+window.addEventListener('orientationchange',()=>setTimeout(esFitPages,120));
 function esFoot(pn,total){
   return '<div class="esFoot"><span>'+esc(esInstName||'Practice E-Sheet')+'</span>'
     +'<span style="font-size:.82em;color:#555">Paper Generator by Shami Academy • ahtsham25.github.io/paper-generator</span>'
@@ -2231,8 +2277,9 @@ function generateESheet(){
   paper.className='a4 esheetPaper';paper.style.fontSize='14px';
   paper.style.setProperty('--esColor',($('esTheme')||{}).value||'#000000');
   paper.innerHTML=pages;
+  esWrapPages(pageTotal);
   $('paperWrap').style.display='block';
-  openPreview();
+  openPreview();esFitPages();requestAnimationFrame(esFitPages);setTimeout(esFitPages,60);
   const old=$('pageCount');if(old)old.remove();
   const info=document.createElement('div');info.id='pageCount';
   info.style.cssText='text-align:center;font-weight:700;color:#c9a227;margin:10px 0';
