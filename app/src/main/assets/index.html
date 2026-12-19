@@ -217,7 +217,7 @@ body{padding-bottom:128px}
 <label>Sawal likhen</label><textarea id="ownQ" rows="3" placeholder="Apna sawal yahan likhen..."></textarea>
 <div class="row"><div><label>Sawal ki qisam</label><select id="ownType">
 <option value="mcq">MCQ (1 mark)</option><option value="short" selected>Short (2 marks)</option>
-<option value="long">Long (8 marks)</option><option value="quick_check">Quick Check (2 marks)</option></select></div>
+<option value="long">Long Part (4/5 marks — (a)+(b) full long)</option><option value="quick_check">Quick Check (2 marks)</option></select></div>
 <div><label>MCQ options ( | se alag karen)</label><input id="ownOpts" placeholder="Option A | Option B | Option C | Option D"></div></div>
 <button class="alt" onclick="addOwnQuestion()">＋ Apna Sawal Paper Mein Shamil Karen</button>
 <div id="ownList" style="margin-top:10px"></div>
@@ -235,6 +235,11 @@ body{padding-bottom:128px}
 <button class="alt" onclick="clearInstitute()">🗑 Saved Institute Name/Logo Hatayen</button>
 <button class="alt" onclick="boardPattern()">📋 Board Pattern Paper (Auto)</button>
 <button class="alt" onclick="pairingInfo()">🔗 Pairing Scheme 2027 Dekhen</button>
+<div class="row"><div><label>Long Question Marks — Part (a) + Part (b)</label><select id="longSplit" onchange="updateTray();renderList()">
+<option value="4+4" selected>(a) 4 + (b) 4 = 8 marks (full long)</option>
+<option value="4+5">(a) 4 + (b) 5 = 9 marks (Science Class 9/10)</option>
+<option value="5+5">(a) 5 + (b) 5 = 10 marks (Math Inter)</option></select>
+<small style="color:#bcd">Har picked long sawal ek <b>part</b> hai (4 ya 5 marks). Do parts (a) aur (b) mil kar ek full long question banta hai — 8 marks fix nahi.</small></div></div>
 <div class="row"><div><label>Paper Version</label><select id="version">
 <option value="standard">Standard Version</option>
 <option value="table">Table Version (compact, less space)</option>
@@ -372,7 +377,17 @@ async function loadSubject(c,subj){
 })();
 const $=id=>document.getElementById(id);
 const uniq=a=>[...new Set(a)];
-const MARKS={mcq:1,short:2,long:8,quick_check:2};
+const MARKS={mcq:1,short:2,quick_check:2};
+// Long sawal fix 8 marks ka nahi hota: har long ek PART hai —
+// part (a) 4/5 marks, part (b) 4/5 marks, dono mil kar full long
+// (a+b) = 8 (4+4), Science 9/10 mein 9 (4+5), Math Inter mein 10 (5+5).
+function longSplit(){const el=document.getElementById('longSplit');const v=el?el.value:'4+4';return v.split('+').map(Number)}
+function splitFull(full){ // full long marks -> [partA, partB]
+  if(full==9)return [4,5]; if(full==10)return [5,5]; if(full==8)return [4,4];
+  const a=Math.floor(full/2);return [a,full-a];
+}
+function marksLabel(type){return type=='long'?('Long part '+longSplit().join('/')+' marks • (a)+(b)='+longSplit().reduce((a,b)=>a+b,0)):MARKS[type]+' mark(s)'}
+function pickedMarks(qs){let li=0;return qs.reduce((sum,q)=>sum+(q.type=='long'?longSplit()[li++%2]:MARKS[q.type]),0)}
 let selClass=null,selSubject=null,selChapter='',selType='mcq',unlocked=false;
 const selChapters=new Set();
 const sessionUnlocked=new Set(); let pendingChapter=null;
@@ -526,7 +541,7 @@ function renderList(){
     const ur=q.questionUr?`<div class="rtl" style="text-align:right">${esc(q.questionUr)}</div>`:'';
     return `<div class="qitem ${on?'picked':''}" draggable="true" ondragstart="event.dataTransfer.setData('text','${q.id}')" ondragover="event.preventDefault()" ondrop="dropPick(event,'${q.id}')">
     <div class="txt ${rtl?'rtl':''}"><b>${q.question_no}.</b> ${esc(q.question)}${ur}${opts}
-    <div><small>${MARKS[q.type]} mark(s) • ${esc(q.section||'')}</small></div></div>
+    <div><small>${marksLabel(q.type)} • Ch ${q.chapter_no} • ${esc(q.section||'')}</small></div></div>
     <button class="pickbtn ${on?'on':''}" onclick="togglePick('${q.id}')">${on?'✓ Picked':'＋ Pick'}</button></div>`}).join('')
     :'<p style="color:#cfe0f2">No questions in this section.</p>';
   renderMathIn($('qlist'));
@@ -546,11 +561,11 @@ function autoPick(){
 function clearPicks(){picked.clear();updateTray();renderList()}
 function updateTray(){
   const qs=[...picked.values()];
-  const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):qs.reduce((s,q)=>s+MARKS[q.type],0);
+  const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):pickedMarks(qs);
   const c=t=>qs.filter(q=>q.type==t).length;
   $('trayMarks').textContent=marks+' Marks';
   $('trayCount').textContent=qs.length+' Questions';
-  $('trayDetail').textContent=`MCQ ${c('mcq')} • Short ${c('short')} • Long ${c('long')} • Quick ${c('quick_check')}`;
+  $('trayDetail').textContent=`MCQ ${c('mcq')} • Short ${c('short')} • Long Parts ${c('long')} (${Math.ceil(c('long')/2)} full) • Quick ${c('quick_check')}`;
 }
 function qHtml(q,i,rtl){
   const L=rtl?['الف','ب','ج','د']:['A','B','C','D'];
@@ -578,18 +593,37 @@ function generate(){
   const qs=[...picked.values()];
   if(!qs.length){alert('Pehle kuch questions pick karo');return}
   const rtl=$('medium').value=='Urdu',ver=$('version').value,fs=$('fontsize').value;
-  const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):qs.reduce((s,q)=>s+MARKS[q.type],0);
+  const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):pickedMarks(qs);
   const titles={mcq:rtl?'معروضی سوالات':'MCQs',quick_check:rtl?'کوئک چیک':'Quick Check',short:rtl?'مختصر سوالات':'Short Questions',long:rtl?'طویل سوالات':'Long Questions'};
   let body='';
   if(boardSections){
     const byId={}; qs.forEach(q=>byId[q.id]=q);
     boardSections.forEach(sec=>{
       const list=sec.ids.map(id=>byId[id]).filter(Boolean); if(!list.length)return;
-      body+=`<h3>${sec.label} (${sec.attempt} x ${sec.each} = ${sec.attempt*sec.each})</h3>`;
+      const partNote=sec.paired?` — har full long: (a) ${sec.partA} + (b) ${sec.partB} = ${sec.each} marks`:'';
+      body+=`<h3>${sec.label} (Attempt ${sec.attempt} x ${sec.each} = ${sec.attempt*sec.each}${partNote})</h3>`;
       body+=list.map((q,i)=>`<div class="q">${sec.prefixes&&sec.prefixes[i]?'<b>'+esc(sec.prefixes[i])+'</b> '+qHtml(q,i,rtl).replace(/^<b>\d+\.<\/b> /,''):qHtml(q,i,rtl)}</div>`).join('');
     });
   }else for(const [t] of TYPES){
     const list=qs.filter(q=>q.type==t);if(!list.length)continue;
+    if(t=='long'){
+      // Do long parts = ek full long question: Q.n (a) [Ch X] + (b) [Ch Y]
+      const sp=longSplit(),full=sp[0]+sp[1];
+      const total=list.reduce((sum,q,i)=>sum+sp[i%2],0);
+      body+=`<h3>${titles[t]} (${list.length} parts = ${Math.ceil(list.length/2)} full long, har full long (a) ${sp[0]} + (b) ${sp[1]} = ${full} marks; Total ${total})</h3>`;
+      const rows=list.map((q,i)=>{
+        const part=i%2==0?'a':'b',qn=Math.floor(i/2)+1;
+        const label='Q.'+qn+' ('+part+')'+(q.chapter_no?' [Ch '+q.chapter_no+']':'')+' ('+sp[i%2]+' marks)';
+        return {q,label,marks:sp[i%2]};
+      });
+      if(ver=='table'){
+        body+='<table class="paperTable"><tr><th style="width:110px">Q#</th><th>Question</th><th style="width:52px">Marks</th></tr>'
+        +rows.map((r,i)=>`<tr><td>${r.label}</td><td>${qHtml(r.q,i,rtl).replace(/^<b>\d+\.<\/b> /,'')}</td><td>${r.marks}</td></tr>`).join('')+'</table>';
+      }else{
+        body+=rows.map((r,i)=>`<div class="q" style="${ver=='spacious'?'margin-bottom:56px':''}"><b>${r.label}</b> ${qHtml(r.q,i,rtl).replace(/^<b>\d+\.<\/b> /,'')}</div>`).join('');
+      }
+      continue;
+    }
     body+=`<h3>${titles[t]} (${list.length} x ${MARKS[t]} = ${list.length*MARKS[t]})</h3>`;
     if(ver=='table'){
       body+='<table class="paperTable"><tr><th style="width:42px">Q#</th><th>Question</th><th style="width:52px">Marks</th></tr>'
@@ -1106,7 +1140,8 @@ function pairingInfo(){
   const pat=patternFor();
   let t='Pairing Scheme 2027 — Class '+selClass+' '+selSubject+'\nTotal '+pat[0]+' marks, Time '+pat[1]+'\n';
   pat[2].forEach(sec=>{
-    t+='\n'+sec[0]+' — attempt '+sec[2]+' x '+sec[3]+' = '+(sec[2]*sec[3]);
+    const _sp=sec[1]=='long'&&sec[4]&&sec[4].includes('+')?splitFull(sec[3]):null;
+    t+='\n'+sec[0]+' — attempt '+sec[2]+' full x '+sec[3]+' = '+(sec[2]*sec[3])+(_sp?'  [har full long: (a) '+_sp[0]+' + (b) '+_sp[1]+' = '+sec[3]+' marks]':'');
     if(sec[4]&&sec[1]!='long')t+='\n  Chapters: '+sec[4].split(',').map(p=>{const[a,b]=p.split(':');return 'Ch'+a+'('+b+')'}).join(', ');
     if(sec[4]&&sec[1]=='long')t+='\n  Pairing: '+sec[4].split(';').map(p=>p.includes('+')?'(a) Ch'+p.split('+')[0]+' + (b) Ch'+p.split('+')[1]:'Ch'+p).join(' | ');
   });
@@ -1146,6 +1181,9 @@ function boardPattern(){
   pat[2].forEach(sec=>{
     const [label,type,attempt,each,dist]=sec;
     const ids=[],prefixes=[];
+    const paired=type=='long'&&!!dist&&dist.includes('+');
+    const sp=paired?splitFull(each):null;
+    const qStart=(()=>{const m=label.match(/Q\.(\d+)/);return m?+m[1]:1})();
     if(type=='long'&&dist){
       dist.split(';').forEach((pair,pi)=>{
         const parts=pair.split('+');
@@ -1153,7 +1191,11 @@ function boardPattern(){
         parts.forEach((part,partIdx)=>{
           const chapters=rng(part);
           const q=take('long',chapters,partIdx>0?aCh:null);
-          if(q){ids.push(q.id);prefixes.push('Q.'+(pi+1)+(parts.length>1?' ('+(partIdx==0?'a':'b')+')':'')+' [Ch '+q.chapter_no+']');if(partIdx==0)aCh=q.chapter_no}
+          if(q){ids.push(q.id);
+            prefixes.push(parts.length>1
+              ?'Q.'+(qStart+pi)+' ('+(partIdx==0?'a':'b')+') [Ch '+q.chapter_no+'] ('+sp[partIdx]+' marks)'
+              :'Q.'+(qStart+pi)+' [Ch '+q.chapter_no+'] ('+each+' marks)');
+            if(partIdx==0)aCh=q.chapter_no}
         });
       });
     }else if(dist){
@@ -1167,7 +1209,7 @@ function boardPattern(){
       for(let i=0;i<given;i++){const q=take(type,chapters);if(q){ids.push(q.id);prefixes.push(null)}}
     }
     ids.forEach(id=>{const q=p.find(x=>x.id==id);if(q)picked.set(q.id,q)});
-    boardSections.push({label,attempt,each,ids,prefixes});
+    boardSections.push({label,attempt,each,ids,prefixes,paired,partA:sp?sp[0]:null,partB:sp?sp[1]:null});
   });
   $('time').value=pat[1];
   updateTray();renderList();
@@ -1232,13 +1274,13 @@ function addOwnQuestion(){
   try{localStorage.setItem('pgOwnQuestions',JSON.stringify(all.slice(0,200)))}catch(e){}
   picked.set(q.id,q); $('ownQ').value='';$('ownOpts').value='';
   updateTray();renderOwnList();
-  alert('Apna sawal paper mein shamil ho gaya ('+MARKS[type]+' marks)');
+  alert('Apna sawal paper mein shamil ho gaya ('+marksLabel(type)+')');
 }
 function renderOwnList(){
   const el=$('ownList'); if(!el)return;
   const all=ownQuestions();
   el.innerHTML=all.length?'<b style="color:#f3d98a">Mere Sawal (saved):</b>'+all.map(q=>
-    `<div class="qitem ${picked.has(q.id)?'picked':''}" style="margin-top:8px"><div class="txt">${esc(q.question)}<div><small>${MARKS[q.type]} mark(s) • ${q.type}</small></div></div>
+    `<div class="qitem ${picked.has(q.id)?'picked':''}" style="margin-top:8px"><div class="txt">${esc(q.question)}<div><small>${marksLabel(q.type)} • ${q.type}</small></div></div>
      <button class="pickbtn ${picked.has(q.id)?'on':''}" onclick="toggleOwn('${q.id}')">${picked.has(q.id)?'✓ Picked':'＋ Pick'}</button>
      <button class="pickbtn" onclick="deleteOwn('${q.id}')">🗑</button></div>`).join(''):'';
 }
