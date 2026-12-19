@@ -72,6 +72,11 @@ button.alt{background:transparent;color:#f3d98a;border:2px solid #d4af37}
 .docCard .dic{font-size:44px;display:block;animation:float 2.6s ease-in-out infinite}
 .docCard b{font-family:Georgia,serif;font-size:19px;color:#f3d98a;display:block;margin-top:8px;line-height:1.25}
 .docCard small{color:#e8f2ff;display:block;margin-top:5px;line-height:1.4}
+.smartBox{display:flex;gap:12px;align-items:flex-start;background:linear-gradient(135deg,rgba(29,157,85,.20),rgba(11,61,92,.75));border:2px solid #1d9d55;border-radius:16px;padding:14px 16px;margin:14px 0;cursor:pointer;text-align:left}
+.smartBox input{width:26px;height:26px;flex:0 0 auto;margin-top:2px;accent-color:#1d9d55}
+.smartBox b{color:#b9f6ca;font-size:17px;line-height:1.35}
+.smartBox small{display:block;color:#e8f2ff;line-height:1.5;margin-top:3px}
+.smartBox .smartInfo{color:#f3d98a;font-weight:700}
 .docCard .freeTag{display:inline-block;margin-top:10px;background:#1d9d55;color:#fff;font-weight:800;font-size:12px;padding:4px 12px;border-radius:99px;animation:offpulse 1.6s ease-in-out infinite}
 
 #previewPage{min-width:0;max-width:100%}
@@ -204,6 +209,7 @@ body{padding-bottom:128px}
 </div></div>
 <div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="appBack('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
 <div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="appBack('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
+<label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
 <div class="row"><div><label>Language / Medium</label><select id="medium">
 <option value="English">English Medium</option><option value="Urdu">Urdu Medium</option><option value="Both">Bilingual (Urdu + English)</option></select></div>
 </div>
@@ -213,6 +219,7 @@ body{padding-bottom:128px}
 <div class="step panel" id="pickStep" style="display:none">
 <button class="alt" style="margin-top:0" onclick="appBack('chapter')">← Back — Chapters</button>
 <h2 class="sec">4. Pick Questions (Pick &amp; Drop)</h2>
+<label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
 <p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks pehle se fix hain aur oopar live ginay jate hain: <b>MCQ 1 mark • Short 2 marks • Long Part 4/5 marks (do parts (a)+(b) = full long 8 marks) • Quick Check 2 marks</b>.</p>
 <div class="tabs" id="typeTabs"></div>
 <div class="row"><div><label>Auto Pick Count</label><input id="autoN" type="number" value="10" min="1"></div>
@@ -238,6 +245,7 @@ body{padding-bottom:128px}
 <label>Institute Logo (optional)</label><input id="instLogo" type="file" accept="image/*" onchange="loadLogo(this)">
 <div id="instSaved" style="margin-top:8px;color:#bcd"></div>
 <button class="alt" onclick="clearInstitute()">🗑 Saved Institute Name/Logo Hatayen</button>
+<label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
 <button class="alt" onclick="boardPattern()">📋 Board Pattern Paper (Auto)</button>
 <button class="alt" onclick="pairingInfo()">🔗 Pairing Scheme 2027 Dekhen</button>
 <div class="row"><div><label>Long Question Marks — Part (a) + Part (b)</label><select id="longSplit" onchange="updateTray();renderList()">
@@ -422,9 +430,64 @@ function pickClass(c){
     <div style="font-size:34px">${ICONS[s]||'📚'}</div><div><b>${s}</b></div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
   showFlowStep('subject');
 }
+// ===== Paper According to Smart Syllabus 2026-27 =====
+// Deleted chapters/topics/exercise questions ki list smart-syllabus.json
+// mein hai (PECTAA Annex-A se). ON ho to woh sawal mediumPool se hi bahar
+// ho jate hain, is liye Pick list, Auto Pick, chapter counts aur Board
+// Pattern sab par filter lagta hai. Bank se kuch delete nahi hota.
+let smartOn=false;try{smartOn=localStorage.getItem('pgSmartSyllabus')=='1'}catch(e){}
+let SMART=null,smartLoading=null;const smartExcludedIds=new Set();
+async function loadSmart(){
+  if(SMART)return SMART;if(smartLoading)return smartLoading;
+  smartLoading=(async()=>{
+    for(const url of ['smart-syllabus.json',RAW+'smart-syllabus.json']){
+      try{const r=await fetchTimeout(url,8000);
+        if(r.ok){SMART=await r.json();
+          Object.values(SMART.subjects||{}).forEach(v=>(v.excluded||[]).forEach(id=>smartExcludedIds.add(id)));
+          return SMART}}catch(e){}
+    }
+    return null})();
+  return smartLoading;
+}
+function smartSubjectInfo(){
+  if(!SMART||!selClass||!selSubject)return null;
+  return (SMART.subjects||{})[selClass+'|'+selSubject]||null;
+}
+function syncSmartUI(){
+  document.querySelectorAll('.smartToggle').forEach(x=>x.checked=smartOn);
+  let msg='';
+  if(smartOn){
+    if(!SMART)msg='⏳ Smart Syllabus data load ho raha hai…';
+    else if(selSubject){
+      const info=smartSubjectInfo();
+      if(!info)msg='⚠️ Class '+selClass+' '+selSubject+' ka Smart Syllabus deleted data available nahi — saare sawal show ho rahe hain.';
+      else if(info.excluded&&info.excluded.length)msg='✅ Smart Syllabus ON: is subject ke '+info.excluded.length.toLocaleString()+' deleted sawal chhupaye gaye hain'+(info.deletedChapters&&info.deletedChapters.length?' (deleted chapter/unit: '+info.deletedChapters.join(', ')+')':'')+'.';
+      else msg='✅ Smart Syllabus ON: is subject mein koi chapter/topic delete nahi hai.';
+    }else msg='✅ Smart Syllabus ON hai.';
+  }
+  document.querySelectorAll('.smartInfo').forEach(x=>x.textContent=msg);
+}
+async function setSmartSyllabus(on){
+  smartOn=!!on;
+  try{localStorage.setItem('pgSmartSyllabus',smartOn?'1':'0')}catch(e){}
+  syncSmartUI();
+  if(smartOn)await loadSmart();
+  if(smartOn&&SMART){
+    // Pehle se pick kiye hue deleted sawal paper se hata do
+    let removed=0;
+    [...picked.keys()].forEach(id=>{if(smartExcludedIds.has(id)){picked.delete(id);removed++}});
+    if(removed){boardSections=null;updateTray()}
+  }
+  if(selSubject&&BANK.some(q=>q.class==selClass&&q.subject==selSubject)){
+    refreshChapters();
+    if(selChapters.size){renderTabs();renderList()}
+  }
+  syncSmartUI();
+}
 function mediumPool(){
   const m=$('medium').value;
   let f=BANK.filter(q=>q.class==selClass&&q.subject==selSubject);
+  if(smartOn&&SMART)f=f.filter(q=>!smartExcludedIds.has(q.id));
   if(m=='Both'){
     const en=f.filter(q=>q.medium=='English');
     const urPool=f.filter(q=>q.medium=='Urdu');
@@ -450,7 +513,7 @@ async function pickSubject(s){
   if(selSubject!=s)return;
   const meds=meta.mediums||uniq(BANK.filter(q=>q.class==selClass&&q.subject==s).map(q=>q.medium));
   if(meds.length==1)$('medium').value=meds[0];
-  refreshChapters();
+  refreshChapters();syncSmartUI();
   if(currentScreen=='home'&&currentFlowStep=='chapter')showFlowStep('chapter',false);
 }
 $('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();showFlowStep('chapter',false)});
@@ -458,7 +521,7 @@ function refreshChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
   const allCard=`<div class="card ${selChapters.size==chapters.length&&chapters.length?'sel':''}" onclick="pickAllChapters()">
-    <div class="big">★</div><div><b>All Chapters</b></div><small>Full Book • ${f.length.toLocaleString()} questions</small></div>`;
+    <div class="big">★</div><div><b>All Chapters</b></div><small>${smartOn&&SMART?'📘 Smart Syllabus':'Full Book'} • ${f.length.toLocaleString()} questions</small></div>`;
   $('chapters').innerHTML=allCard+chapters.map((q,idx)=>{
     const n=f.filter(x=>x.chapter_no==q.chapter_no).length;
     const name=q.chapter.replace(/^(Chapter|Ch#|باب|سبق( نمبر)?)\s*\d+[:：—-]?\s*/,'');
@@ -1662,5 +1725,5 @@ async function downloadDoc(i,btn){
 $('inst').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();
+classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();syncSmartUI();if(smartOn)loadSmart().then(()=>syncSmartUI());
 </script></body></html>
