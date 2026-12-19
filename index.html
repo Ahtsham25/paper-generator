@@ -183,8 +183,8 @@ body{padding-bottom:128px}
 <div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="showFlowStep('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
 <div class="row"><div><label>Language / Medium</label><select id="medium">
 <option value="English">English Medium</option><option value="Urdu">Urdu Medium</option><option value="Both">Bilingual (Urdu + English)</option></select></div>
-<div><label>Unlock Code (locked chapters)</label><input id="unlock" placeholder="Enter code to unlock all"></div></div>
-<button class="alt" onclick="tryUnlock()">🔓 Unlock All Chapters</button>
+</div>
+<button class="alt" onclick="navGo(document.querySelectorAll('#bottomNav a')[3],'premium')">🔓 Unlock All Chapters — Premium</button>
 <div class="grid" id="chapters" style="margin-top:16px"></div>
 <button onclick="continueChapters()">✔ Continue — Selected Chapters ke Sawal Dikhao</button></div>
 <div class="step panel" id="pickStep" style="display:none">
@@ -415,10 +415,6 @@ function refreshChapters(){
     return `<div class="card ${selChapters.has(q.chapter_no)?'sel':''}" onclick="pickChapter(${q.chapter_no},${locked})">
     ${idx<(CFG.freeChapters||1)?'<span class="free">FREE</span>':''}${locked?'<span class="lock">🔒</span>':(idx>=(CFG.freeChapters||1)?'<span class="lock">🔓</span>':'')}
     <div class="big">${q.chapter_no}</div><div><b>${esc(name)}</b></div><small>${n} questions${locked?' • Locked':''}</small></div>`}).join('');
-}
-function tryUnlock(){
-  if($('unlock').value.trim().toUpperCase()=='PG2026'){unlocked=true;refreshChapters();alert('All chapters unlocked!')}
-  else alert('Wrong unlock code');
 }
 function pickChapter(no,locked){
   if(locked){
