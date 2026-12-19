@@ -1662,7 +1662,7 @@ async function gmailLogin(){
     const ld=await lr.json();
     if(!(ld.users&&ld.users[0]&&ld.users[0].emailVerified)){
       await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'VERIFY_EMAIL',idToken:auth.idToken})});
-      alert('Verification email bheji hai: '+gmail+'\nApne Gmail mein ja kar link dabayen, phir yahan dobara Login karen. Us ke baad premium active ho jayega.');
+      $('loginStatus').textContent='⚠️ Verification email bhej di hai: '+gmail+' — Apne Gmail inbox (aur Spam) mein link dabayen, phir yahan dobara Login karen. Us ke baad premium active ho jayega.';
       return;
     }
     localStorage.setItem('pgGmail',gmail);localStorage.setItem('pgToken',auth.idToken);
@@ -1687,10 +1687,10 @@ async function forgotPassword(){
 async function checkPremium(gmail,token){
   const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(gmail);
   const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
+  if(!r.ok){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();$('loginStatus').textContent=r.status==404?('Login ho gaya: '+gmail+' — Abhi premium active nahi hai. Premium kharidne ke liye WhatsApp karen.'):('Login ho gaya: '+gmail+' — lekin premium record parha nahi ja saka ('+r.status+'). Internet check karke dobara Login karen; masla rahe to owner ko WhatsApp karen.');return}
   const d=await r.json(),f=d.fields||{};
   const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
-  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
+  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();$('loginStatus').textContent='❌ Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.';renderPremiumUI();return}
   const curDev=deviceId();
   if(dev&&dev!=curDev){
     // Graceful migration: purani random binding (dev-...) isi phone par
