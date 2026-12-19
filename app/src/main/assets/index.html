@@ -2495,7 +2495,7 @@ let DOCS=[],docsLoaded=false,docsLoading=null,docsSection='pairing',docsClass='9
 const DOC_META={pairing:{t:'🔗 Pairing Scheme',d:'Class 9–12 pairing scheme — kis chapter se kitne MCQ, short aur long sawal aayenge. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'},
 smart:{t:'📘 Smart Syllabus 2026-27',d:'Class 9–12 official Smart Syllabus — deleted topics aur pairing scheme ke saath. <b style="color:#7CFC9A">Bilkul FREE</b>.'},
 model:{t:'📝 Model Papers',d:'Model Papers — board pattern ke mutabiq namuna paper, har subject. <b style="color:#7CFC9A">Bilkul FREE</b>.'},
-test:{t:'🧪 Test Series — Class 9 & 10',d:'Class 9 test series (chapter-wise, two-chapter, half-book, full-book tests) aur Class 10 mock / item-bank test papers, har subject ki mukammal file. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'}};
+test:{t:'🧪 Test Series',d:'Class 11 aur 12 ki test series jald aa rahi hai (Coming Soon). Class 9 test series (chapter-wise, two-chapter, half-book, full-book tests) aur Class 10 mock / item-bank test papers, har subject ki mukammal file. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'}};
 async function loadDocs(){
   if(docsLoaded)return DOCS; if(docsLoading)return docsLoading;
   docsLoading=(async()=>{for(const url of ['docs.json',RAW+'docs.json']){
@@ -2507,7 +2507,7 @@ async function renderDocs(){
   $('docsTitle').textContent=DOC_META[docsSection].t;
   $('docsDesc').innerHTML=DOC_META[docsSection].d;
   if(!docsLoaded){$('docsList').innerHTML='<p style="color:#cfe0f2">⏳ Load ho raha hai…</p>';await loadDocs()}
-  $('docsClassTabs').innerHTML=(docsSection=='test'?['9','10']:['9','10','11','12']).map(c=>
+  $('docsClassTabs').innerHTML=['9','10','11','12'].map(c=>
     `<button class="tab ${docsClass==c?'sel':''}" onclick="docsClass='${c}';renderDocs()">Class ${c}</button>`).join('');
   const q=(($('docsSearch')||{}).value||'').trim().toLowerCase();
   let list=DOCS.filter(d=>d.section==docsSection&&String(d.class)==docsClass);
