@@ -1570,7 +1570,10 @@ async function loadRemoteConfig(){
   }catch(e){/* offline: cached/default config */}
 }
 const FB_KEY='AIzaSyDPwJL1g4LDm2lINYUooTQ_HX7PlJ1Ytl8',FB_PROJ='paper-generator-c5975';
-function deviceId(){let d=localStorage.getItem('pgDevice');if(!d){d='dev-'+Math.random().toString(36).slice(2)+Date.now();localStorage.setItem('pgDevice',d)}return d}
+function nativeDeviceId(){try{if(window.AndroidDevice&&AndroidDevice.getDeviceId){const d=String(AndroidDevice.getDeviceId()||'');if(/^and-[0-9a-f]{32,}$/.test(d))return d}}catch(e){}return ''}
+function legacyDeviceId(){try{return localStorage.getItem('pgDevice')||''}catch(e){return ''}}
+function deviceId(){const n=nativeDeviceId();if(n){try{localStorage.setItem('pgDeviceStable',n)}catch(e){}return n}let d=legacyDeviceId();if(!d){d='dev-'+Math.random().toString(36).slice(2)+Date.now();try{localStorage.setItem('pgDevice',d)}catch(e){}}return d}
+async function bindDevice(url,token,id){try{const r=await fetch(url+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify({fields:{device:{stringValue:id}}})});return r.ok}catch(e){return false}}
 async function fbAuth(email,pass,signup){
   const url='https://identitytoolkit.googleapis.com/v1/accounts:'+(signup?'signUp':'signInWithPassword')+'?key='+FB_KEY;
   const r=await fetch(url,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({email,password:pass,returnSecureToken:true})});
@@ -1618,11 +1621,19 @@ async function checkPremium(gmail,token){
   const d=await r.json(),f=d.fields||{};
   const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
   if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
-  if(dev&&dev!=deviceId()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();alert('Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai.');return}
-  if(!dev){
-    await fetch(url+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},
-      body:JSON.stringify({fields:{device:{stringValue:deviceId()}}})});
+  const curDev=deviceId();
+  if(dev&&dev!=curDev){
+    // Graceful migration: purani random binding (dev-...) isi phone par
+    // upgrade ke baad stable Android binding (and-...) se badal do —
+    // sirf tab jab purani ID isi phone ke localStorage se match kare.
+    const canMigrate=curDev.startsWith('and-')&&dev.startsWith('dev-')&&dev===legacyDeviceId();
+    if(!(canMigrate&&await bindDevice(url,token,curDev))){
+      localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();
+      $('loginStatus').textContent='❌ Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai. Agar mobile badla hai ya app dobara install ki hai to owner se WhatsApp par Device Reset karwayen, phir isi mobile par login karen — us ke baad isi mobile par reinstall karne se ye masla nahi aayega.';
+      return;
+    }
   }
+  if(!dev){await bindDevice(url,token,curDev)}
   unlocked=true;localStorage.setItem('pgPremium',pkg);localStorage.setItem('pgPremiumExpiry',expiry);
   syncAdsPremium(); // banner/interstitial/rewarded/app-open — saare ads band
   $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+' — Saare chapters unlock, aur koi ad nahi aayega.';

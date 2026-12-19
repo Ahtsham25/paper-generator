@@ -18,6 +18,8 @@ import android.os.Looper;
 import android.os.Build;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import java.security.MessageDigest;
 import android.content.ContentValues;
 import android.util.Base64;
 import java.io.File;
@@ -150,6 +152,25 @@ public class MainActivity extends Activity {
                         "File save nahi ho saki", Toast.LENGTH_LONG).show());
                 return false;
             }
+        }
+    }
+
+
+    // Premium device binding: ANDROID_ID is stable for this app signing
+    // key + user + phone, so uninstall/reinstall on the SAME phone gives
+    // the same value (unlike a random localStorage ID, which is wiped).
+    // Only a salted SHA-256 hash leaves the phone, never the raw ID.
+    public class DeviceBridge {
+        @JavascriptInterface public String getDeviceId() {
+            try {
+                String raw = Settings.Secure.getString(getContentResolver(), Settings.Secure.ANDROID_ID);
+                if (raw == null || raw.isEmpty() || "9774d56d682e549c".equals(raw)) return "";
+                MessageDigest md = MessageDigest.getInstance("SHA-256");
+                byte[] h = md.digest(("paper-generator:" + raw).getBytes("UTF-8"));
+                StringBuilder sb = new StringBuilder("and-");
+                for (byte b : h) sb.append(String.format("%02x", b));
+                return sb.toString();
+            } catch (Exception e) { return ""; }
         }
     }
 
@@ -364,6 +385,7 @@ public class MainActivity extends Activity {
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.addJavascriptInterface(new FilesBridge(), "AndroidFiles");
         webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
+        webView.addJavascriptInterface(new DeviceBridge(), "AndroidDevice");
         // http(s) downloads (blob ke ilawa) system DownloadManager se
         webView.setDownloadListener((url, userAgent, contentDisposition, mimeType, contentLength) -> {
             try {

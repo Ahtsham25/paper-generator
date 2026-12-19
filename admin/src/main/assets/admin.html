@@ -112,9 +112,11 @@ async function loadBuyers(){
 async function del(g){if(!confirm(g+' ka premium band kar dun?'))return;
   await fetch(fsUrl(g),{method:'DELETE',headers:{Authorization:'Bearer '+oToken}});loadBuyers();}
 async function resetDevice(g){
-  await fetch(fsUrl(g)+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},
+  if(!confirm(g+' ki device reset kar dun? Phir buyer naye mobile par login kar sakega.'))return;
+  const r=await fetch(fsUrl(g)+'?updateMask.fieldPaths=device',{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},
     body:JSON.stringify({fields:{device:{stringValue:''}}})});
-  alert('Device reset ho gaya: '+g);loadBuyers();}
+  if(!r.ok){const d=await r.json().catch(()=>({}));alert('Device reset nahi hua: '+((d.error&&d.error.message)||r.status));return}
+  alert('✅ Device reset ho gaya: '+g+' — Ab buyer apne mobile par login kare, device usi mobile se bandh jayegi.');loadBuyers();}
 
 // ===== Remote config: Ad Manager + App Control (Firestore config/app) =====
 const TEST_ADS={adBanner:'ca-app-pub-3940256099942544/6300978111',adInterstitial:'ca-app-pub-3940256099942544/1033173712',adRewarded:'ca-app-pub-3940256099942544/5224354917',adAppOpen:'ca-app-pub-3940256099942544/9257395921'};

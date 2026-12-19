@@ -40,7 +40,12 @@ service cloud.firestore {
             && request.auth.token.email == gmail
             && request.auth.token.email_verified == true
             && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['device'])
-            && (!('device' in resource.data) || resource.data.device == ''));
+            && (!('device' in resource.data) || resource.data.device == ''
+                // Ek dafa ki migration: purani random binding (dev-...) se
+                // stable Android binding (and-...) par, taake reinstall par
+                // wahi mobile pehchana jaye. Us ke baad device band hai.
+                || (resource.data.device.matches('dev-.*')
+                    && request.resource.data.device.matches('and-.*'))));
       // Register, list aur delete sirf owner (admin app)
       allow list, create, delete: if isOwner();
     }
