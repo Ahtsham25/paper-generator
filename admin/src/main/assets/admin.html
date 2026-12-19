@@ -73,6 +73,8 @@ async function fbAuth(email,pass,signup){
 }
 function oMsg(msg,type){const el=$('ostatus');el.textContent=msg;el.className='status '+(type||'');el.scrollIntoView({block:'center',behavior:'smooth'})}
 function regMsg(msg,type){const el=$('regStatus');el.textContent=msg;el.className='status '+(type||'');el.scrollIntoView({block:'center',behavior:'smooth'})}
+function rulesHint(){const em=(localStorage.getItem('pgOwnerGmail')||$('ogmail').value||'').trim().toLowerCase();
+  return '\n⚠️ Login ho raha hai lekin Firestore Rules ijazat nahi de rahe (403) — matlab Rules mein owner Gmail is login Gmail se match nahi karta.\nFirebase Console > Firestore > Rules mein isOwner wali line mein bilkul yehi Gmail likha hona chahiye (chhote haroof mein):\n'+em+'\nAgar wahan OWNER_GMAIL_YAHAN_LIKHEN ya koi aur Gmail / bara harf likha hai to use badal kar Publish karen, phir dobara Owner Login karke Save karen.'}
 function errText(m){
   m=String(m||'');
   if(/INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_EXISTS/.test(m))return 'Password ghalat hai. Sahi password likhen, ya neeche "Password Bhool Gaye?" daba kar naya password banayen.';
@@ -139,7 +141,7 @@ async function save(){
   const expiry=exp.toISOString().slice(0,10);
   const r=await fetch(fsUrl(g),{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},
     body:JSON.stringify({fields:{package:{stringValue:$('pkg').value},plan:{stringValue:plan},expiry:{stringValue:expiry},device:{stringValue:''}}})});
-  if(!r.ok){const d=await r.json().catch(()=>({}));return regMsg('❌ Register nahi hua ('+r.status+'): '+((d.error&&d.error.message)||'')+'\nFirestore Rules mein owner Gmail sahi likha hai? Dobara Owner Login karke try karen.','err')}
+  if(!r.ok){const d=await r.json().catch(()=>({}));return regMsg('❌ Register nahi hua ('+r.status+'): '+((d.error&&d.error.message)||'')+'\n'+(r.status==403?rulesHint():'Dobara Owner Login karke try karen.'),'err')}
   regMsg('✅ Premium active ho gaya: '+g+'\nExpiry: '+expiry,'ok');
   loadBuyers();
 }
@@ -212,7 +214,7 @@ async function saveConfig(which){
   const r=await fetch(CFG_URL+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},body:JSON.stringify({fields})});
   if(!r.ok){const d=await r.json().catch(()=>({}));
     st.textContent='Save nahi hua ('+r.status+')';
-    st.className='status err';st.textContent='❌ Save nahi hua ('+r.status+'): '+((d.error&&d.error.message)||'')+' — Firestore Rules mein owner Gmail sahi likha hai? Dobara Owner Login karke try karen.';st.scrollIntoView({block:'center'});return}
+    st.className='status err';st.textContent='❌ Save nahi hua ('+r.status+'): '+((d.error&&d.error.message)||'')+' — '+(r.status==403?rulesHint():'Dobara Owner Login karke try karen.');st.scrollIntoView({block:'center'});return}
   fillConfig();
   st.textContent='✅ Save ho gaya — main app agli dafa khulne par ye settings le legi.';
   st.className='status ok';st.scrollIntoView({block:'center',behavior:'smooth'});
