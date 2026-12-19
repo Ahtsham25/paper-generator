@@ -220,16 +220,17 @@ body{padding-bottom:128px}
 <button class="alt" style="margin-top:0" onclick="appBack('chapter')">← Back — Chapters</button>
 <h2 class="sec">4. Pick Questions (Pick &amp; Drop)</h2>
 <label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
-<p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks pehle se fix hain aur oopar live ginay jate hain: <b>MCQ 1 mark • Short 2 marks • Long Part 4/5 marks (do parts (a)+(b) = full long 8 marks) • Quick Check 2 marks</b>.</p>
+<p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Default marks: <b>MCQ 1 • Short 2 • Quick Check 2</b>. <b>Long ke marks har book mein alag hote hain</b> — neeche wale box mein apni book ke mutabiq marks likhen. Oopar total live gina jata hai.</p>
 <div class="tabs" id="typeTabs"></div>
-<div class="row"><div><label>Auto Pick Count</label><input id="autoN" type="number" value="10" min="1"></div>
-<div><label>&nbsp;</label><button class="alt" style="margin-top:0" onclick="autoPick()">🎲 Auto Pick Random</button></div></div>
+<div class="row"><div><label id="typeMarksLabel">MCQs — Har Sawal Ke Marks</label><input id="typeMarks" type="number" min="0.5" step="0.5" value="1" oninput="setTypeMarks(this.value)"><small style="color:#bcd">Jo type oopar select hai, usi ke marks yahan badlen ge. Long mein ye ek part (a ya b) ke marks hain; full long = (a)+(b).</small></div>
+<div><label>Auto Pick Count</label><input id="autoN" type="number" value="10" min="1"></div></div>
+<button class="alt" onclick="autoPick()">🎲 Auto Pick Random</button>
 <div class="qlist" id="qlist" style="margin-top:14px"></div>
 <h3 style="color:#f3d98a;margin:20px 0 4px">✍️ Apna Sawal Shamil Karen (Own Question)</h3>
 <label>Sawal likhen</label><textarea id="ownQ" rows="3" placeholder="Apna sawal yahan likhen..."></textarea>
 <div class="row"><div><label>Sawal ki qisam</label><select id="ownType">
-<option value="mcq">MCQ (1 mark)</option><option value="short" selected>Short (2 marks)</option>
-<option value="long">Long Part (4/5 marks — (a)+(b) full long)</option><option value="quick_check">Quick Check (2 marks)</option></select></div>
+<option value="mcq">MCQ</option><option value="short" selected>Short</option>
+<option value="long">Long Part ((a)+(b) = full long)</option><option value="quick_check">Quick Check</option></select></div>
 <div><label>MCQ options ( | se alag karen)</label><input id="ownOpts" placeholder="Option A | Option B | Option C | Option D"></div></div>
 <button class="alt" onclick="addOwnQuestion()">＋ Apna Sawal Paper Mein Shamil Karen</button>
 <div id="ownList" style="margin-top:10px"></div>
@@ -248,11 +249,8 @@ body{padding-bottom:128px}
 <label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
 <button class="alt" onclick="boardPattern()">📋 Board Pattern Paper (Auto)</button>
 <button class="alt" onclick="pairingInfo()">🔗 Pairing Scheme 2027 Dekhen</button>
-<div class="row"><div><label>Long Question Marks — Part (a) + Part (b)</label><select id="longSplit" onchange="updateTray();renderList()">
-<option value="4+4" selected>(a) 4 + (b) 4 = 8 marks (full long)</option>
-<option value="4+5">(a) 4 + (b) 5 = 9 marks (Science Class 9/10)</option>
-<option value="5+5">(a) 5 + (b) 5 = 10 marks (Math Inter)</option></select>
-<small style="color:#bcd">Har picked long sawal ek <b>part</b> hai (4 ya 5 marks). Do parts (a) aur (b) mil kar ek full long question banta hai — 8 marks fix nahi.</small></div></div>
+<div class="row"><div><label>Long Question Marks — Ek Part (a ya b) Ke Marks</label><input id="setupLongMarks" type="number" min="0.5" step="0.5" value="4" oninput="setTypeMarksValue('long',this.value)">
+<small style="color:#bcd">Long ke marks har book mein alag hote hain, is liye khud likhen. Har picked long sawal ek <b>part</b> hai; do parts (a) aur (b) mil kar full long banta hai (maslan 4 likhen to (a) 4 + (b) 4 = 8, 5 likhen to 5 + 5 = 10). Board Pattern mein marks pairing scheme ke mutabiq rehte hain.</small></div></div>
 <div class="row"><div><label>Paper Version</label><select id="version">
 <option value="standard">Standard Version</option>
 <option value="table">Table Version (compact, less space)</option>
@@ -389,17 +387,37 @@ async function loadSubject(c,subj){
 })();
 const $=id=>document.getElementById(id);
 const uniq=a=>[...new Set(a)];
-const MARKS={mcq:1,short:2,quick_check:2};
+const MARKS={mcq:1,short:2,long:4,quick_check:2};
+try{const savedMarks=JSON.parse(localStorage.getItem('pgTypeMarks')||'null');
+  if(savedMarks)Object.keys(MARKS).forEach(t=>{const v=parseFloat(savedMarks[t]);
+    if(v>0&&v<=100)MARKS[t]=v})}catch(e){}
+function fmtMarks(v){return (Math.round(v*100)/100).toString()}
+function saveTypeMarks(){try{localStorage.setItem('pgTypeMarks',JSON.stringify(MARKS))}catch(e){}}
+function syncMarksBox(){
+  const labels={mcq:'MCQs',short:'Short Questions',long:'Long Questions (Ek Part)',quick_check:'Quick Check'};
+  const lbl=document.getElementById('typeMarksLabel'),inp=document.getElementById('typeMarks');
+  if(lbl)lbl.textContent=(labels[selType]||selType)+' — Har Sawal Ke Marks';
+  if(inp&&document.activeElement!==inp)inp.value=fmtMarks(MARKS[selType]);
+  const sl=document.getElementById('setupLongMarks');
+  if(sl&&document.activeElement!==sl)sl.value=fmtMarks(MARKS.long);
+}
+function setTypeMarksValue(type,value){
+  const v=parseFloat(value);
+  if(!(v>0&&v<=100))return;
+  MARKS[type]=v;saveTypeMarks();syncMarksBox();updateTray();
+  if(selSubject&&selChapters.size){renderTabs();renderList()}
+}
+function setTypeMarks(value){setTypeMarksValue(selType,value)}
 // Long sawal fix 8 marks ka nahi hota: har long ek PART hai —
 // part (a) 4/5 marks, part (b) 4/5 marks, dono mil kar full long
 // (a+b) = 8 (4+4), Science 9/10 mein 9 (4+5), Math Inter mein 10 (5+5).
-function longSplit(){const el=document.getElementById('longSplit');const v=el?el.value:'4+4';return v.split('+').map(Number)}
+function longSplit(){return [MARKS.long,MARKS.long]}
 function splitFull(full){ // full long marks -> [partA, partB]
   if(full==9)return [4,5]; if(full==10)return [5,5]; if(full==8)return [4,4];
   const a=Math.floor(full/2);return [a,full-a];
 }
-function marksLabel(type){return type=='long'?('Long part '+longSplit().join('/')+' marks • (a)+(b)='+longSplit().reduce((a,b)=>a+b,0)):MARKS[type]+' mark(s)'}
-function pickedMarks(qs){let li=0;return qs.reduce((sum,q)=>sum+(q.type=='long'?longSplit()[li++%2]:MARKS[q.type]),0)}
+function marksLabel(type){return type=='long'?('Long part '+fmtMarks(MARKS.long)+' marks • (a)+(b)='+fmtMarks(MARKS.long*2)):fmtMarks(MARKS[type])+' mark(s)'}
+function pickedMarks(qs){return qs.reduce((sum,q)=>sum+(MARKS[q.type]||0),0)}
 let selClass=null,selSubject=null,selChapter='',selType='mcq',unlocked=false;
 const selChapters=new Set();
 const sessionUnlocked=new Set(); let pendingChapter=null;
@@ -596,7 +614,8 @@ function renderTabs(){
   const p=chapterPool();
   $('typeTabs').innerHTML=TYPES.map(([t,label])=>{
     const n=p.filter(q=>q.type==t).length;
-    return `<button class="tab ${selType==t?'sel':''}" onclick="selType='${t}';renderTabs();renderList()">${label} (${n}) • ${t=='long'?'Part '+longSplit().join('/')+' marks':MARKS[t]+' mark(s) each'}</button>`}).join('');
+    return `<button class="tab ${selType==t?'sel':''}" onclick="selType='${t}';renderTabs();renderList()">${label} (${n}) • ${fmtMarks(MARKS[t])} mark(s) each</button>`}).join('');
+  syncMarksBox();
 }
 function renderList(){
   const p=chapterPool().filter(q=>q.type==selType);
@@ -692,10 +711,10 @@ function generate(){
       }
       continue;
     }
-    body+=`<h3>${titles[t]} (${list.length} x ${MARKS[t]} = ${list.length*MARKS[t]})</h3>`;
+    body+=`<h3>${titles[t]} (${list.length} x ${fmtMarks(MARKS[t])} = ${fmtMarks(list.length*MARKS[t])})</h3>`;
     if(ver=='table'){
       body+='<table class="paperTable"><tr><th style="width:42px">Q#</th><th>Question</th><th style="width:52px">Marks</th></tr>'
-      +list.map((q,i)=>`<tr><td>${i+1}</td><td>${qHtml(q,i,rtl).replace(/^<b>\d+\.<\/b> /,'')}</td><td>${MARKS[t]}</td></tr>`).join('')+'</table>';
+      +list.map((q,i)=>`<tr><td>${i+1}</td><td>${qHtml(q,i,rtl).replace(/^<b>\d+\.<\/b> /,'')}</td><td>${fmtMarks(MARKS[t])}</td></tr>`).join('')+'</table>';
     }else{
       body+=list.map((q,i)=>`<div class="q" style="${ver=='spacious'?'margin-bottom:56px':''}">${qHtml(q,i,rtl)}</div>`).join('');
     }
@@ -1725,5 +1744,5 @@ async function downloadDoc(i,btn){
 $('inst').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();syncSmartUI();if(smartOn)loadSmart().then(()=>syncSmartUI());
+classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();syncSmartUI();syncMarksBox();if(smartOn)loadSmart().then(()=>syncSmartUI());
 </script></body></html>
