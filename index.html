@@ -143,7 +143,12 @@ body{padding-bottom:128px}
 #pvZoomLbl{color:#cfe0f2;font-weight:700;min-width:52px;text-align:center}
 #pvBody{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#222;text-align:center;padding:10px}
 #pvBody img{display:block;margin:auto;max-width:100%;height:auto;background:#fff}
-#pvBody iframe{width:100%;height:100%;min-height:70vh;border:0;background:#fff}
+#pvBody iframe{display:none}
+.pdfPages{display:flex;flex-direction:column;align-items:center;gap:12px}
+.pdfPage{background:#fff;box-shadow:0 2px 14px rgba(0,0,0,.5);width:100%;max-width:820px;min-height:200px;position:relative}
+.pdfPage canvas{display:block;width:100%;height:auto;background:#fff}
+.pdfPage .pgNo{position:absolute;top:6px;right:8px;background:rgba(4,18,42,.82);color:#f3d98a;font-size:12px;font-weight:700;padding:2px 9px;border-radius:99px;z-index:2}
+.pdfPage .pgWait{color:#456;padding:70px 10px;font-size:15px}
 #pvMsg{color:#cfe0f2;padding:40px 20px;font-size:16px;line-height:1.6}
 #announce{display:none;margin:10px 16px 0;padding:12px 16px;border:1.5px solid #d4af37;border-radius:14px;background:linear-gradient(135deg,#04122a,#0b3d5c);color:#f3d98a;font-weight:700;text-align:center;line-height:1.6}
 #maint{display:none;position:fixed;inset:0;z-index:200;background:radial-gradient(circle at 50% 40%,#103a6b,#04122a 75%);flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:28px}
@@ -195,7 +200,7 @@ body{padding-bottom:128px}
 <div class="docCards">
 <div class="docCard" onclick="openDocs('pairing')"><span class="dic">🔗</span><b>Pairing Scheme</b><small>Class 9–12 • Kis chapter se kitne sawal</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openDocs('smart')"><span class="dic">📘</span><b>Smart Syllabus</b><small>Class 9–12 • 2026-27 Official</small><span class="freeTag">FREE Download</span></div>
-<div class="docCard" onclick="openDocs('model')"><span class="dic">📝</span><b>Model Papers</b><small>PECTAA • Class 9–12</small><span class="freeTag">FREE Download</span></div>
+<div class="docCard" onclick="openDocs('model')"><span class="dic">📝</span><b>Model Papers</b><small>Board Pattern • Class 9–12</small><span class="freeTag">FREE Download</span></div>
 </div></div>
 <div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="showFlowStep('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
 <div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="showFlowStep('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
@@ -1146,7 +1151,6 @@ function pairingInfo(){
     if(sec[4]&&sec[1]!='long')t+='\n  Chapters: '+sec[4].split(',').map(p=>{const[a,b]=p.split(':');return 'Ch'+a+'('+b+')'}).join(', ');
     if(sec[4]&&sec[1]=='long')t+='\n  Pairing: '+sec[4].split(';').map(p=>p.includes('+')?'(a) Ch'+p.split('+')[0]+' + (b) Ch'+p.split('+')[1]:'Ch'+p).join(' | ');
   });
-  t+='\n\nSource: PECTAA Pairing Scheme 2027 (waqax / Waqas Nawaz Notes)';
   alert(t);
 }
 let boardSections=null;
@@ -1345,7 +1349,7 @@ async function renderPast(scrollTo){
   if(!list.length){$('pastList').innerHTML='<p style="color:#cfe0f2">Is board ke 2026 papers abhi nahi mile — jald shamil kiye jayenge.</p>';return;}
   $('pastList').innerHTML='<p style="color:#f3d98a;font-weight:700">'+list.length+' papers • FREE Download</p>'+list.map(p=>
     `<div class="pastcard"><div class="ptitle">${esc(p.subject)}${p.group?' — '+esc(p.group):''}${p.type?' • '+esc(p.type):''}</div>
-     <div class="pmeta">${esc(p.board)} • Class ${p.class} • 2026 New Syllabus • ${p.kind=='pdf'?'PDF':'Image'} • ${Math.max(1,Math.round((p.size||0)/1024))} KB • Source: ${esc(p.source||'ilmkidunya')}</div>
+     <div class="pmeta">${esc(p.board)} • Class ${p.class} • 2026 New Syllabus • ${p.kind=='pdf'?'PDF':'Image'} • ${Math.max(1,Math.round((p.size||0)/1024))} KB</div>
      <div class="pbtns"><button onclick="viewPast(${PAST_PAPERS.indexOf(p)})">👁 View</button>
      <button onclick="downloadPast(${PAST_PAPERS.indexOf(p)},this)" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download FREE</button></div></div>`).join('');
   if(scrollTo)setTimeout(()=>{const t=$(scrollTo=='list'?'pastList':'pastBoards');if(t)t.scrollIntoView({behavior:'smooth',block:'start'})},60);
@@ -1356,6 +1360,67 @@ let pvIndex=-1,pvZoomPct=100,pvObjUrl='',pvCurrent=null;
 function pvTitle(p){return p.title?p.title+' • Class '+p.class:(p.subject+(p.group?' — '+p.group:'')+(p.type?' • '+p.type:'')+' • '+p.board+' • Class '+p.class+' • 2026')}
 function pvFileName(p){const ext=p.kind=='pdf'?'pdf':'jpg';if(p.title)return ('Class-'+p.class+'-'+p.title+'.'+ext).replace(/[^A-Za-z0-9.\-]+/g,'-');return ('Class-'+p.class+'-'+p.board.replace('BISE ','')+'-'+p.subject+(p.group?'-'+p.group:'')+(p.type?'-'+p.type:'')+'-2026.'+ext).replace(/[^A-Za-z0-9.\-]+/g,'-')}
 async function pvFetchBlob(p){const r=await fetch(p.url);if(!r.ok)throw new Error('HTTP '+r.status);return await r.blob()}
+let pdfJsPromise=null,pvPdfDoc=null,pvObserver=null,pvRenderToken=0;
+function loadPdfJs(){
+  if(window.pdfjsLib)return Promise.resolve(window.pdfjsLib);
+  if(pdfJsPromise)return pdfJsPromise;
+  pdfJsPromise=new Promise((res,rej)=>{
+    const sc=document.createElement('script');
+    sc.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    sc.onload=()=>{try{pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'}catch(e){}res(window.pdfjsLib)};
+    sc.onerror=()=>{pdfJsPromise=null;rej(new Error('pdf.js load fail'))};
+    document.head.appendChild(sc);
+  });
+  return pdfJsPromise;
+}
+function pvCleanupPdf(){pvRenderToken++;if(pvObserver){pvObserver.disconnect();pvObserver=null}
+  if(pvPdfDoc){try{pvPdfDoc.destroy()}catch(e){}pvPdfDoc=null}}
+async function renderPdfInViewer(blob){
+  const token=++pvRenderToken;
+  const lib=await loadPdfJs();
+  const data=await blob.arrayBuffer();
+  const doc=await lib.getDocument({data}).promise;
+  if(token!=pvRenderToken){try{doc.destroy()}catch(e){}return}
+  pvPdfDoc=doc;
+  const body=$('pvBody');
+  body.innerHTML='<div class="pdfPages" id="pdfPages"></div>';
+  const wrap=$('pdfPages');
+  const total=doc.numPages;
+  for(let i=1;i<=total;i++){
+    const d=document.createElement('div');d.className='pdfPage';d.dataset.page=i;
+    d.innerHTML='<span class="pgNo">Page '+i+' / '+total+'</span><div class="pgWait">⏳ Page '+i+' load ho raha hai…</div>';
+    wrap.appendChild(d);
+  }
+  pvApplyZoom();
+  const renderPage=async(el)=>{
+    if(el.dataset.done||token!=pvRenderToken)return;el.dataset.done='1';
+    try{
+      const page=await doc.getPage(+el.dataset.page);
+      const base=page.getViewport({scale:1});
+      const targetW=Math.min(1100,Math.max(640,(body.clientWidth||360)*1.8));
+      const vp=page.getViewport({scale:targetW/base.width});
+      const canvas=document.createElement('canvas');
+      canvas.width=Math.floor(vp.width);canvas.height=Math.floor(vp.height);
+      await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+      if(token!=pvRenderToken)return;
+      el.querySelector('.pgWait')?.remove();el.appendChild(canvas);
+    }catch(e){el.dataset.done='';const w=el.querySelector('.pgWait');if(w)w.textContent='Page load nahi hua — scroll karke dobara try karen.'}
+  };
+  // Pehle 3 pages foran, baaki scroll par (bari files bhi halki rahen)
+  [...wrap.children].slice(0,3).forEach(renderPage);
+  if('IntersectionObserver' in window){
+    pvObserver=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting)renderPage(e.target)}),
+      {root:body,rootMargin:'900px 0px'});
+    [...wrap.children].forEach(el=>pvObserver.observe(el));
+  }else{[...wrap.children].forEach(renderPage)}
+}
+function pvApplyZoom(){
+  const wrap=document.getElementById('pdfPages');if(!wrap)return;
+  wrap.querySelectorAll('.pdfPage').forEach(el=>{
+    el.style.width=pvZoomPct+'%';
+    el.style.maxWidth=pvZoomPct<=100?'820px':'none';
+  });
+}
 async function viewPast(i){
   const p=PAST_PAPERS[i];if(!p)return;pvIndex=i;pvCurrent=p;pvZoomPct=100;$('pvZoomLbl').textContent='100%';
   $('pvTitle').textContent=pvTitle(p);
@@ -1366,7 +1431,7 @@ async function viewPast(i){
     if(pvObjUrl)URL.revokeObjectURL(pvObjUrl);
     pvObjUrl=URL.createObjectURL(blob);
     if(p.kind=='pdf'){
-      $('pvBody').innerHTML='<iframe title="Past Paper" src="'+pvObjUrl+'"></iframe>';
+      await renderPdfInViewer(blob);
     }else{
       $('pvBody').innerHTML='<img alt="Past Paper" draggable="false" src="'+pvObjUrl+'" ondblclick="pvZoom(pvZoomPct>=200?-100:100)">';
     }
@@ -1375,15 +1440,16 @@ async function viewPast(i){
   }
 }
 function closePastViewer(){
+  pvCleanupPdf();
   $('pastViewer').classList.remove('open');document.body.style.overflow='';
   $('pvBody').innerHTML='';if(pvObjUrl){URL.revokeObjectURL(pvObjUrl);pvObjUrl=''}pvIndex=-1;pvCurrent=null;
 }
 function pvZoom(delta){
   pvZoomPct=delta==0?100:Math.min(300,Math.max(50,pvZoomPct+delta));
   $('pvZoomLbl').textContent=pvZoomPct+'%';
-  const img=$('pvBody').querySelector('img'),fr=$('pvBody').querySelector('iframe');
+  const img=$('pvBody').querySelector('img');
   if(img){img.style.width=pvZoomPct+'%';img.style.maxWidth=pvZoomPct<=100?'100%':'none'}
-  if(fr){fr.style.width=pvZoomPct+'%';fr.style.height=(pvZoomPct*0.9)+'vh'}
+  pvApplyZoom();
 }
 async function downloadPast(i,btn){
   const p=(i!=null&&i>=0)?PAST_PAPERS[i]:pvCurrent;if(!p)return;
@@ -1405,8 +1471,8 @@ document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('pastViewer').clas
 // ---- Pairing Scheme / Smart Syllabus / Model Papers (FREE, our hosting) ----
 let DOCS=[],docsLoaded=false,docsLoading=null,docsSection='pairing',docsClass='9';
 const DOC_META={pairing:{t:'🔗 Pairing Scheme',d:'Class 9–12 pairing scheme — kis chapter se kitne MCQ, short aur long sawal aayenge. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'},
-smart:{t:'📘 Smart Syllabus 2026-27',d:'Class 9–12 official Smart Syllabus (PECTAA) — deleted topics aur pairing scheme ke saath. <b style="color:#7CFC9A">Bilkul FREE</b>.'},
-model:{t:'📝 Model Papers',d:'PECTAA Model Papers — board pattern ke mutabiq namuna paper, har subject. <b style="color:#7CFC9A">Bilkul FREE</b>.'}};
+smart:{t:'📘 Smart Syllabus 2026-27',d:'Class 9–12 official Smart Syllabus — deleted topics aur pairing scheme ke saath. <b style="color:#7CFC9A">Bilkul FREE</b>.'},
+model:{t:'📝 Model Papers',d:'Model Papers — board pattern ke mutabiq namuna paper, har subject. <b style="color:#7CFC9A">Bilkul FREE</b>.'}};
 async function loadDocs(){
   if(docsLoaded)return DOCS; if(docsLoading)return docsLoading;
   docsLoading=(async()=>{for(const url of ['docs.json',RAW+'docs.json']){
@@ -1426,7 +1492,7 @@ async function renderDocs(){
   if(!list.length){$('docsList').innerHTML='<div class="card"><div class="big">🔜</div><div><b>Class '+docsClass+' — '+esc(DOC_META[docsSection].t.replace(/^[^ ]+ /,''))+'</b></div><small>Jald aa raha hai / Coming Soon</small></div>';return}
   $('docsList').innerHTML='<p style="color:#f3d98a;font-weight:700">'+list.length+' file(s) • FREE Download</p>'+list.map(d=>
     `<div class="pastcard"><div class="ptitle">${esc(d.title)}</div>
-     <div class="pmeta">Class ${d.class}${d.year?' • '+esc(d.year):''} • PDF${d.pages?' • '+d.pages+' pages':''} • ${(d.size/1048576).toFixed(1)} MB • Source: ${esc(d.source||'Al Haseeb Science Academy')}</div>
+     <div class="pmeta">Class ${d.class}${d.year?' • '+esc(d.year):''} • PDF${d.pages?' • '+d.pages+' pages':''} • ${(d.size/1048576).toFixed(1)} MB</div>
      <div class="pbtns"><button onclick="viewDoc(${DOCS.indexOf(d)})">👁 View</button>
      <button onclick="downloadDoc(${DOCS.indexOf(d)},this)" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download FREE</button></div></div>`).join('');
 }
@@ -1438,7 +1504,8 @@ async function viewDoc(i){
   try{const blob=await pvFetchBlob(p);
     if(pvObjUrl)URL.revokeObjectURL(pvObjUrl);
     pvObjUrl=URL.createObjectURL(blob);
-    $('pvBody').innerHTML=p.kind=='pdf'?'<iframe title="Document" src="'+pvObjUrl+'"></iframe>':'<img alt="Document" draggable="false" src="'+pvObjUrl+'" ondblclick="pvZoom(pvZoomPct>=200?-100:100)">';
+    if(p.kind=='pdf'){await renderPdfInViewer(blob)}
+    else{$('pvBody').innerHTML='<img alt="Document" draggable="false" src="'+pvObjUrl+'" ondblclick="pvZoom(pvZoomPct>=200?-100:100)">'}
   }catch(e){$('pvBody').innerHTML='<div id="pvMsg">File load nahi ho saki. Internet check karen.<br><br><button class="alt" style="width:auto;padding:10px 22px" onclick="viewDocRetry()">↻ Dobara Try Karen</button></div>'}
 }
 function viewDocRetry(){if(pvCurrent)viewDoc(DOCS.indexOf(pvCurrent))}
