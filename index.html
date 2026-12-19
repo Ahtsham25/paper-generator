@@ -208,7 +208,7 @@ body{padding-bottom:128px}
 <div class="step panel" id="pickStep" style="display:none">
 <button class="alt" style="margin-top:0" onclick="showFlowStep('chapter')">← Back — Chapters</button>
 <h2 class="sec">4. Pick Questions (Pick &amp; Drop)</h2>
-<p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks update at the top.</p>
+<p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks pehle se fix hain aur oopar live ginay jate hain: <b>MCQ 1 mark • Short 2 marks • Long Part 4/5 marks (do parts (a)+(b) = full long 8 marks) • Quick Check 2 marks</b>.</p>
 <div class="tabs" id="typeTabs"></div>
 <div class="row"><div><label>Auto Pick Count</label><input id="autoN" type="number" value="10" min="1"></div>
 <div><label>&nbsp;</label><button class="alt" style="margin-top:0" onclick="autoPick()">🎲 Auto Pick Random</button></div></div>
@@ -529,7 +529,7 @@ function renderTabs(){
   const p=chapterPool();
   $('typeTabs').innerHTML=TYPES.map(([t,label])=>{
     const n=p.filter(q=>q.type==t).length;
-    return `<button class="tab ${selType==t?'sel':''}" onclick="selType='${t}';renderTabs();renderList()">${label} (${n})</button>`}).join('');
+    return `<button class="tab ${selType==t?'sel':''}" onclick="selType='${t}';renderTabs();renderList()">${label} (${n}) • ${t=='long'?'Part '+longSplit().join('/')+' marks':MARKS[t]+' mark(s) each'}</button>`}).join('');
 }
 function renderList(){
   const p=chapterPool().filter(q=>q.type==selType);
@@ -565,7 +565,8 @@ function updateTray(){
   const c=t=>qs.filter(q=>q.type==t).length;
   $('trayMarks').textContent=marks+' Marks';
   $('trayCount').textContent=qs.length+' Questions';
-  $('trayDetail').textContent=`MCQ ${c('mcq')} • Short ${c('short')} • Long Parts ${c('long')} (${Math.ceil(c('long')/2)} full) • Quick ${c('quick_check')}`;
+  const mOf=t=>pickedMarks(qs.filter(q=>q.type==t));
+  $('trayDetail').textContent=`MCQ ${c('mcq')} (${mOf('mcq')}) • Short ${c('short')} (${mOf('short')}) • Long Parts ${c('long')} (${mOf('long')}, ${Math.ceil(c('long')/2)} full) • Quick ${c('quick_check')} (${mOf('quick_check')})`;
 }
 function qHtml(q,i,rtl){
   const L=rtl?['الف','ب','ج','د']:['A','B','C','D'];
