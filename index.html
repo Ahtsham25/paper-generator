@@ -370,7 +370,7 @@ body{padding-bottom:128px}
 </div>
 <div class="step panel" id="esheetStep" style="display:none">
 <h2 class="sec" style="margin-top:0">🫧 E-Sheet Maker — FREE</h2>
-<p style="color:#cfe0f2">Apne <b>institute ke naam</b> ki board-style <b>bubble (OMR) E-Sheet</b> banayen — board select karen, class/subject chunen — <b>pages khud ban jayenge</b> (Maths 34 pages, Science 26 pages, Inter 34 pages): title page, MCQ bubbles, har short/long sawal ke har part ke liye alag khaali jagah, rough work aur page number. Phir <b>Print / PDF</b> karen. Ye practice sheet hai, official board document nahi.</p>
+<p style="color:#cfe0f2">Apne <b>institute ke naam</b> ki board-style <b>bubble (OMR) E-Sheet</b> banayen — board select karen, class/subject chunen — <b>pages khud ban jayenge</b> har subject ki sheet us ke apne paper pattern ke mutabiq alag banti hai — English, Urdu, Islamiyat, Pakistan Studies, Tarjuma, Biology, Chemistry, Physics, Maths, Computer, General Science sab ki sections, sawal number, parts aur jagah alag: title page, MCQ bubbles, har sawal ke har part ke liye alag khaali jagah, rough work aur page number. Phir <b>Print / PDF</b> karen. Ye practice sheet hai, official board document nahi.</p>
 <label>Institute / School / Academy Name</label><input id="esInst" placeholder="e.g. Shami Academy">
 <div class="row"><div><label>Address (optional, har page par)</label><input id="esAddr" placeholder="e.g. Main Road, Rahim Yar Khan"></div>
 <div><label>Phone (optional, har page par)</label><input id="esPhone" placeholder="e.g. 0300-0000000"></div></div>
@@ -382,10 +382,11 @@ body{padding-bottom:128px}
 <option value="9">Class 9</option><option value="10" selected>Class 10</option>
 <option value="11">Class 11 (1st Year)</option><option value="12">Class 12 (2nd Year)</option></select></div>
 <div><label>Subject</label><select id="esSubject" onchange="esAutoMcq()"></select></div></div>
+<div id="esLayoutInfo" style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:10px 12px;margin:8px 0;color:#ffe9a3;font-size:.92em"></div>
 <div class="row"><div><label>MCQs Ki Tadaad</label><input id="esMcq" type="number" min="1" max="100" value="20"></div>
 <div><label>Sheet Type</label><select id="esType">
 <option value="mcq">MCQ Bubble Sheet (A4)</option>
-<option value="complete" selected>Complete E-Sheet — Auto Pages (Maths 34 / Science 26 / Inter 34)</option></select></div></div>
+<option value="complete" selected>Complete E-Sheet — Subject Pattern ke Mutabiq (Auto Pages)</option></select></div></div>
 <div class="row"><div><label>Exam Title (optional)</label><input id="esExam" placeholder="e.g. Send-Up Examination 2026"></div>
 <div><label>Date (optional)</label><input id="esDate" type="date"></div></div>
 <div class="row"><div><label>Colour Theme</label><select id="esTheme">
@@ -2017,6 +2018,10 @@ function openESheet(){
 function esAutoMcq(){
   const lay=esLayoutFor($('esClass').value,$('esSubject').value||'');
   $('esMcq').value=lay.mcqDefault;
+  const info=document.getElementById('esLayoutInfo');
+  if(info){const plan=esBuildPlan($('esClass').value,$('esSubject').value||'',lay.mcqDefault,true).plan;
+    info.innerHTML='📄 <b>'+esc(lay.name)+'</b> — Total '+lay.totalMarks+' marks, '+lay.mcqDefault+' MCQs, <b>'+plan.length+' pages</b><br><small>'
+      +lay.sections.map(x=>esc(x[0])+' ('+(x[2]*x[3])+')').join(' • ')+'</small>';}
 }
 function esBub(t){return '<span class="esBub">'+t+'</span>'}
 let esAddrLine='',esInstName='';
@@ -2055,48 +2060,93 @@ function esMcqPage(inst,board,meta,start,end,total,pageNo,pageTotal){
 // Har sawal number aur us ke har part ke liye alag labelled khaali
 // (lined) jagah khud banti hai — user ko sirf institute/board/class/
 // subject chunna hai.
+function esPatternFor(cls,subject){
+  const c=String(cls),s=(subject||'').toLowerCase();
+  for(const k of ['physics','chemistry','biology','mathematics','computer','general science','islamiyat','pakistan'])
+    if(s.includes(k)&&PAIRING[c+':'+k])return PAIRING[c+':'+k];
+  if(s.includes('english'))return GENERIC_PATTERNS['english'+c];
+  if(s=='urdu')return GENERIC_PATTERNS['urdu'+c];
+  if(s.includes('tarjuma'))return GENERIC_PATTERNS.tarjuma;
+  // Subjects without an official pairing entry in the app (Civics, Home
+  // Economics, Ikhlaqiyat, tech/arts subjects): generic matric/inter
+  // structure with the subject's own name; MCQ count is editable.
+  return (c=='9'||c=='10')?GENERIC_PATTERNS.science9:GENERIC_PATTERNS.science11;
+}
 function esLayoutFor(cls,subject){
-  const sci=/physics|chemistry|biology|computer|ict/i.test(subject||'');
-  if(cls=='11'||cls=='12')return {name:'Inter E-Sheet (34 Pages)',target:34,mcqDefault:17,
-    short:[{q:2,parts:12},{q:3,parts:12},{q:4,parts:9}],shortPerPage:3,shortLines:6,
-    longQs:[5,6,7,8,9],longMode:'inter',award:true,blank:1,rough:4};
-  if(/math/i.test(subject||''))return {name:'Matric Maths E-Sheet (34 Pages)',target:34,mcqDefault:15,
-    short:[{q:2,parts:9},{q:3,parts:9},{q:4,parts:9}],shortPerPage:3,shortLines:6,
-    longQs:[5,6,7,8,9],longMode:'parts2',award:false,blank:0,rough:3};
-  return {name:(sci?'Matric Science E-Sheet (26 Pages)':'Matric E-Sheet (26 Pages)'),target:26,mcqDefault:sci?12:15,
-    short:[{q:2,parts:9},{q:3,parts:9},{q:4,parts:9}],shortPerPage:3,shortLines:6,
-    longQs:[5,6,7],longMode:'parts2',award:false,blank:0,rough:3};
+  const pat=esPatternFor(cls,subject);
+  const mcqSec=pat[2].find(x=>x[1]=='mcq');
+  const inter=(cls=='11'||cls=='12');
+  const rtl=/urdu|islamiyat|tarjuma|pakistan|ikhlaqiyat|civics|home economics/i.test(subject||'');
+  return {name:'Class '+cls+' '+subject+' E-Sheet',totalMarks:pat[0],time:pat[1],
+    sections:pat[2],mcqDefault:mcqSec?mcqSec[2]:15,award:inter,blank:inter?1:0,
+    rough:inter?(/math/i.test(subject||'')?2:4):3,rtl};
+}
+function esGivenCount(sec){
+  const [label,type,attempt,each,dist]=sec;
+  if(type=='long'&&dist)return dist.split(';').length;
+  if(dist&&type!='mcq')return Object.values(distObj(dist)).reduce((a,b)=>a+b,0);
+  return sec[5]||attempt;
 }
 function esBuildPlan(cls,subject,mcq,complete){
   const lay=esLayoutFor(cls,subject),plan=[];
-  const roman=['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii'];
+  const roman=['i','ii','iii','iv','v','vi','vii','viii','ix','x','xi','xii','xiii'];
   if(complete)plan.push({type:'title'});
   if(complete&&lay.award)plan.push({type:'award'});
   for(let s=1;s<=mcq;s+=30)plan.push({type:'mcq',start:s,end:Math.min(s+29,mcq)});
   if(!complete)return {lay,plan};
-  lay.short.forEach(({q,parts})=>{
-    for(let i=0;i<parts;i+=lay.shortPerPage){
-      const blocks=[];
-      for(let j=i;j<Math.min(i+lay.shortPerPage,parts);j++)
-        blocks.push({head:'Q.'+q+' ('+roman[j]+')',part:roman[j],marks:2,lines:lay.shortLines});
-      plan.push({type:'answer',title:'Section I — Short Questions',bar:'Q.'+q,blocks});
-    }
-  });
-  lay.longQs.forEach(q=>{
-    if(lay.longMode=='inter'){
-      plan.push({type:'answer',title:'Section II — Long Question',bar:'Q.'+q,
-        blocks:[{head:'Q.'+q+' (a)',part:'a',marks:null,lines:20}]});
-      plan.push({type:'answer',title:'Section II — Long Question',bar:'Q.'+q,
-        blocks:[{head:'Q.'+q+' (b)',part:'b',marks:null,lines:20}]});
-      plan.push({type:'answer',title:'Section II — Long Question',bar:'Q.'+q,
-        blocks:[{head:'Q.'+q+' (a)/(b) — Continued Space',part:'a/b',marks:null,lines:20}]});
-    }else{
-      ['a','b'].forEach(part=>{
-        plan.push({type:'answer',title:'Section II — Long Question',bar:'Q.'+q,
-          blocks:[{head:'Q.'+q+' ('+part+')',part,marks:null,lines:20}]});
-        plan.push({type:'answer',title:'Section II — Long Question',bar:'Q.'+q,
-          blocks:[{head:'Q.'+q+' ('+part+') — Continued',part,marks:null,lines:20}]});
-      });
+  const inter=(cls=='11'||cls=='12');
+  lay.sections.forEach(sec=>{
+    const [label,type,attempt,each,dist]=sec;
+    if(type=='mcq')return;
+    const qm=label.match(/Q\.(\d+[A-Z]?)(?:-Q\.(\d+))?/);
+    const qBase=qm?qm[1]:'2', qNum=parseInt(qBase,10)||2;
+    const given=esGivenCount(sec);
+    const secTitle=label.replace(/\s*\(any[^)]*\)/i,'');
+    if(type=='short'){
+      // Small-mark parts (idioms, pair of words, narration, correction):
+      // several compact blocks per page. 2-mark shorts: 3 per page.
+      // 4-mark play question: 2 larger blocks per page.
+      const perPage=each<=1?5:(each>=4?2:3);
+      const lines=each<=1?3:(each>=4?10:6);
+      for(let i=0;i<given;i+=perPage){
+        const blocks=[];
+        for(let j=i;j<Math.min(i+perPage,given);j++)
+          blocks.push({head:'Q.'+qBase+' ('+roman[j]+')',part:roman[j],marks:each,lines,rtl:lay.rtl});
+        plan.push({type:'answer',title:secTitle+' — Attempt any '+attempt+' of '+given,bar:'Q.'+qBase,blocks});
+      }
+    }else{ // long / detailed / essay / translation etc.
+      const pairs=(dist&&dist.includes('+'))?dist.split(';'):null;
+      for(let i=0;i<given;i++){
+        const qn=qNum+i;
+        if(pairs&&pairs[i]&&pairs[i].includes('+')){
+          // Paired long: (a) and (b) from different chapters.
+          // Matric science/maths: each part a page + continued page.
+          // Inter: (a) page, (b) page, one continued page.
+          const sp=splitFull(each);
+          if(inter){
+            plan.push({type:'answer',title:secTitle,bar:'Q.'+qn,blocks:[{head:'Q.'+qn+' (a)',part:'a',marks:sp[0],lines:20,rtl:lay.rtl}]});
+            plan.push({type:'answer',title:secTitle,bar:'Q.'+qn,blocks:[{head:'Q.'+qn+' (b)',part:'b',marks:sp[1],lines:20,rtl:lay.rtl}]});
+            plan.push({type:'answer',title:secTitle,bar:'Q.'+qn,blocks:[{head:'Q.'+qn+' (a)/(b) — Continued Space',part:'a/b',marks:null,lines:20,rtl:lay.rtl}]});
+          }else{
+            ['a','b'].forEach((part,pi)=>{
+              plan.push({type:'answer',title:secTitle,bar:'Q.'+qn,blocks:[{head:'Q.'+qn+' ('+part+')',part,marks:sp[pi],lines:20,rtl:lay.rtl}]});
+              plan.push({type:'answer',title:secTitle,bar:'Q.'+qn,blocks:[{head:'Q.'+qn+' ('+part+') — Continued',part,marks:null,lines:20,rtl:lay.rtl}]});
+            });
+          }
+        }else if(each<=2){
+          // e.g. Ahadith translation 2 marks: compact blocks, grouped.
+          plan.push({type:'answer',title:secTitle+' — Attempt any '+attempt+' of '+given,bar:'Q.'+qBase,
+            blocks:[{head:'Q.'+qBase+' ('+roman[i]+')',part:roman[i],marks:each,lines:8,rtl:lay.rtl},
+                    {head:'Q.'+qBase+' ('+roman[i]+') — Continued',part:roman[i],marks:null,lines:8,rtl:lay.rtl}]});
+        }else{
+          // Essay / summary / explanation / translation / detailed:
+          // space sized by marks (15-20 marks essay gets 3 pages).
+          const pages=each>=15?3:(each>=8?2:1);
+          for(let pg=0;pg<pages;pg++)
+            plan.push({type:'answer',title:secTitle+(attempt<given?' — Attempt any '+attempt+' of '+given:''),bar:'Q.'+qBase,
+              blocks:[{head:'Q.'+qBase+(given>1?' ('+roman[i]+')':'')+(pg?' — Continued':''),part:given>1?roman[i]:'Q.'+qBase,marks:pg?null:each,lines:20,rtl:lay.rtl}]});
+        }
+      }
     }
   });
   for(let i=0;i<lay.blank;i++)plan.push({type:'blank'});
@@ -2104,7 +2154,9 @@ function esBuildPlan(cls,subject,mcq,complete){
   return {lay,plan};
 }
 function esFoot(pn,total){
-  return '<div class="esFoot"><span>'+esc(esInstName||'Practice E-Sheet')+'</span><span>Page '+pn+' of '+total+'</span></div></div>';
+  return '<div class="esFoot"><span>'+esc(esInstName||'Practice E-Sheet')+'</span>'
+    +'<span style="font-size:.82em;color:#555">Paper Generator by Shami Academy • ahtsham25.github.io/paper-generator</span>'
+    +'<span>Page '+pn+' of '+total+'</span></div></div>';
 }
 function generateESheet(){
   const inst=$('esInst').value.trim()||'Your Institute Name';
@@ -2127,7 +2179,7 @@ function generateESheet(){
     if(pg.type=='title'){
       pages+='<div class="esPage">'+esHead(inst,board)
         +'<div class="esTitle">E-Sheet — Answer Booklet</div><div class="esSub">'+esc(lay.name)+' • Practice E-Sheet — official board document nahi hai'+(meta.exam?' • '+esc(meta.exam):'')+'</div>'
-        +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span><span>'+esc(meta.group)+'</span><span>'+esc(meta.shift)+'</span>'+(meta.date?'<span>Date: '+esc(meta.date)+'</span>':'')+'</div>'
+        +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span><span>Marks: '+lay.totalMarks+'</span><span>Time: '+esc(lay.time)+'</span><span>'+esc(meta.group)+'</span><span>'+esc(meta.shift)+'</span>'+(meta.date?'<span>Date: '+esc(meta.date)+'</span>':'')+'</div>'
         +'<div class="esFields"><div class="esField"><small>Student Name</small></div><div class="esField"><small>Father Name</small></div>'
         +'<div class="esField"><small>Class / Section</small></div><div class="esField"><small>Roll No (words mein)</small></div></div>'
         +'<div class="esGrid2">'+esRollGrid(6,'Roll Number — Figures & Bubbles')+esRollGrid(4,'Paper Code')+'</div>'
@@ -2139,7 +2191,7 @@ function generateESheet(){
         +'<div class="esFields"><div class="esField"><small>Candidate Signature</small></div><div class="esField"><small>Invigilator Signature</small></div></div>'
         +esFoot(pn,pageTotal);
     }else if(pg.type=='award'){
-      const qs=['Q.1 MCQ','Q.2','Q.3','Q.4','Q.5','Q.6','Q.7','Q.8','Q.9','Total'];
+      const qs=lay.sections.map(x=>{const m=x[0].match(/Q\.(\d+[A-Z]?)(?:-Q\.(\d+))?/);return m?('Q.'+m[1]+(m[2]?'-'+m[2]:'')+(x[1]=='mcq'?' MCQ':'')):x[0]}).concat(['Total']);
       pages+='<div class="esPage">'+esHead(inst,board)
         +'<div class="esTitle">Award Sheet — For Examiner Only</div><div class="esSub">Practice E-Sheet — official board document nahi hai</div>'
         +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span><span>'+esc(meta.group)+'</span></div>'
