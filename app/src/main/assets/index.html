@@ -128,6 +128,47 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 #paper.pdfCapture .bsFooter,#paper.pdfCapture .pageBreak{display:none}
 @media print{.bsQ{page-break-inside:avoid}.bsPart,.bsSecHead{page-break-after:avoid}}
 @media(max-width:560px){.bsLogo{width:48px;height:48px}.bsSpacer{width:48px}.bsInst{font-size:1.3em}.bsOpts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
+/* E-Sheet (OMR bubble answer sheet, practice format) */
+#paper.esheetPaper{font-family:Arial,Helvetica,sans-serif;color:#000}
+.esPage{border:2.5px solid #000;padding:14px 16px;margin-bottom:18px;background:#fff}
+.esHead{display:flex;align-items:center;gap:12px;border-bottom:3px double #000;padding-bottom:8px}
+.esLogo{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
+.esHeadMid{flex:1;text-align:center;min-width:0}
+.esInst{font-size:1.55em;font-weight:800;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
+.esBoard{font-weight:700;text-transform:uppercase;margin-top:3px;font-size:.92em}
+.esTitle{text-align:center;font-weight:800;font-size:1.2em;letter-spacing:1px;margin:10px 0 2px;text-transform:uppercase}
+.esSub{text-align:center;font-size:.85em;margin-bottom:8px}
+.esBar{background:#000;color:#fff;display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:6px 10px;font-weight:800;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.esFields{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:14px 0}
+.esField{border-bottom:1.5px solid #000;min-height:26px;font-weight:700}
+.esField small{display:block;font-weight:400;font-size:.78em;color:#333}
+.esGrid2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:12px 0}
+.esBox{border:1.8px solid #000;padding:10px}
+.esBox h4{margin:0 0 8px;text-align:center;text-transform:uppercase;font-size:.92em}
+.esRoll{display:grid;grid-template-columns:repeat(6,1fr);gap:4px;text-align:center}
+.esRoll .digitBox{border:1.8px solid #000;height:30px;margin-bottom:6px}
+.esBub{width:22px;height:22px;border:1.8px solid #000;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;margin:2px auto;background:#fff}
+.esRollCol{display:flex;flex-direction:column;align-items:center}
+.esChoice{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-weight:700}
+.esChoice .opt{display:inline-flex;align-items:center;gap:5px}
+.esInstBox{border:1.5px solid #000;padding:10px 14px;margin:12px 0;line-height:1.55;font-size:.92em}
+.esMcqCols{display:grid;gap:8px 26px;margin:12px 0}
+.esMcqRow{display:flex;align-items:center;gap:7px;border-bottom:1px dotted #999;padding:4px 2px}
+.esMcqRow .qn{font-weight:800;min-width:34px;text-align:right}
+.esMcqRow .esBub{width:26px;height:26px;font-size:13px;margin:0}
+.esAward{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.8px solid #000;margin-top:14px;text-align:center}
+.esAward div{border-right:1px solid #000;padding:8px 4px;font-weight:700;font-size:.85em}
+.esAward div:last-child{border-right:0}
+.esAward .awBox{height:42px;border-top:1px solid #000}
+.esAnsBlock{border:1.8px solid #000;margin:12px 0;padding:10px 12px}
+.esAnsHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;margin-bottom:6px}
+.esPartBubs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.esLines{background:repeating-linear-gradient(#fff,#fff 27px,#bbb 28px);min-height:168px;border-top:1px solid #999}
+.esLines.long{min-height:560px}
+.esLines.rough{min-height:760px;background:repeating-linear-gradient(#fff,#fff 27px,#ddd 28px)}
+.esFoot{display:flex;justify-content:space-between;font-size:.82em;margin-top:8px}
+@media print{.esPage{page-break-after:always;border:2.5px solid #000;margin:0}.esPage:last-child{page-break-after:auto}.esMcqRow,.esAnsBlock{page-break-inside:avoid}}
+@media(max-width:560px){.esFields,.esGrid2{grid-template-columns:1fr}.esInst{font-size:1.25em}.esLogo{width:48px;height:48px}.esLines.long{min-height:420px}.esLines.rough{min-height:520px}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}@media print{header,#tray,main>.step,#splash,#bottomNav,#bannerAd{display:none!important}body{background:#fff}main{padding:0}#paperWrap{display:block!important;margin:0}#paper{box-shadow:none;width:auto!important;min-height:auto!important;height:auto!important;overflow:visible!important;padding:0}#paper .q{page-break-inside:avoid}#paper h3{page-break-after:avoid}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#04122a;border-top:2px solid #d4af37;display:flex;z-index:65}
@@ -205,6 +246,7 @@ body{padding-bottom:128px}
 <a onclick="toggleMenu(false,true);openDocs('pairing')">🔗 Pairing Scheme</a>
 <a onclick="toggleMenu(false,true);openDocs('smart')">📘 Smart Syllabus</a>
 <a onclick="toggleMenu(false,true);openDocs('model')">📝 Model Papers</a>
+<a onclick="toggleMenu(false,true);openESheet()">🫧 E-Sheet Maker</a>
 <a onclick="showPage('search')">🔎 Search Questions</a>
 <a onclick="enableNotifications()">🔔 Notifications On Karen</a>
 <a onclick="shareApp()">↗️ Share App</a>
@@ -226,6 +268,7 @@ body{padding-bottom:128px}
 <div class="docCard" onclick="openDocs('pairing')"><span class="dic">🔗</span><b>Pairing Scheme</b><small>Class 9–12 • Kis chapter se kitne sawal</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openDocs('smart')"><span class="dic">📘</span><b>Smart Syllabus</b><small>Class 9–12 • 2026-27 Official</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openDocs('model')"><span class="dic">📝</span><b>Model Papers</b><small>Board Pattern • Class 9–12</small><span class="freeTag">FREE Download</span></div>
+<div class="docCard" onclick="openESheet()"><span class="dic">🫧</span><b>E-Sheet Maker</b><small>Apne institute ki bubble sheet banayen • FREE</small><span class="freeTag">FREE Print / PDF</span></div>
 </div></div>
 <div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="appBack('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
 <div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="appBack('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
@@ -300,6 +343,29 @@ body{padding-bottom:128px}
 <input id="docsSearch" placeholder="🔍 Search karen (e.g. Chemistry, Class 10)" oninput="renderDocs()" style="margin-bottom:12px">
 <div class="tabs" id="docsClassTabs"></div>
 <div id="docsList"></div>
+</div>
+<div class="step panel" id="esheetStep" style="display:none">
+<h2 class="sec" style="margin-top:0">🫧 E-Sheet Maker — FREE</h2>
+<p style="color:#cfe0f2">Apne <b>institute ke naam</b> ki board-style <b>bubble (OMR) E-Sheet</b> banayen — board select karen, class/subject chunen, MCQ ki tadaad likhen, phir <b>Print / PDF</b> karen. Ye practice sheet hai, official board document nahi.</p>
+<label>Institute / School / Academy Name</label><input id="esInst" placeholder="e.g. Shami Academy">
+<label>Board Select Karen (Punjab)</label><select id="esBoard">
+<option>BISE Lahore</option><option>BISE Gujranwala</option><option>BISE Rawalpindi</option>
+<option>BISE Faisalabad</option><option>BISE Multan</option><option selected>BISE Bahawalpur</option>
+<option>BISE Sargodha</option><option>BISE D.G. Khan</option><option>BISE Sahiwal</option></select>
+<div class="row"><div><label>Class</label><select id="esClass" onchange="esFillSubjects()">
+<option value="9">Class 9</option><option value="10" selected>Class 10</option>
+<option value="11">Class 11 (1st Year)</option><option value="12">Class 12 (2nd Year)</option></select></div>
+<div><label>Subject</label><select id="esSubject"></select></div></div>
+<div class="row"><div><label>MCQs Ki Tadaad</label><input id="esMcq" type="number" min="1" max="100" value="20"></div>
+<div><label>Sheet Type</label><select id="esType">
+<option value="mcq">MCQ Bubble Sheet (A4)</option>
+<option value="complete">Complete E-Sheet (Title + MCQ + Short + Long + Rough)</option></select></div></div>
+<div class="row"><div><label>Exam Title (optional)</label><input id="esExam" placeholder="e.g. Send-Up Examination 2026"></div>
+<div><label>Date (optional)</label><input id="esDate" type="date"></div></div>
+<div class="row"><div><label>Group</label><select id="esGroup"><option>Group I</option><option>Group II</option></select></div>
+<div><label>Shift / Session</label><select id="esShift"><option>Morning</option><option>Evening</option></select></div></div>
+<button onclick="generateESheet()">🫧 E-Sheet Banayen (Preview)</button>
+<p style="color:#bcd"><small>Preview ke baad oopar <b>Save PDF</b> ya <b>Print</b> dabayen. Institute ka saved logo ho to woh bhi sheet par lagega.</small></p>
 </div>
 <div class="step panel" id="savedStep" style="display:none">
 <h2 class="sec" style="margin-top:0">💾 Saved Papers</h2>
@@ -948,7 +1014,7 @@ function paginatePaper(ver){
 }
 let previewSavedDisplay=null,flowSavedDisplay=null;
 const FLOW_IDS=['subjectStep','chapterStep','pickStep','setup'];
-function flowSteps(){return [...document.querySelectorAll('main>.step')].filter(e=>!['pastStep','savedStep','premiumStep','docsStep'].includes(e.id))}
+function flowSteps(){return [...document.querySelectorAll('main>.step')].filter(e=>!['pastStep','savedStep','premiumStep','docsStep','esheetStep'].includes(e.id))}
 function restorePreviewSteps(){if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}}
 function hidePreview(){$('previewPage').style.display='none';pgLayers.preview=false;restorePreviewSteps()}
 function closePreview(){
@@ -979,7 +1045,7 @@ function toggleMenu(open,forNav){
 const PAGES={
 about:`<h2>About Us</h2>
 <p><b>Paper Generator</b> is an educational app for teachers, students, schools and academies in Pakistan. It helps you create chapter-wise test papers for Classes 9, 10, 11 and 12 in Urdu medium, English medium, or bilingual format.</p>
-<p>Features: named chapters for every subject, Pick &amp; Drop question selection, separate MCQ / Short / Long / Quick Check sections, live marks counter, institute name on the paper, A4 paper in Standard, Table, Spacious, Landscape Double and Board Style versions, adjustable font size, and print / save as PDF.</p>
+<p>Features: named chapters for every subject, Pick &amp; Drop question selection, separate MCQ / Short / Long / Quick Check sections, live marks counter, institute name on the paper, A4 paper in Standard, Table, Spacious, Landscape Double and Board Style versions, adjustable font size, print / save as PDF, free Past Papers, Pairing Scheme, Smart Syllabus and Model Papers, and an E-Sheet Maker for institute bubble (OMR) answer sheets.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>For questions, suggestions, or to unlock all chapters, contact us on WhatsApp.</p>`,
 how:`<h2>How to Use</h2>
@@ -1060,7 +1126,7 @@ function unlockChapter(no){
   selChapters.add(no);refreshChapters();
 }
 function trayVis(show){$('tray').style.display=show?'flex':'none'}
-function trayShouldShow(){return ($('pickStep').style.display!='none'||$('setup').style.display!='none')&&$('pastStep').style.display=='none'&&$('savedStep').style.display=='none'&&$('premiumStep').style.display=='none'&&$('docsStep').style.display=='none'&&$('previewPage').style.display=='none'}
+function trayShouldShow(){return ($('pickStep').style.display!='none'||$('setup').style.display!='none')&&$('pastStep').style.display=='none'&&$('savedStep').style.display=='none'&&$('premiumStep').style.display=='none'&&$('docsStep').style.display=='none'&&$('esheetStep').style.display=='none'&&$('previewPage').style.display=='none'}
 // ===== Proper screen switching: har tab/step sirf apni screen =====
 let currentScreen='home',currentFlowStep='class';
 const FLOW_SCREENS={class:'classStep',subject:'subjectStep',chapter:'chapterStep',pick:'pickStep',setup:'setup'};
@@ -1161,7 +1227,7 @@ function showFlowStep(step,scroll){
   $('previewPage').style.display='none';previewSavedDisplay=null;
   if(!pgNavApplying)pgClearLayersUI();
   flowSteps().forEach(e=>e.style.display=e.id===FLOW_SCREENS[step]?'block':'none');
-  $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';$('docsStep').style.display='none';
+  $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';$('docsStep').style.display='none';$('esheetStep').style.display='none';
   document.querySelectorAll('#bottomNav a').forEach((a,i)=>a.classList.toggle('sel',i==0));
   trayVis(step=='pick'||step=='setup');
   if(scroll!==false)window.scrollTo({top:0});
@@ -1172,7 +1238,7 @@ function navGo(el,where){
   // Preview screen chhodte hi paper + uske buttons hide
   hidePreview();
   if(!pgNavApplying)pgClearLayersUI();
-  if(!el)el=document.querySelectorAll('#bottomNav a')[{past:1,saved:2,premium:3,docs:0}[where]||0];
+  if(!el)el=document.querySelectorAll('#bottomNav a')[{past:1,saved:2,premium:3,docs:0,esheet:0}[where]||0];
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
   if(el)el.classList.add('sel');
   // Saved / Past / Premium / Docs: SIRF wahi screen — home ke saare steps
@@ -1183,6 +1249,7 @@ function navGo(el,where){
   $('savedStep').style.display=where=='saved'?'block':'none';
   $('premiumStep').style.display=where=='premium'?'block':'none';
   $('docsStep').style.display=where=='docs'?'block':'none';
+  $('esheetStep').style.display=where=='esheet'?'block':'none';
   trayVis(false);window.scrollTo({top:0});
   if(where=='saved')renderSaved();
   if(where=='past')renderPast();
@@ -1823,6 +1890,122 @@ async function downloadPast(i,btn){
   }
 }
 document.addEventListener('keydown',e=>{if(e.key=='Escape'&&$('pastViewer').classList.contains('open'))closePastViewer()});
+
+// ---- E-Sheet Maker: institute ki apni bubble (OMR) answer sheet ----
+// Format PECTAA/Punjab boards ke E-Sheet pattern jaisa: title page par
+// roll number bubbles, MCQ response grid, award sheet, short/long answer
+// blocks aur rough work. Ye practice sheet hai, official board document nahi.
+function esFillSubjects(){
+  const c=$('esClass').value;
+  const subs=MANIFEST.classes[c]?Object.keys(MANIFEST.classes[c].subjects):[];
+  const cur=$('esSubject').value;
+  $('esSubject').innerHTML=subs.map(s=>`<option${s==cur?' selected':''}>${esc(s)}</option>`).join('');
+}
+function openESheet(){
+  if(!$('esInst').value)$('esInst').value=$('inst').value||'';
+  esFillSubjects();
+  navGo(null,'esheet');
+}
+function esBub(t){return '<span class="esBub">'+t+'</span>'}
+function esHead(inst,board){
+  return '<div class="esHead">'+(logoData?'<img class="esLogo" src="'+logoData+'" alt="">':'<div class="esLogo"></div>')
+    +'<div class="esHeadMid"><div class="esInst">'+esc(inst)+'</div>'
+    +'<div class="esBoard">Board of Intermediate &amp; Secondary Education, '+esc(board.replace(/^BISE /,''))+'</div></div>'
+    +'<div class="esLogo"></div></div>';
+}
+function esRollGrid(cols,label){
+  let h='<div class="esBox"><h4>'+label+'</h4><div class="esRoll" style="grid-template-columns:repeat('+cols+',1fr)">';
+  for(let i=0;i<cols;i++){
+    h+='<div class="esRollCol"><div class="digitBox" style="width:100%"></div>';
+    for(let d=0;d<=9;d++)h+=esBub(d);
+    h+='</div>';
+  }
+  return h+'</div></div>';
+}
+function esMcqPage(inst,board,meta,start,end,total,pageNo,pageTotal){
+  const n=end-start+1,cols=n>20?3:2;
+  let rows='';
+  for(let q=start;q<=end;q++)
+    rows+='<div class="esMcqRow"><span class="qn">'+q+'.</span>'+['A','B','C','D'].map(esBub).join('')+'</div>';
+  return '<div class="esPage">'+esHead(inst,board)
+    +'<div class="esTitle">MCQ Response Part</div><div class="esSub">Practice E-Sheet — official board document nahi hai</div>'
+    +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(meta.subject)+'</span><span>'+esc(meta.group)+'</span><span>MCQs: '+total+'</span></div>'
+    +'<div class="esFields"><div class="esField"><small>Student Name</small></div><div class="esField"><small>Roll No</small></div></div>'
+    +'<div class="esInstBox"><b>Instructions:</b> Har sawal ke liye sirf <b>ek</b> circle neelay ya kaalay pen se <b>poora</b> bharein. Tick, cross ya aadha bhara circle ghalat samjha jayega. Whitener / correction fluid istemal na karen.</div>'
+    +'<div class="esMcqCols" style="grid-template-columns:repeat('+cols+',1fr)">'+rows+'</div>'
+    +'<div class="esAward"><div>MCQ Marks<div class="awBox"></div></div><div>Subjective Marks<div class="awBox"></div></div><div>Total Marks<div class="awBox"></div></div><div>Examiner Sign<div class="awBox"></div></div></div>'
+    +'<div class="esFoot"><span>Paper Generator by Shami Academy</span><span>Page '+pageNo+' of '+pageTotal+'</span></div></div>';
+}
+function generateESheet(){
+  const inst=$('esInst').value.trim()||'Your Institute Name';
+  const board=$('esBoard').value,cls=$('esClass').value,subject=$('esSubject').value||'Subject';
+  let mcq=parseInt($('esMcq').value,10);if(!mcq||mcq<1)mcq=20;if(mcq>100)mcq=100;
+  $('esMcq').value=mcq;
+  const meta={cls:'Class '+cls,subject,group:$('esGroup').value,shift:$('esShift').value,
+    exam:$('esExam').value.trim(),date:$('esDate').value};
+  // Institute naam saved bhi kar dein, paper settings mein bhi aa jaye
+  $('inst').value=inst;saveInstitute();
+  selClass=cls;selSubject=subject+' E-Sheet';
+  const complete=$('esType').value=='complete';
+  const mcqPages=Math.ceil(mcq/30);
+  const pageTotal=complete?(1+mcqPages+3+3+1):mcqPages;
+  let pages='',pn=0;
+  if(complete){
+    pn++;
+    pages+='<div class="esPage">'+esHead(inst,board)
+      +'<div class="esTitle">E-Sheet — Answer Booklet</div><div class="esSub">Practice E-Sheet — official board document nahi hai'+(meta.exam?' • '+esc(meta.exam):'')+'</div>'
+      +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span><span>'+esc(meta.group)+'</span><span>'+esc(meta.shift)+'</span>'+(meta.date?'<span>Date: '+esc(meta.date)+'</span>':'')+'</div>'
+      +'<div class="esFields"><div class="esField"><small>Student Name</small></div><div class="esField"><small>Father Name</small></div>'
+      +'<div class="esField"><small>Class / Section</small></div><div class="esField"><small>Roll No (words mein)</small></div></div>'
+      +'<div class="esGrid2">'+esRollGrid(6,'Roll Number — Figures & Bubbles')+esRollGrid(4,'Paper Code')+'</div>'
+      +'<div class="esBox"><h4>Exam</h4><div class="esChoice">'
+      +['Class 9','Class 10','Class 11','Class 12'].map(c=>'<span class="opt">'+esBub('')+c+'</span>').join('')
+      +['1st Annual','2nd Annual','Morning','Evening'].map(c=>'<span class="opt">'+esBub('')+c+'</span>').join('')
+      +'</div></div>'
+      +'<div class="esInstBox"><b>Instructions / ہدایات:</b> Roll number oopar khanon mein likhen aur neeche wohi number bubbles mein bharein — scanner bubbles parhta hai. Har MCQ ka sirf ek circle poora bharein. Short aur long sawalon ke jawab muqarrar jagah ke andar likhen, sawal ka part number bubble bhi bharein. Whitener istemal na karen.</div>'
+      +'<div class="esFields"><div class="esField"><small>Candidate Signature</small></div><div class="esField"><small>Invigilator Signature</small></div></div>'
+      +'<div class="esFoot"><span>Paper Generator by Shami Academy</span><span>Page '+pn+' of '+pageTotal+'</span></div></div>';
+  }
+  for(let s=1;s<=mcq;s+=30){pn++;pages+=esMcqPage(inst,board,meta,s,Math.min(s+29,mcq),mcq,pn,pageTotal)}
+  if(complete){
+    const roman=['i','ii','iii','iv','v','vi','vii','viii','ix'];
+    [2,3,4].forEach(qn=>{
+      pn++;
+      let blocks='';
+      for(let i=0;i<3;i++)
+        blocks+='<div class="esAnsBlock"><div class="esAnsHead"><span>Q.'+qn+' — Part</span><span class="esPartBubs">'+roman.map(r=>esBub(r)).join('')+'</span></div><div class="esLines"></div></div>';
+      pages+='<div class="esPage">'+esHead(inst,board)
+        +'<div class="esTitle">Section I — Short Questions</div>'
+        +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span><span>Q.'+qn+'</span></div>'
+        +'<p style="margin:8px 0">Har jawab se pehle part number ka bubble bharein, phir jawab lines ke andar likhen.</p>'+blocks
+        +'<div class="esFoot"><span>Paper Generator by Shami Academy</span><span>Page '+pn+' of '+pageTotal+'</span></div></div>';
+    });
+    [5,6,7].forEach(qn=>{
+      pn++;
+      pages+='<div class="esPage">'+esHead(inst,board)
+        +'<div class="esTitle">Section II — Long Question</div>'
+        +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span><span>Q.'+qn+'</span></div>'
+        +'<div class="esAnsBlock"><div class="esAnsHead"><span>Q.'+qn+'</span><span class="esPartBubs">Part '+esBub('a')+esBub('b')+'</span></div><div class="esLines long"></div></div>'
+        +'<div class="esFoot"><span>Paper Generator by Shami Academy</span><span>Page '+pn+' of '+pageTotal+'</span></div></div>';
+    });
+    pn++;
+    pages+='<div class="esPage">'+esHead(inst,board)
+      +'<div class="esTitle">Rough Work</div>'
+      +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(subject)+'</span></div>'
+      +'<div class="esAnsBlock"><div class="esLines rough"></div></div>'
+      +'<div class="esFoot"><span>Paper Generator by Shami Academy</span><span>Page '+pn+' of '+pageTotal+'</span></div></div>';
+  }
+  const paper=$('paper');
+  paper.className='a4 esheetPaper';paper.style.fontSize='14px';
+  paper.innerHTML=pages;
+  $('paperWrap').style.display='block';
+  openPreview();
+  const old=$('pageCount');if(old)old.remove();
+  const info=document.createElement('div');info.id='pageCount';
+  info.style.cssText='text-align:center;font-weight:700;color:#c9a227;margin:10px 0';
+  info.textContent='E-Sheet Total Pages: '+pageTotal+' — Save PDF ya Print dabayen';
+  paper.parentNode.insertBefore(info,paper);
+}
 
 // ---- Pairing Scheme / Smart Syllabus / Model Papers (FREE, our hosting) ----
 let DOCS=[],docsLoaded=false,docsLoading=null,docsSection='pairing',docsClass='9';
