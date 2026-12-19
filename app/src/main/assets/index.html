@@ -274,7 +274,7 @@ body{padding-bottom:128px}
 <a onclick="toggleMenu(false,true);openDocs('pairing')">🔗 Pairing Scheme</a>
 <a onclick="toggleMenu(false,true);openDocs('smart')">📘 Smart Syllabus</a>
 <a onclick="toggleMenu(false,true);openDocs('model')">📝 Model Papers</a>
-<a onclick="toggleMenu(false,true);openDocs('test')">🧪 Test Series — Class 9 &amp; 10</a>
+<a onclick="toggleMenu(false,true);openDocs('test')">🧪 PECTAA Provided Test Series — Class 9–12</a>
 <a onclick="toggleMenu(false,true);openESheet()">🫧 E-Sheet Maker</a>
 <a onclick="showPage('search')">🔎 Search Questions</a>
 <a onclick="enableNotifications()">🔔 Notifications On Karen</a>
@@ -297,7 +297,7 @@ body{padding-bottom:128px}
 <div class="docCard" onclick="openDocs('pairing')"><span class="dic">🔗</span><b>Pairing Scheme</b><small>Class 9–12 • Kis chapter se kitne sawal</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openDocs('smart')"><span class="dic">📘</span><b>Smart Syllabus</b><small>Class 9–12 • 2026-27 Official</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openDocs('model')"><span class="dic">📝</span><b>Model Papers</b><small>Board Pattern • Class 9–12</small><span class="freeTag">FREE Download</span></div>
-<div class="docCard" onclick="openDocs('test')"><span class="dic">🧪</span><b>Test Series</b><small>Class 9 &amp; 10 • Chapter-wise, Half, Full Book &amp; Mock Tests</small><span class="freeTag">FREE Download</span></div>
+<div class="docCard" onclick="openDocs('test')"><span class="dic">🧪</span><b>PECTAA Provided Test Series</b><small>Class 9–12 • Chapter-wise, Half, Full Book &amp; Mock Tests</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openESheet()"><span class="dic">🫧</span><b>E-Sheet Maker</b><small>Apne institute ki bubble sheet banayen • 5 FREE, phir Premium</small><span class="freeTag">5 FREE Sheets</span></div>
 </div></div>
 <div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="appBack('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
@@ -2495,7 +2495,7 @@ let DOCS=[],docsLoaded=false,docsLoading=null,docsSection='pairing',docsClass='9
 const DOC_META={pairing:{t:'🔗 Pairing Scheme',d:'Class 9–12 pairing scheme — kis chapter se kitne MCQ, short aur long sawal aayenge. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'},
 smart:{t:'📘 Smart Syllabus 2026-27',d:'Class 9–12 official Smart Syllabus — deleted topics aur pairing scheme ke saath. <b style="color:#7CFC9A">Bilkul FREE</b>.'},
 model:{t:'📝 Model Papers',d:'Model Papers — board pattern ke mutabiq namuna paper, har subject. <b style="color:#7CFC9A">Bilkul FREE</b>.'},
-test:{t:'🧪 Test Series',d:'Class 11 aur 12 ki test series jald aa rahi hai (Coming Soon). Class 9 test series (chapter-wise, two-chapter, half-book, full-book tests) aur Class 10 mock / item-bank test papers, har subject ki mukammal file. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'}};
+test:{t:'🧪 PECTAA Provided Test Series',d:'Class 9–12 • Class 11 aur 12 ki test series jald aa rahi hai (Coming Soon). Chapter-wise, two-chapter, half-book, full-book aur mock / item-bank test papers, har subject ki mukammal file. <b style="color:#7CFC9A">Bilkul FREE</b>, yahin View ya Download karen.'}};
 async function loadDocs(){
   if(docsLoaded)return DOCS; if(docsLoading)return docsLoading;
   docsLoading=(async()=>{for(const url of ['docs.json',RAW+'docs.json']){
