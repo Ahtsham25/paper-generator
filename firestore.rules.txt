@@ -11,6 +11,10 @@ Lagane ka tareeqa:
 3. Wahan jo likha hai woh mita kar neeche wala pura code paste karen
 4. OWNER_GMAIL_YAHAN_LIKHEN ki jagah apna woh Gmail likhen jis se
    Firebase project banaya hai (wahi Gmail admin app mein login hoga)
+   *** SAB SE AHEM: ye placeholder badalna lazmi hai, aur Gmail bilkul
+   chhote haroof (lowercase) mein likhen. Agar placeholder reh gaya ya
+   Gmail match na hua to Owner Login to ho jayega lekin Announcement/
+   Ad IDs save aur Buyer Register par 403 (permission denied) aayega. ***
 5. "Publish" dabayen
 
 ----- YAHAN SE COPY KAREN -----
