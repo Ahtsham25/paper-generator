@@ -2200,8 +2200,9 @@ function esFitPages(){
 window.addEventListener('resize',esFitPages);
 window.addEventListener('orientationchange',()=>setTimeout(esFitPages,120));
 function esFoot(pn,total){
+  // Footer mein sirf institute naam + page number; app ki branding
+  // sirf side wali chhoti vertical line (esEdge) mein hai, waqasnawaz jaisi.
   return '<div class="esFoot"><span>'+esc(esInstName||'Practice E-Sheet')+'</span>'
-    +'<span style="font-size:.82em;color:#555">Paper Generator by Shami Academy • ahtsham25.github.io/paper-generator</span>'
     +'<span>Page '+pn+' of '+total+'</span></div></div>';
 }
 function generateESheet(){
