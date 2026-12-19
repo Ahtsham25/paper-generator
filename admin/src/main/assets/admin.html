@@ -199,7 +199,7 @@ async function loadConfig(){
 function readConfigForm(){
   ['adBanner','adInterstitial','adRewarded','adAppOpen','announcement','maintenanceMsg','discountUr','discountEn','whatsapp'].forEach(k=>CFG[k]=$(k).value.trim());
   ['price1','price3','price12','oldPrice1','oldPrice3','oldPrice12','freeChapters'].forEach(k=>CFG[k]=Number($(k).value)||CFG_DEFAULTS[k]);
-  CFG.announcementOn=$('announcementOn').checked;CFG.maintenance=$('maintenance').checked;
+  CFG.announcementOn=$('announcementOn').checked&&!!CFG.announcement;if(!CFG.announcement)$('announcementOn').checked=false;CFG.maintenance=$('maintenance').checked;
 }
 async function saveConfig(which){
   if(!oToken){oMsg('❌ Pehle oopar Owner Login karen, phir Save dabayen.','err');return}
@@ -216,7 +216,7 @@ async function saveConfig(which){
     st.textContent='Save nahi hua ('+r.status+')';
     st.className='status err';st.textContent='❌ Save nahi hua ('+r.status+'): '+((d.error&&d.error.message)||'')+' — '+(r.status==403?rulesHint():'Dobara Owner Login karke try karen.');st.scrollIntoView({block:'center'});return}
   fillConfig();
-  st.textContent='✅ Save ho gaya — main app agli dafa khulne par ye settings le legi.';
+  st.textContent='✅ Save ho gaya — main app dobara khulne ya wapas aane par ye settings le legi. Announcement khaali karke Save karne se woh app se hat jayegi.';
   st.className='status ok';st.scrollIntoView({block:'center',behavior:'smooth'});
 }
 function resetTestAds(){Object.assign(CFG,TEST_ADS);fillConfig();$('adStatus').textContent='Test IDs bhar diye hain — Save dabane se lag jayenge۔'}
