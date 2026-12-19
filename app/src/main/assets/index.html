@@ -1609,11 +1609,21 @@ function buyPlan(plan){
 // Firestore na mile to GitHub app-config.json, woh bhi na mile to ye defaults.
 const CFG_DEFAULTS={adBanner:'ca-app-pub-3940256099942544/6300978111',adInterstitial:'ca-app-pub-3940256099942544/1033173712',adRewarded:'ca-app-pub-3940256099942544/5224354917',adAppOpen:'ca-app-pub-3940256099942544/9257395921',announcement:'',announcementOn:false,maintenance:false,maintenanceMsg:'',price1:500,price3:1000,price12:4000,oldPrice1:667,oldPrice3:1333,oldPrice12:5333,discountUr:'پہلے 100 اساتذہ کے لیے 25 فیصد رعایت',discountEn:'25% OFF — First 100 Teachers Only',whatsapp:'923087179003',freeChapters:1};
 let CFG={...CFG_DEFAULTS};
-try{const c=JSON.parse(localStorage.getItem('pgConfig')||'null');if(c)CFG={...CFG,...c}}catch(e){}
+// Cache sirf offline fallback hai, woh bhi short TTL ke saath.
+// Announcement/maintenance cache se startup par NAHI dikhate — pehle
+// Firestore se fresh config aayegi, taake admin ki delete ki hui
+// announcement purani cache se dobara nazar na aaye.
+const CFG_TTL=6*60*60*1000;let cfgCache=null,cfgCacheTs=0;
+try{const c=JSON.parse(localStorage.getItem('pgConfig')||'null');
+  if(c&&c.cfg&&c.ts){cfgCache=c.cfg;cfgCacheTs=c.ts;
+    if(Date.now()-c.ts<CFG_TTL)CFG={...CFG,...c.cfg,announcement:'',announcementOn:false,maintenance:false,maintenanceMsg:''}}
+  else if(c)localStorage.removeItem('pgConfig'); // purana bina-TTL cache: phenk do
+}catch(e){}
+function saveCfgCache(){cfgCache={...CFG};cfgCacheTs=Date.now();try{localStorage.setItem('pgConfig',JSON.stringify({ts:cfgCacheTs,cfg:CFG}))}catch(e){}}
 function fmtRs(n){return 'Rs '+Number(n||0).toLocaleString()}
 function applyConfig(){
   const a=$('announce');
-  if(CFG.announcementOn&&CFG.announcement){a.textContent=CFG.announcement;a.style.display='block'}else a.style.display='none';
+  if(CFG.announcementOn&&String(CFG.announcement||'').trim()){a.textContent=CFG.announcement;a.style.display='block'}else{a.textContent='';a.style.display='none'}
   const m=$('maint');
   if(CFG.maintenance){if(CFG.maintenanceMsg)$('maintMsg').textContent=CFG.maintenanceMsg;m.style.display='flex'}else m.style.display='none';
   $('price1').textContent=fmtRs(CFG.price1);$('price3').textContent=fmtRs(CFG.price3);$('price12').textContent=fmtRs(CFG.price12);
@@ -1628,20 +1638,46 @@ function applyConfig(){
   if(selSubject)refreshChapters();
 }
 function fsVal(v){if(!v)return undefined;if('stringValue' in v)return v.stringValue;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return Number(v.doubleValue);return undefined}
-async function loadRemoteConfig(){
-  // 1) Firestore config/app (admin panel yahin save karta hai)
-  try{
-    const r=await fetch('https://firestore.googleapis.com/v1/projects/paper-generator-c5975/databases/(default)/documents/config/app',{cache:'no-store'});
-    if(r.ok){const d=await r.json(),f=d.fields||{},o={};
-      Object.keys(CFG_DEFAULTS).forEach(k=>{const v=fsVal(f[k]);if(v!==undefined&&v!=='')o[k]=v});
-      if(Object.keys(o).length){CFG={...CFG,...o};try{localStorage.setItem('pgConfig',JSON.stringify(CFG))}catch(e){}applyConfig();return}}
-  }catch(e){}
-  // 2) GitHub fallback
-  try{
-    const r=await fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/app-config.json',{cache:'no-store'});
-    if(r.ok){const o=await r.json();CFG={...CFG,...o};try{localStorage.setItem('pgConfig',JSON.stringify(CFG))}catch(e){}applyConfig()}
-  }catch(e){/* offline: cached/default config */}
+let cfgFetchBusy=false,cfgLastFetch=0;
+function cfgFromRemote(o){
+  // Fresh config hamesha defaults se shuru hoti hai, purani cache se nahi —
+  // khaali announcement ('') bhi authoritative hai aur purani ko mita deti hai.
+  const c={...CFG_DEFAULTS};
+  Object.keys(CFG_DEFAULTS).forEach(k=>{if(o[k]!==undefined&&o[k]!==null)c[k]=o[k]});
+  ['adBanner','adInterstitial','adRewarded','adAppOpen','whatsapp'].forEach(k=>{if(!String(c[k]||'').trim())c[k]=CFG_DEFAULTS[k]});
+  if(!String(c.announcement||'').trim()){c.announcement='';c.announcementOn=false}
+  CFG=c;saveCfgCache();applyConfig();
 }
+function cfgOfflineFallback(){
+  // Internet na mile to TTL ke andar wali cache, warna announcement band.
+  if(cfgCache&&Date.now()-cfgCacheTs<CFG_TTL){CFG={...CFG_DEFAULTS,...cfgCache};applyConfig()}
+  else{CFG={...CFG,announcement:'',announcementOn:false,maintenance:false,maintenanceMsg:''};applyConfig()}
+}
+async function loadRemoteConfig(){
+  if(cfgFetchBusy)return;cfgFetchBusy=true;cfgLastFetch=Date.now();
+  try{
+    // 1) Firestore config/app (admin panel yahin save karta hai) — har launch par fresh
+    try{
+      const r=await fetch('https://firestore.googleapis.com/v1/projects/paper-generator-c5975/databases/(default)/documents/config/app',{cache:'no-store',headers:{'Cache-Control':'no-cache'}});
+      if(r.ok){const d=await r.json(),f=d.fields||{},o={};
+        Object.keys(CFG_DEFAULTS).forEach(k=>{const v=fsVal(f[k]);if(v!==undefined)o[k]=v});
+        cfgFromRemote(o);return}
+      if(r.status==404){cfgFromRemote({});return} // config delete = sab defaults, announcement band
+    }catch(e){}
+    // 2) GitHub fallback (Firestore na mile tab)
+    try{
+      const r=await fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/app-config.json?t='+Date.now(),{cache:'no-store'});
+      if(r.ok){cfgFromRemote(await r.json());return}
+    }catch(e){}
+    cfgOfflineFallback();
+  }finally{cfgFetchBusy=false}
+}
+// App par wapas aane / internet wapas aane par bhi fresh config —
+// admin announcement delete kare to band kiye baghair bhi hat jaye.
+function cfgRefetch(){if(Date.now()-cfgLastFetch>15000)loadRemoteConfig()}
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)cfgRefetch()});
+window.addEventListener('focus',cfgRefetch);
+window.addEventListener('online',cfgRefetch);
 const FB_KEY='AIzaSyDPwJL1g4LDm2lINYUooTQ_HX7PlJ1Ytl8',FB_PROJ='paper-generator-c5975';
 function nativeDeviceId(){try{if(window.AndroidDevice&&AndroidDevice.getDeviceId){const d=String(AndroidDevice.getDeviceId()||'');if(/^and-[0-9a-f]{32,}$/.test(d))return d}}catch(e){}return ''}
 function legacyDeviceId(){try{return localStorage.getItem('pgDevice')||''}catch(e){return ''}}
