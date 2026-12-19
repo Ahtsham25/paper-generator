@@ -425,7 +425,7 @@ body{padding-bottom:128px}
 <div class="plan"><div>3 Months</div><span class="offbadge" id="off3">25% OFF</span><div class="oldprice" id="old3">Rs 1,333</div><div class="price" id="price3">Rs 1,000</div><small>per package</small><button onclick="buyPlan('3 Months')">Buy</button></div>
 <div class="plan"><div>1 Year</div><span class="offbadge" id="off12">25% OFF</span><div class="oldprice" id="old12">Rs 5,333</div><div class="price" id="price12">Rs 4,000</div><small>per package</small><button onclick="buyPlan('1 Year')">Buy</button></div>
 </div>
-<button class="alt" onclick="gmailLogin()">🔐 Login with Gmail</button><p id="loginStatus" style="color:#f3d98a;font-weight:700"></p>
+<button class="alt" onclick="gmailLogin()">🔐 Login with Gmail</button><button class="alt" onclick="forgotPassword()" style="margin-top:8px">🔑 Password Bhool Gaye? (Forgot Password)</button><p id="loginStatus" style="color:#f3d98a;font-weight:700"></p>
 <p style="color:#bcd"><small>Login ke baad aapka premium plan aapke Gmail account se juda rahega. Payment aur activation WhatsApp par hoga.</small></p>
 </div>
 <div id="previewPage" style="display:none">
@@ -1595,6 +1595,21 @@ async function gmailLogin(){
     localStorage.setItem('pgGmail',gmail);localStorage.setItem('pgToken',auth.idToken);
     await checkPremium(gmail,auth.idToken);
   }catch(e){$('loginStatus').textContent='Login nahi hua: '+e.message}
+}
+
+async function forgotPassword(){
+  const gmail=$('gmail').value.trim().toLowerCase();
+  if(!gmail.includes('@')){$('loginStatus').textContent='Pehle oopar apna Gmail likhen, phir Forgot Password dabayen. / پہلے اوپر اپنا Gmail لکھیں۔';$('gmail').focus();return}
+  $('loginStatus').textContent='Password reset email bheji ja rahi hai: '+gmail+' …';
+  try{
+    const r=await fetch('https://identitytoolkit.googleapis.com/v1/accounts:sendOobCode?key='+FB_KEY,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({requestType:'PASSWORD_RESET',email:gmail})});
+    const d=await r.json().catch(()=>({}));
+    if(!r.ok)throw new Error(d.error&&d.error.message||'Reset email nahi bheji ja saki');
+    $('loginStatus').textContent='✅ Password reset email bhej di gayi hai: '+gmail+' — Apne Gmail inbox (aur Spam folder) mein link khol kar naya password banayen, phir yahan Login karen. / پاس ورڈ ری سیٹ ای میل بھیج دی گئی ہے۔';
+  }catch(e){
+    const m=/EMAIL_NOT_FOUND/.test(e.message)?'Is Gmail par koi account nahi mila. Gmail check karen ya pehle Premium kharid kar account banayen.':(/INVALID_EMAIL/.test(e.message)?'Gmail ka format ghalat hai, sahi Gmail likhen.':'Reset email nahi bheji ja saki: '+e.message+' — Internet check karke dobara try karen.');
+    $('loginStatus').textContent='❌ '+m;
+  }
 }
 async function checkPremium(gmail,token){
   const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(gmail);
