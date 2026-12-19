@@ -108,6 +108,26 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .rtl .opts{margin-left:0;margin-right:26px}
 .rtl table.paperTable td{text-align:right}
 .bothUr{color:#333}
+#paper.boardStyle{font-family:'Times New Roman',Times,Georgia,serif;color:#000}
+.bsHead{display:flex;align-items:center;gap:12px}
+.bsLogo{width:68px;height:68px;object-fit:contain;flex:0 0 auto}
+.bsSpacer{width:68px;flex:0 0 auto}
+.bsHeadMid{flex:1;text-align:center;min-width:0}
+.bsInst{font-size:1.65em;font-weight:800;letter-spacing:.5px;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
+.bsWeb{font-size:.92em;margin-top:2px;overflow-wrap:anywhere}
+.bsBar{background:#000;color:#fff;display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:6px 10px;margin:10px 0 6px;font-weight:800;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.bsStu{display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;font-weight:700;margin:4px 0 8px}
+.bsPart{text-align:center;font-weight:800;font-size:1.08em;margin:14px 0 8px;letter-spacing:.4px}
+.bsSecHead{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;font-weight:800;margin:10px 0 6px}
+.bsMarks{white-space:nowrap;font-weight:800}
+.bsQ{display:flex;gap:8px;align-items:flex-start;margin:5px 0;line-height:1.4}
+.bsQBody{flex:1;min-width:0}
+.bsOpts{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:2px 16px;margin:3px 0 5px 18px}
+.rtl .bsOpts{margin:3px 18px 5px 0}
+.bsFooter{text-align:right;font-size:.85em;margin-top:16px}
+#paper.pdfCapture .bsFooter,#paper.pdfCapture .pageBreak{display:none}
+@media print{.bsQ{page-break-inside:avoid}.bsPart,.bsSecHead{page-break-after:avoid}}
+@media(max-width:560px){.bsLogo{width:48px;height:48px}.bsSpacer{width:48px}.bsInst{font-size:1.3em}.bsOpts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}@media print{header,#tray,main>.step,#splash,#bottomNav,#bannerAd{display:none!important}body{background:#fff}main{padding:0}#paperWrap{display:block!important;margin:0}#paper{box-shadow:none;width:auto!important;min-height:auto!important;height:auto!important;overflow:visible!important;padding:0}#paper .q{page-break-inside:avoid}#paper h3{page-break-after:avoid}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}
 #bottomNav{position:fixed;bottom:0;left:0;right:0;height:62px;background:#04122a;border-top:2px solid #d4af37;display:flex;z-index:65}
@@ -240,6 +260,7 @@ body{padding-bottom:128px}
 <button class="alt" style="margin-top:0" onclick="appBack('pick')">← Back — Sawal Pick Karen</button>
 <h2 class="sec">5. Paper Settings &amp; Generate (A4)</h2>
 <label>Institute / School Name</label><input id="inst" placeholder="Your institute name">
+<label>Institute Website / Address (Board Style paper par naam ke neeche)</label><input id="instWeb" placeholder="e.g. www.youracademy.com">
 <div class="row"><div><label>Student Name</label><input id="stuName" placeholder="Student name (optional)"></div>
 <div><label>Class</label><input id="stuClass" placeholder="e.g. 10th-A"></div>
 <div><label>Roll No</label><input id="stuRoll" placeholder="Roll number"></div></div>
@@ -255,7 +276,8 @@ body{padding-bottom:128px}
 <option value="standard">Standard Version</option>
 <option value="table">Table Version (compact, less space)</option>
 <option value="spacious">Spacious Version (more writing space)</option>
-<option value="landscape">Landscape Double Version (2 columns, save paper)</option></select></div>
+<option value="landscape">Landscape Double Version (2 columns, save paper)</option>
+<option value="board">Board Style Version (Objective Part + Section I / II)</option></select></div>
 <div><label>Font Size: <span id="fsVal">14</span>px</label><input id="fontsize" type="range" min="8" max="24" value="14" oninput="$('fsVal').textContent=this.value"></div></div>
 <div class="row"><div><label>Time</label><input id="time" value="1 Hour 30 Minutes"></div>
 <div><label>Date</label><input id="pdate" type="date"></div></div>
@@ -676,6 +698,98 @@ function showInterstitial(){
   const iv=setInterval(()=>{t--;ad.querySelector('#adCount2').textContent=t>0?t:'✓';
     if(t<=0){clearInterval(iv);ad.remove()}},1000);
 }
+
+// ---- Board Style paper version (Objective Part + Section I / II) ----
+function bsOptsHtml(q,rtl){
+  if(!q.options||!q.options.length)return '';
+  const L=rtl?['الف','ب','ج','د','ہ','و']:['A','B','C','D','E','F'];
+  return '<div class="bsOpts">'+q.options.map((o,j)=>`<div>(${L[j]||j+1}) ${esc(o)}${q.optionsUr&&q.optionsUr[j]?' / '+esc(q.optionsUr[j]):''}</div>`).join('')+'</div>';
+}
+function bsQuestion(q,label,marks,rtl){
+  const ur=q.questionUr?`<div class="bothUr rtl">${esc(q.questionUr)}</div>`:'';
+  return `<div class="q bsQ"><div class="bsQBody"><b>${esc(label)}</b> ${esc(q.question)}${ur}${bsOptsHtml(q,rtl)}</div>`
+    +(marks!=null?`<div class="bsMarks">(${fmtMarks(marks)})</div>`:'')+'</div>';
+}
+function bsHeadHtml(marks){
+  const inst=($('inst').value||'').trim();
+  const web=(($('instWeb')||{}).value||'').trim()||(inst?'Paper Generator by Shami Academy':'A Project by Shami Academy');
+  const ord={'9':'9TH','10':'10TH','11':'11TH','12':'12TH'}[String(selClass)]||String(selClass||'');
+  const logo=(typeof logoData!=='undefined'&&logoData)?`<img class="bsLogo" src="${logoData}" alt="">`:'';
+  let h=`<div class="bsHead">${logo}<div class="bsHeadMid"><div class="bsInst">${esc(inst||'Paper Generator')}</div><div class="bsWeb">${esc(web)}</div></div>${logo?'<div class="bsSpacer"></div>':''}</div>`;
+  h+=`<div class="bsBar"><span>CLASS: ${esc(ord)} CLASS</span><span>SUBJECT: ${esc((selSubject||'').toUpperCase())}</span><span>TIME: ${esc(($('time').value||'').toUpperCase())}</span><span>MARKS: ${fmtMarks(marks)}</span></div>`;
+  const stu=[['Name',$('stuName').value],['Class',$('stuClass').value],['Roll No',$('stuRoll').value],['Date',$('pdate').value]].filter(x=>String(x[1]||'').trim());
+  if(stu.length)h+='<div class="bsStu">'+stu.map(x=>`<span>${x[0]}: ${esc(x[1])}</span>`).join('')+'</div>';
+  return h;
+}
+function bsSecHead(label,attempt,each){
+  return `<div class="bsSecHead"><span>${esc(label)}</span><span class="bsMarks">(${fmtMarks(attempt)} x ${fmtMarks(each)} = ${fmtMarks(attempt*each)})</span></div>`;
+}
+function boardBodyHtml(qs,rtl){
+  let body='';
+  if(boardSections){
+    const byId={}; qs.forEach(q=>byId[q.id]=q);
+    const secs=boardSections.map(sec=>({sec,list:sec.ids.map(id=>byId[id]).filter(Boolean),
+      type:sec.type||(/MCQ/i.test(sec.label)?'mcq':(/Short/i.test(sec.label)?'short':'long'))})).filter(x=>x.list.length);
+    const subj=secs.filter(x=>x.type!='mcq');
+    const split=subj.findIndex(x=>x.type=='long');
+    let objectiveDone=false,sectionNo=0;
+    secs.forEach(x=>{
+      const sec=x.sec;
+      if(x.type=='mcq'){
+        if(!objectiveDone){body+='<h3 class="bsPart">( OBJECTIVE PART )</h3>';objectiveDone=true}
+        body+=bsSecHead(sec.label.replace(/\bMCQs?\b/i,'Choose the right option and fill up the bubbles.'),sec.attempt,sec.each);
+        body+=x.list.map((q,i)=>bsQuestion(q,(i+1)+'.',null,rtl)).join('');
+        return;
+      }
+      const idx=subj.indexOf(x);
+      if(idx==0||(split>0&&idx==split)){
+        sectionNo++;
+        body+='<h3 class="bsPart">( SECTION - '+['I','II','III'][sectionNo-1]+' )</h3>';
+      }
+      body+=bsSecHead(sec.label,sec.attempt,sec.each);
+      const noPer=/idiom|pair of words|narration|voice|word meanings|correction|proverb/i.test(sec.label);
+      body+=x.list.map((q,i)=>{
+        let label=(i+1)+'.',marks=null;
+        if(sec.prefixes&&sec.prefixes[i]){
+          label=sec.prefixes[i].replace(/\s*\(\d+(\.\d+)? marks\)$/,'');
+          if(sec.paired)marks=i%2?(sec.partB!=null?sec.partB:sec.each/2):(sec.partA!=null?sec.partA:sec.each/2);
+        }else if((x.type=='short'||x.type=='quick_check')&&!noPer)marks=sec.each;
+        return bsQuestion(q,label,marks,rtl);
+      }).join('');
+    });
+    return body;
+  }
+  const mcq=qs.filter(q=>q.type=='mcq'),short=qs.filter(q=>q.type=='short'),
+        quick=qs.filter(q=>q.type=='quick_check'),long=qs.filter(q=>q.type=='long');
+  let qn=1,sectionNo=0;
+  const part=()=>{sectionNo++;return '<h3 class="bsPart">( SECTION - '+['I','II','III'][sectionNo-1]+' )</h3>'};
+  if(mcq.length){
+    body+='<h3 class="bsPart">( OBJECTIVE PART )</h3>';
+    body+=bsSecHead('Q.'+(qn++)+' Choose the right option and fill up the bubbles.',mcq.length,MARKS.mcq);
+    body+=mcq.map((q,i)=>bsQuestion(q,(i+1)+'.',null,rtl)).join('');
+  }
+  if(short.length||quick.length)body+=part();
+  if(short.length){
+    body+=bsSecHead('Q.'+(qn++)+' Write short answers to the following questions.',short.length,MARKS.short);
+    body+=short.map((q,i)=>bsQuestion(q,(i+1)+'.',MARKS.short,rtl)).join('');
+  }
+  if(quick.length){
+    body+=bsSecHead('Q.'+(qn++)+' Quick Check — write short answers to the following questions.',quick.length,MARKS.quick_check);
+    body+=quick.map((q,i)=>bsQuestion(q,(i+1)+'.',MARKS.quick_check,rtl)).join('');
+  }
+  if(long.length){
+    body+=part();
+    const sp=longSplit(),full=sp[0]+sp[1],total=long.reduce((sum,q,i)=>sum+sp[i%2],0);
+    body+=(long.length%2==0)
+      ? bsSecHead('Long Questions',long.length/2,full)
+      : `<div class="bsSecHead"><span>Long Questions</span><span class="bsMarks">(${long.length} parts x ${fmtMarks(sp[0])} = ${fmtMarks(total)})</span></div>`;
+    body+=long.map((q,i)=>{
+      const label='Q.'+(qn+Math.floor(i/2))+' ('+(i%2?'b':'a')+')'+(q.chapter_no?' [Ch '+q.chapter_no+']':'');
+      return bsQuestion(q,label,sp[i%2],rtl);
+    }).join('');
+  }
+  return body;
+}
 function generate(){
   const qs=[...picked.values()];
   if(!qs.length){alert('Pehle kuch questions pick karo');return}
@@ -683,7 +797,9 @@ function generate(){
   const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):pickedMarks(qs);
   const titles={mcq:rtl?'معروضی سوالات':'MCQs',quick_check:rtl?'کوئک چیک':'Quick Check',short:rtl?'مختصر سوالات':'Short Questions',long:rtl?'طویل سوالات':'Long Questions'};
   let body='';
-  if(boardSections){
+  if(ver=='board'){
+    body=boardBodyHtml(qs,rtl);
+  }else if(boardSections){
     const byId={}; qs.forEach(q=>byId[q.id]=q);
     boardSections.forEach(sec=>{
       const list=sec.ids.map(id=>byId[id]).filter(Boolean); if(!list.length)return;
@@ -720,13 +836,13 @@ function generate(){
     }
   }
   const paper=$('paper');
-  paper.className='a4'+(rtl?' rtl':'')+(ver=='landscape'?' landscape':'');
+  paper.className='a4'+(rtl?' rtl':'')+(ver=='landscape'?' landscape':'')+(ver=='board'?' boardStyle':'');
   paper.style.fontSize=fs+'px';
-  const head=`<h2>${esc($('inst').value||'Paper Generator')}</h2>
+  const head=ver=='board'?bsHeadHtml(marks):`<h2>${esc($('inst').value||'Paper Generator')}</h2>
   <h2>Class ${selClass} — ${esc(selSubject)} (${esc($('medium').value)} Medium)</h2>
   <div class="meta"><span>Total Marks: ${marks}</span><span>Time: ${esc($('time').value)}</span><span>Date: ${$('pdate').value||''}</span></div>
   <div class="meta" style="border-top:1px solid #999;padding-top:6px"><span>Name: ${esc($('stuName').value)||'________________'}</span><span>Class: ${esc($('stuClass').value)||'________'}</span><span>Roll No: ${esc($('stuRoll').value)||'________'}</span></div>`;
-  const full=head+body+'<div style="text-align:right;font-size:10px;color:#888;margin-top:14px">Paper Generator by Shami Academy</div>';
+  const full=head+body+(ver=='board'?'':'<div style="text-align:right;font-size:10px;color:#888;margin-top:14px">Paper Generator by Shami Academy</div>');
   paper.innerHTML=ver=='landscape'
     ? '<div class="twoCol">'+full+'</div><div class="cutLine"></div><div class="twoCol">'+full+'</div>'
     : full;
@@ -795,30 +911,36 @@ function paginatePaper(ver){
   renderMath();
   const paper=$('paper'); if(!paper)return;
   const old=document.getElementById('pageCount'); if(old)old.remove();
-  paper.querySelectorAll('.pageBreak').forEach(e=>e.remove());
+  paper.querySelectorAll('.pageBreak,.bsFooter').forEach(e=>e.remove());
   const pageH=ver=='landscape'?794:1123; // A4 px at 96dpi approx
-  let y=0,count=1;
+  let y=0,count=1;const breakEls=[];
   // Landscape holds the same paper twice side by side: measure the first
   // half only and mirror each page marker into the second half, otherwise
   // every question is counted twice (and .twoCol again on top).
   const halves=ver=='landscape'?[...paper.querySelectorAll(':scope > .twoCol')]:[paper];
-  const kids=halves.length?[...halves[0].querySelectorAll('.q, h3, table')]:[];
-  const headH=[...halves[0].querySelectorAll(':scope > h2, :scope > .meta')].reduce((s,e)=>s+(e.offsetHeight||0),0);
+  const kids=halves.length?[...halves[0].querySelectorAll('.q, h3, table, .bsSecHead')]:[];
+  const headH=[...halves[0].querySelectorAll(':scope > h2, :scope > .meta, :scope > .bsHead, :scope > .bsBar, :scope > .bsStu')].reduce((s,e)=>s+(e.offsetHeight||0),0);
   y=headH;
   kids.forEach((el,i)=>{
     const h=el.offsetHeight||0;
     if(y+h>pageH && y>headH){
       count++;
       halves.forEach(half=>{
-        const twin=[...half.querySelectorAll('.q, h3, table')][i];
+        const twin=[...half.querySelectorAll('.q, h3, table, .bsSecHead')][i];
         if(!twin)return;
         const br=document.createElement('div'); br.className='pageBreak';
         br.textContent='— Page '+count+' —';
-        twin.parentNode.insertBefore(br,twin);
+        twin.parentNode.insertBefore(br,twin); breakEls.push(br);
       });
       y=h;
     } else y+=h;
   });
+  if(paper.classList.contains('boardStyle')){
+    breakEls.forEach((br,idx)=>{const f=document.createElement('div');f.className='bsFooter';
+      f.textContent='Page '+(idx+1)+' of '+count;br.parentNode.insertBefore(f,br)});
+    const f=document.createElement('div');f.className='bsFooter';
+    f.textContent='Page '+count+' of '+count;paper.appendChild(f);
+  }
   const info=document.createElement('div'); info.id='pageCount';
   info.style.cssText='text-align:center;font-weight:700;color:#c9a227;margin:10px 0';
   info.textContent='Total Pages: '+count;
@@ -857,7 +979,7 @@ function toggleMenu(open,forNav){
 const PAGES={
 about:`<h2>About Us</h2>
 <p><b>Paper Generator</b> is an educational app for teachers, students, schools and academies in Pakistan. It helps you create chapter-wise test papers for Classes 9, 10, 11 and 12 in Urdu medium, English medium, or bilingual format.</p>
-<p>Features: named chapters for every subject, Pick &amp; Drop question selection, separate MCQ / Short / Long / Quick Check sections, live marks counter, institute name on the paper, A4 paper in Standard, Table and Spacious versions, adjustable font size, and print / save as PDF.</p>
+<p>Features: named chapters for every subject, Pick &amp; Drop question selection, separate MCQ / Short / Long / Quick Check sections, live marks counter, institute name on the paper, A4 paper in Standard, Table, Spacious, Landscape Double and Board Style versions, adjustable font size, and print / save as PDF.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>For questions, suggestions, or to unlock all chapters, contact us on WhatsApp.</p>`,
 how:`<h2>How to Use</h2>
@@ -1110,7 +1232,7 @@ function openSaved(i){
   if(saved[i].subject)selSubject=saved[i].subject;
   const paper=$('paper');paper.innerHTML=saved[i].html;paper.style.fontSize=saved[i].fs;paper.className=saved[i].rtl;
   $('paperWrap').style.display='block';
-  openPreview();paginatePaper(paper.className.includes('landscape')?'landscape':'standard');
+  openPreview();paginatePaper(paper.className.includes('landscape')?'landscape':(paper.className.includes('boardStyle')?'board':'standard'));
 }
 function deleteSaved(i){
   const saved=savedPapersList();
@@ -1138,6 +1260,17 @@ async function makePaperPdfBlob(){
   const opt={margin:8,filename:paperFileName(),image:{type:'jpeg',quality:.92},
     html2canvas:{scale:2,useCORS:true,windowWidth:Math.max(paper.scrollWidth,700)},
     jsPDF:{unit:'mm',format:'a4',orientation:paper.className.includes('landscape')?'landscape':'portrait'}};
+  if(paper.classList.contains('boardStyle')){
+    paper.classList.add('pdfCapture');
+    try{
+      return await html2pdf().set(opt).from(paper).toPdf().get('pdf').then(pdf=>{
+        const total=pdf.internal.getNumberOfPages();
+        for(let i=1;i<=total;i++){pdf.setPage(i);pdf.setFont('times','normal');pdf.setFontSize(10);
+          pdf.text('Page '+i+' of '+total,pdf.internal.pageSize.getWidth()-8,pdf.internal.pageSize.getHeight()-4,{align:'right'})}
+        return pdf.output('blob');
+      });
+    }finally{paper.classList.remove('pdfCapture')}
+  }
   return await html2pdf().set(opt).from(paper).outputPdf('blob');
 }
 function blobToBase64(blob){return new Promise((res,rej)=>{const r=new FileReader();
@@ -1279,7 +1412,7 @@ document.addEventListener('cut',e=>e.preventDefault());
 let logoData='';
 function loadLogo(input){const f=input.files[0];if(!f)return;const r=new FileReader();r.onload=e=>{logoData=e.target.result;saveInstitute()};r.readAsDataURL(f)}
 function saveInstitute(){
-  try{localStorage.setItem('pgInstitute',JSON.stringify({name:$('inst').value,logo:logoData}))}catch(e){alert('Logo bohat bara hai, save nahi ho saka. Chhota logo try karen.')}
+  try{localStorage.setItem('pgInstitute',JSON.stringify({name:$('inst').value,web:($('instWeb')||{}).value||'',logo:logoData}))}catch(e){alert('Logo bohat bara hai, save nahi ho saka. Chhota logo try karen.')}
   showSavedInstitute();
 }
 function showSavedInstitute(){
@@ -1288,10 +1421,10 @@ function showSavedInstitute(){
 }
 function loadInstitute(){
   try{const d=JSON.parse(localStorage.getItem('pgInstitute')||'{}');
-    if(d.name)$('inst').value=d.name; if(d.logo)logoData=d.logo;}catch(e){}
+    if(d.name)$('inst').value=d.name; if(d.web&&$('instWeb'))$('instWeb').value=d.web; if(d.logo)logoData=d.logo;}catch(e){}
   showSavedInstitute();
 }
-function clearInstitute(){localStorage.removeItem('pgInstitute');$('inst').value='';logoData='';showSavedInstitute();alert('Saved institute name/logo hata diya gaya')}
+function clearInstitute(){localStorage.removeItem('pgInstitute');$('inst').value='';if($('instWeb'))$('instWeb').value='';logoData='';showSavedInstitute();alert('Saved institute name/logo hata diya gaya')}
 // ===== Pairing Scheme 2027 (PECTAA official, via waqax/Waqas Nawaz Notes) =====
 // Section: [label,type,attempt,marksEach,dist]  dist "ch:count,..." for mcq/short.
 // Long dist: "a+b;a+b" each pair = one long question, part (a) ch a, part (b) ch b.
@@ -1423,7 +1556,7 @@ function boardPattern(){
       for(let i=0;i<given;i++){const q=take(type,chapters);if(q){ids.push(q.id);prefixes.push(null)}}
     }
     ids.forEach(id=>{const q=p.find(x=>x.id==id);if(q)picked.set(q.id,q)});
-    boardSections.push({label,attempt,each,ids,prefixes,paired,partA:sp?sp[0]:null,partB:sp?sp[1]:null});
+    boardSections.push({label,type,attempt,each,ids,prefixes,paired,partA:sp?sp[0]:null,partB:sp?sp[1]:null});
   });
   $('time').value=pat[1];
   updateTray();renderList();
@@ -1468,7 +1601,7 @@ async function searchAll(){
 }
 const _gen=generate;
 generate=function(){_gen();
-  if(logoData){const halves=$('paper').querySelectorAll(':scope > .twoCol');
+  if(logoData&&!$('paper').querySelector('.bsHead')){const halves=$('paper').querySelectorAll(':scope > .twoCol');
     (halves.length?[...halves]:[$('paper')]).forEach(h=>{const img=document.createElement('img');img.src=logoData;
       img.style.cssText='width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px';h.prepend(img)})}
   saveInstitute();
@@ -1749,6 +1882,7 @@ async function downloadDoc(i,btn){
 }
 
 $('inst').addEventListener('input',saveInstitute);
+if($('instWeb'))$('instWeb').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
 classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();syncSmartUI();syncMarksBox();if(smartOn)loadSmart().then(()=>syncSmartUI());
