@@ -311,7 +311,7 @@ body{padding-bottom:128px}
 <div id="instSaved" style="margin-top:8px;color:#bcd"></div>
 <button class="alt" onclick="clearInstitute()">🗑 Saved Institute Name/Logo Hatayen</button>
 <label class="smartBox"><input type="checkbox" class="smartToggle" onchange="setSmartSyllabus(this.checked)"><span><b>📘 Paper According to Smart Syllabus 2026-27</b><small>ON karne par deleted topics, deleted chapters aur deleted exercise questions show nahi honge — Pick list, Auto Pick aur Board Pattern, teeno mein. Bank se koi sawal delete nahi hota.</small><small class="smartInfo"></small></span></label>
-<button class="alt" onclick="boardPattern()">📋 Board Pattern Paper (Auto)</button>
+<button class="alt" onclick="boardPattern()">📋 Board Pattern Paper (Auto) 🔒 Premium / Ad Unlock</button>
 <button class="alt" onclick="pairingInfo()">🔗 Pairing Scheme 2027 Dekhen</button>
 <div class="row"><div><label>Long Question Marks — Ek Part (a ya b) Ke Marks</label><input id="setupLongMarks" type="number" min="0.5" step="0.5" value="4" oninput="setTypeMarksValue('long',this.value)">
 <small style="color:#bcd">Long ke marks har book mein alag hote hain, is liye khud likhen. Har picked long sawal ek <b>part</b> hai; do parts (a) aur (b) mil kar full long banta hai (maslan 4 likhen to (a) 4 + (b) 4 = 8, 5 likhen to 5 + 5 = 10). Board Pattern mein marks pairing scheme ke mutabiq rehte hain.</small></div></div>
@@ -508,7 +508,7 @@ function marksLabel(type){return type=='long'?('Long part '+fmtMarks(MARKS.long)
 function pickedMarks(qs){return qs.reduce((sum,q)=>sum+(MARKS[q.type]||0),0)}
 let selClass=null,selSubject=null,selChapter='',selType='mcq',unlocked=false;
 const selChapters=new Set();
-const sessionUnlocked=new Set(); let pendingChapter=null;
+const sessionUnlocked=new Set(); const boardUnlocked=new Set(); let pendingChapter=null,pendingBoardKey=null;
 const picked=new Map();
 // Splash 5 second: is doran ads (banner/interstitial/rewarded/app-open)
 // background mein load hote hain. Premium users ko koi ad load nahi hota.
@@ -523,7 +523,7 @@ function classCards(){
     <div class="big">${c}</div><div>Class ${c}</div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
 }
 function pickClass(c){
-  selClass=c;selSubject=null;picked.clear();updateTray();selChapter='';selChapters.clear();classCards();
+  selClass=c;selSubject=null;picked.clear();boardSections=null;updateTray();selChapter='';selChapters.clear();classCards();
   const ALL={'9':['ICT','Physics','Chemistry','Biology','Mathematics','Computer Science','English','Urdu','Islamiyat','Tarjuma-tul-Quran'],
   '10':['Physics','Chemistry','Biology','Mathematics','Computer Science & Entrepreneurship','English','Urdu','Pakistan Studies','Tarjuma-tul-Quran'],
   '11':['Physics','Chemistry','Biology','Mathematics','Computer Science','English','Urdu','Islamiyat','Tarjuma-tul-Quran'],
@@ -611,7 +611,7 @@ function mediumPool(){
 }
 async function pickSubject(s){
   const meta=subjMeta(selClass,s); if(!meta)return;
-  selSubject=s;selChapter='';selChapters.clear();picked.clear();updateTray();
+  selSubject=s;selChapter='';selChapters.clear();picked.clear();boardSections=null;updateTray();
   showFlowStep('chapter');
   $('chapters').innerHTML='<p style="color:#cfe0f2">⏳ '+esc(s)+' ke sawal load ho rahe hain…</p>';
   try{await loadSubject(selClass,s)}
@@ -622,7 +622,7 @@ async function pickSubject(s){
   refreshChapters();syncSmartUI();
   if(currentScreen=='home'&&currentFlowStep=='chapter')showFlowStep('chapter',false);
 }
-$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();showFlowStep('chapter',false)});
+$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();boardSections=null;updateTray();refreshChapters();showFlowStep('chapter',false)});
 function refreshChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
@@ -631,9 +631,9 @@ function refreshChapters(){
   $('chapters').innerHTML=allCard+chapters.map((q,idx)=>{
     const n=f.filter(x=>x.chapter_no==q.chapter_no).length;
     const name=q.chapter.replace(/^(Chapter|Ch#|باب|سبق( نمبر)?)\s*\d+[:：—-]?\s*/,'');
-    const locked=idx>=(CFG.freeChapters||1)&&!premiumFor(selClass)&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
+    const locked=!chapterUnlocked(selClass,selSubject,q.chapter_no);
     return `<div class="card ${selChapters.has(q.chapter_no)?'sel':''}" onclick="pickChapter(${q.chapter_no},${locked})">
-    ${idx<(CFG.freeChapters||1)?'<span class="free">FREE</span>':''}${locked?'<span class="lock">🔒</span>':(idx>=(CFG.freeChapters||1)?'<span class="lock">🔓</span>':'')}
+    ${isFreeChapter(selClass,selSubject,q.chapter_no)?'<span class="free">FREE</span>':''}${locked?'<span class="lock">🔒</span>':(!isFreeChapter(selClass,selSubject,q.chapter_no)?'<span class="lock">🔓</span>':'')}
     <div class="big">${q.chapter_no}</div><div><b>${esc(name)}</b></div><small>${n} questions${locked?' • Locked':''}</small></div>`}).join('');
 }
 function pickChapter(no,locked){
@@ -670,34 +670,77 @@ function syncAdsPremium(){
   return active;
 }
 function premiumFor(c){
-  if(!isPremiumActive())return unlocked;
+  if(!isPremiumActive())return false;
   const pkg=localStorage.getItem('pgPremium')||'';
   if(pkg.includes('Both'))return true;
   if(pkg.includes('Matric'))return c=='9'||c=='10';
   if(pkg.includes('Inter'))return c=='11'||c=='12';
-  return unlocked;
+  return false;
+}
+// ===== Chapter / Board Pattern gating =====
+// Free chapter hamesha asal (full book) chapter order se tay hota hai —
+// Smart Syllabus ya medium badalne se koi locked chapter free nahi banta.
+const _chapterOrderCache={};
+function chapterOrder(cls,subj){
+  const key=cls+'|'+subj,c=_chapterOrderCache[key];
+  if(c&&c.bankLen==BANK.length)return c.order;
+  const order=[...new Set(BANK.filter(q=>q.class==cls&&q.subject==subj).map(q=>q.chapter_no))].sort((a,b)=>a-b);
+  _chapterOrderCache[key]={bankLen:BANK.length,order};return order;
+}
+function isFreeChapter(cls,subj,no){
+  const i=chapterOrder(cls,subj).indexOf(no);
+  return i>=0&&i<(CFG.freeChapters||1);
+}
+function chapterUnlocked(cls,subj,no){
+  return isFreeChapter(cls,subj,no)||premiumFor(cls)||sessionUnlocked.has(cls+'-'+subj+'-'+no);
+}
+function questionUnlocked(q){
+  if(!q||q.own)return true;
+  return chapterUnlocked(q.class||selClass,q.subject||selSubject,q.chapter_no);
+}
+// Board Pattern poori book se banta hai, is liye ye paid feature hai:
+// Premium (is class ka package), ya is subject ke liye rewarded ad se
+// session unlock, ya saare chapters pehle se unlock — teeno mein se ek
+// lazmi hai. Sirf pehla (free) chapter Board Pattern ke liye kaafi nahi.
+function boardAllowed(){
+  if(!selClass||!selSubject)return false;
+  if(premiumFor(selClass))return true;
+  if(boardUnlocked.has(selClass+'|'+selSubject))return true;
+  const order=chapterOrder(selClass,selSubject);
+  return order.length>0&&order.every(no=>chapterUnlocked(selClass,selSubject,no));
+}
+function requestBoardUnlock(){
+  if(isPremiumActive()){
+    alert('Board Pattern Paper Premium feature hai aur ye class aapke Premium package mein shamil nahi hai. Is class ke liye Premium package upgrade karen — WhatsApp par rabta karen.');
+    return;
+  }
+  if(confirm('🔒 Board Pattern Paper poori book (saare chapters) se banta hai, is liye free nahi hai.\n\nPremium lein to baghair ad ke saare chapters + Board Pattern unlock ho jayega. Ya ek rewarded ad dekh kar is subject ka Board Pattern is session ke liye unlock karen.\n\nOK = Ad dekh kar unlock karen\nCancel = Premium dekhen')){
+    pendingChapter=-1;pendingBoardKey=selClass+'|'+selSubject;startRewardAd();
+  }else{
+    navGo(document.querySelectorAll('#bottomNav a')[3],'premium');
+  }
 }
 function pickAllChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
-  const allSelected=chapters.every((q,idx)=>idx<(CFG.freeChapters||1)||unlocked||sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no)||selChapters.has(q.chapter_no));
-  if(selChapters.size==chapters.length){selChapters.clear();refreshChapters();return}
-  // locked chapters need ad/premium; select free+unlocked, warn about locked
+  if(selChapters.size==chapters.length&&chapters.every(q=>selChapters.has(q.chapter_no))){selChapters.clear();refreshChapters();return}
+  // locked chapters need ad/premium; select free+unlocked only, warn about locked
   let lockedCount=0;
-  chapters.forEach((q,idx)=>{
-    const locked=idx>=(CFG.freeChapters||1)&&!premiumFor(selClass)&&!sessionUnlocked.has(selClass+'-'+selSubject+'-'+q.chapter_no);
-    if(locked)lockedCount++;else selChapters.add(q.chapter_no);
+  chapters.forEach(q=>{
+    if(!chapterUnlocked(selClass,selSubject,q.chapter_no)){lockedCount++;selChapters.delete(q.chapter_no)}
+    else selChapters.add(q.chapter_no);
   });
   refreshChapters();
   if(lockedCount)alert(lockedCount+' chapters locked hain — ad dekh kar ya Premium se unlock karen. Baaki select ho gaye hain.');
 }
 function continueChapters(){
-  if(!selChapters.size){alert('Pehle kam az kam ek chapter select karen');return}
+  [...selChapters].forEach(no=>{if(!chapterUnlocked(selClass,selSubject,no))selChapters.delete(no)});
+  if(!selChapters.size){alert('Pehle kam az kam ek chapter select karen — pehla chapter free hai, baaki ad ya Premium se unlock honge');refreshChapters();return}
   renderTabs();renderList();
   showFlowStep('pick');
 }
 const TYPES=[['mcq','MCQs'],['short','Short Questions'],['long','Long Questions'],['quick_check','Quick Check']];
-function chapterPool(){return mediumPool().filter(q=>selChapters.has(q.chapter_no))}
+function chapterPool(){return mediumPool().filter(q=>selChapters.has(q.chapter_no)&&questionUnlocked(q))}
 function renderTabs(){
   const p=chapterPool();
   $('typeTabs').innerHTML=TYPES.map(([t,label])=>{
@@ -722,17 +765,24 @@ function renderList(){
 }
 function findQ(id){return mediumPool().find(q=>q.id==id)||BANK.find(q=>q.id==id)}
 function togglePick(id){
-  if(picked.has(id))picked.delete(id);else{const q=findQ(id);if(q)picked.set(id,q)}
+  if(picked.has(id))picked.delete(id);
+  else{
+    const q=findQ(id);
+    if(q&&!questionUnlocked(q)){alert('🔒 Ye sawal locked chapter ka hai — pehle chapter ad dekh kar ya Premium se unlock karen.');return}
+    if(q)picked.set(id,q);
+  }
+  boardSections=null;
   updateTray();renderList();
 }
 function dropPick(ev,id){ev.preventDefault();const dragId=ev.dataTransfer.getData('text');if(dragId&&!picked.has(dragId))togglePick(dragId)}
 function autoPick(){
-  const p=chapterPool().filter(q=>q.type==selType&&!picked.has(q.id));
+  const p=chapterPool().filter(q=>q.type==selType&&!picked.has(q.id)&&questionUnlocked(q));
   for(let i=p.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[p[i],p[j]]=[p[j],p[i]]}
   p.slice(0,+$('autoN').value).forEach(q=>picked.set(q.id,q));
+  boardSections=null;
   updateTray();renderList();
 }
-function clearPicks(){picked.clear();updateTray();renderList()}
+function clearPicks(){picked.clear();boardSections=null;updateTray();renderList()}
 function updateTray(){
   const qs=[...picked.values()];
   const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):pickedMarks(qs);
@@ -858,7 +908,19 @@ function boardBodyHtml(qs,rtl){
 }
 function generate(){
   const qs=[...picked.values()];
-  if(!qs.length){alert('Pehle kuch questions pick karo');return}
+  if(!qs.length){alert('Pehle kuch questions pick karo');return false}
+  // Aakhri hifazati check: Board Pattern baghair Premium/ad-unlock ke
+  // generate nahi hoga, aur manual paper mein locked chapter ke sawal
+  // kisi bhi raste se aaye hon to paper nahi banega.
+  if(boardSections&&!boardAllowed()){requestBoardUnlock();return false}
+  if(!boardSections){
+    const lockedQs=qs.filter(q=>!questionUnlocked(q));
+    if(lockedQs.length){
+      lockedQs.forEach(q=>picked.delete(q.id));updateTray();
+      alert('🔒 '+lockedQs.length+' sawal locked chapters ke thay, woh paper se hata diye gaye hain. Chapter ad dekh kar ya Premium se unlock karen, phir dobara pick karen.');
+      return false;
+    }
+  }
   const rtl=$('medium').value=='Urdu',ver=$('version').value,fs=$('fontsize').value;
   const marks=boardSections?boardSections.reduce((s,sec)=>s+sec.attempt*sec.each,0):pickedMarks(qs);
   const titles={mcq:rtl?'معروضی سوالات':'MCQs',quick_check:rtl?'کوئک چیک':'Quick Check',short:rtl?'مختصر سوالات':'Short Questions',long:rtl?'طویل سوالات':'Long Questions'};
@@ -915,6 +977,7 @@ function generate(){
   $('paperWrap').style.display='block';
   openPreview(); paginatePaper(ver);
   genCount++; if(genCount%2==0) setTimeout(showInterstitial,600);
+  return true;
 }
 let katexPromise=null;
 function loadKatex(){
@@ -1053,7 +1116,7 @@ how:`<h2>How to Use</h2>
 <li>Select the <b>Subject</b>.</li>
 <li>Choose <b>Urdu, English or Bilingual</b> medium, then select a <b>Chapter</b>. The first chapter is free; other chapters are locked and can be opened by watching a rewarded ad or with Premium.</li>
 <li>Open the <b>MCQ, Short, Long or Quick Check</b> section and <b>Pick</b> questions, or use Auto Pick. Total marks update at the top.</li>
-<li>Write your institute name, choose the paper version and font size, then <b>Generate A4 Paper</b> and Print / Save PDF.</li></ol>`,
+<li>Write your institute name, choose the paper version and font size, then <b>Generate A4 Paper</b> and Print / Save PDF.</li><li><b>Board Pattern Paper</b> is made from the full book, so it needs Premium, or a rewarded ad to unlock it for that subject in the current session.</li></ol>`,
 privacy:`<h2>Privacy Policy</h2>
 <p><i>Last updated: 19 December 2026</i></p>
 <p><b>Paper Generator</b> (A Project by Shami Academy) is an educational app made for <b>teachers and adult users</b> (schools, academies and tutors) to create chapter-wise test papers for Classes 9 to 12. It is <b>not directed at children</b>.</p>
@@ -1069,7 +1132,7 @@ terms:`<h2>Terms of Use</h2>
 <p><i>Last updated: 19 December 2026</i></p>
 <p>By using <b>Paper Generator</b> (A Project by Shami Academy), you agree to these terms. The app is made for <b>teachers and adult users</b>; it is not directed at children.</p>
 <p><b>Educational use:</b> Papers generated with this app are for educational purposes — class tests, revision and exam preparation. Please verify questions against your board syllabus before use in official examinations; boards may change syllabus, pairing schemes and patterns.</p>
-<p><b>Free version and ads:</b> The first chapter of each subject is free. Other chapters can be unlocked for a session by watching a rewarded ad, and the free version shows Google AdMob ads. Unlocked chapters re-lock when the app restarts.</p>
+<p><b>Free version and ads:</b> The first chapter of each subject is free. Other chapters can be unlocked for a session by watching a rewarded ad, and the free version shows Google AdMob ads. Unlocked chapters re-lock when the app restarts. The <b>Board Pattern Paper</b> is generated from the full book, so it requires Premium or a rewarded-ad unlock for that subject in the current session.</p>
 <p><b>Premium subscription:</b> Premium packages (Matric Classes 9+10 and Inter Classes 11+12) are bought by contacting us on WhatsApp <a href="https://wa.me/923087179003" target="_blank">03087179003</a> and paying the stated price (currently Rs 500/month, Rs 1,000/3 months or Rs 4,000/year per package; prices may change and any discount offer is limited as stated in the app). After payment, Premium is activated on your Gmail address; you log in with that Gmail and password. Premium works on <b>one device</b> at a time, unlocks the chapters of your package classes, and removes all ads until expiry. Do not share your login; sharing may cause the account to be blocked. Premium is not transferable and fees are generally non-refundable once activated, except where we cannot provide the service.</p>
 <p><b>Acceptable use:</b> Do not copy, extract, resell or redistribute the question bank or app content, and do not attempt to bypass ads, locks or Premium checks.</p>
 <p><b>Content:</b> Questions, past papers, pairing schemes, smart syllabus and model papers are provided for study and teaching. We try to keep them accurate but do not guarantee they are error-free or identical to official board papers.</p>
@@ -1115,13 +1178,19 @@ function startRewardAd(){
   +'<span style="background:#fbbc04;color:#000;padding:3px 10px;border-radius:4px;font-weight:700">Ad • Google Test Ad</span>'
   +'<div style="font-size:80px;margin:18px">▶️</div><h2 style="margin:4px">Rewarded Video Ad</h2>'
   +'<p>'+esc(CFG.adRewarded)+'</p><div id="adCount" style="font-size:44px;font-weight:800"></div>'
-  +'<p>Ad khatam hone par chapter unlock hoga</p></div>';
+  +'<p>Ad khatam hone par unlock ho jayega</p></div>';
   document.body.appendChild(ad);
   let t=5;ad.querySelector('#adCount').textContent=t;
   const iv=setInterval(()=>{t--;ad.querySelector('#adCount').textContent=t>0?t:'✓';
     if(t<=0){clearInterval(iv);ad.remove();unlockChapter(pendingChapter)}},1000);
 }
 function unlockChapter(no){
+  if(no==-1){ // Board Pattern ka rewarded-ad unlock (is subject, is session)
+    const key=pendingBoardKey||(selClass+'|'+selSubject);
+    boardUnlocked.add(key);pendingBoardKey=null;
+    if(key==selClass+'|'+selSubject)boardPattern();
+    return;
+  }
   sessionUnlocked.add(selClass+'-'+selSubject+'-'+no);
   selChapters.add(no);refreshChapters();
 }
@@ -1566,6 +1635,7 @@ let boardSections=null;
 function boardPattern(){
   const p=mediumPool();
   if(!p.length){alert('Pehle class aur subject select karen');return}
+  if(!boardAllowed()){requestBoardUnlock();return}
   const pat=patternFor(); if(!pat)return;
   const ownKeep=[...picked.values()].filter(q=>q.own); picked.clear(); boardSections=[]; ownKeep.forEach(q=>picked.set(q.id,q));
   const used=new Set(),seenText=new Set(); let fallbacks=0;
@@ -1642,8 +1712,9 @@ PAGES.search=`<h2>🔎 Search Questions</h2>
 <button onclick="doSearch()">Search</button><div id="searchResults" style="margin-top:14px"></div>`;
 function searchIn(list,term){return list.filter(q=>q.question.toLowerCase().includes(term)).slice(0,30)}
 function showSearch(res,note){
-  $('searchResults').innerHTML=(note?'<p><small>'+note+'</small></p>':'')+(res.length?res.map(q=>
-    `<div style="border-bottom:1px solid #dde;padding:10px 0"><b>Class ${q.class} ${esc(q.subject)}</b> — ${esc(q.chapter)}<br>${esc(q.question)}</div>`).join('')
+  $('searchResults').innerHTML=(note?'<p><small>'+note+'</small></p>':'')+(res.length?res.map(q=>questionUnlocked(q)
+    ?`<div style="border-bottom:1px solid #dde;padding:10px 0"><b>Class ${q.class} ${esc(q.subject)}</b> — ${esc(q.chapter)}<br>${esc(q.question)}</div>`
+    :`<div style="border-bottom:1px solid #dde;padding:10px 0"><b>Class ${q.class} ${esc(q.subject)}</b> — ${esc(q.chapter)}<br>🔒 Locked chapter ka sawal hai — ad dekh kar ya Premium se unlock karen.</div>`).join('')
     :'<p>Koi sawal nahi mila.</p>');
 }
 function doSearch(){
@@ -1667,7 +1738,7 @@ async function searchAll(){
   showSearch(searchIn(BANK,term),'Poori bank ('+MANIFEST.total.toLocaleString()+' sawal) mein search hua.');
 }
 const _gen=generate;
-generate=function(){_gen();
+generate=function(){if(_gen()===false)return;
   if(logoData&&!$('paper').querySelector('.bsHead')){const halves=$('paper').querySelectorAll(':scope > .twoCol');
     (halves.length?[...halves]:[$('paper')]).forEach(h=>{const img=document.createElement('img');img.src=logoData;
       img.style.cssText='width:84px;height:84px;object-fit:contain;display:block;margin:0 auto 6px';h.prepend(img)})}
