@@ -40,6 +40,11 @@ h2.sec{font-family:Georgia,serif;color:#f3d98a;margin:24px 0 12px}
 .card small{opacity:.85}
 .lock{position:absolute;top:10px;right:12px;font-size:20px}
 .free{position:absolute;top:10px;left:12px;background:#1d9d55;color:#fff;font-size:11px;padding:3px 9px;border-radius:99px;font-weight:700}
+.premBadge{position:absolute;top:10px;left:12px;background:linear-gradient(90deg,#d4af37,#f0d47a);color:#071c3a;font-size:11px;padding:3px 9px;border-radius:99px;font-weight:900}
+.upgBadge{position:absolute;top:10px;left:12px;background:#7b1e2b;color:#ffd7dc;font-size:11px;padding:3px 9px;border-radius:99px;font-weight:800}
+#premiumBar{display:none;margin:10px 16px 0;padding:12px 16px;border:2px solid #d4af37;border-radius:14px;background:linear-gradient(135deg,#3a2a05,#0b3d5c);color:#ffe9a3;text-align:center;line-height:1.55;box-shadow:0 6px 22px rgba(212,175,55,.35)}
+#premiumBar b{font-family:Georgia,serif;font-size:18px;color:#f3d98a}
+#premiumBar .days{display:inline-block;background:#d4af37;color:#071c3a;font-weight:900;border-radius:99px;padding:2px 12px;margin-top:4px}
 .panel{background:rgba(255,255,255,.08);border:1px solid rgba(212,175,55,.3);border-radius:18px;padding:18px;margin-top:16px}
 label{display:block;margin:12px 0 5px;font-weight:600;color:#f3d98a}
 select,input,textarea{width:100%;padding:12px;border-radius:10px;border:1px solid rgba(255,255,255,.25);background:rgba(4,18,42,.65);color:#fff;font-size:16px}
@@ -250,6 +255,7 @@ body{padding-bottom:128px}
 <div><h1>Paper Generator</h1><small id="count"></small></div>
 <button id="menuBtn" onclick="toggleMenu(true)">☰</button></header>
 <div id="announce"></div>
+<div id="premiumBar"></div>
 <div id="maint"><div style="font-size:64px">🛠</div><h1>Maintenance</h1><p id="maintMsg">App ki behtari ke liye kuch dair band hai. Jald wapas aayegi, In Sha Allah.</p></div>
 <div id="overlay" onclick="toggleMenu(false)"></div>
 <nav id="drawer">
@@ -297,7 +303,7 @@ body{padding-bottom:128px}
 <div class="row"><div><label>Language / Medium</label><select id="medium">
 <option value="English">English Medium</option><option value="Urdu">Urdu Medium</option><option value="Both">Bilingual (Urdu + English)</option></select></div>
 </div>
-<button class="alt" onclick="navGo(document.querySelectorAll('#bottomNav a')[3],'premium')">🔓 Unlock All Chapters — Premium</button>
+<button class="alt" id="unlockAllBtn" onclick="navGo(document.querySelectorAll('#bottomNav a')[3],'premium')">🔓 Unlock All Chapters — Premium</button>
 <div class="grid" id="chapters" style="margin-top:16px"></div>
 <button onclick="continueChapters()">✔ Continue — Selected Chapters ke Sawal Dikhao</button></div>
 <div class="step panel" id="pickStep" style="display:none">
@@ -338,7 +344,7 @@ body{padding-bottom:128px}
 <option value="75">75% Book Test (75% Chapters)</option>
 <option value="100" selected>Full Book Test (100% Chapters)</option></select>
 <div id="boardPortionInfo" style="background:rgba(212,175,55,.12);border:1px solid rgba(212,175,55,.45);border-radius:12px;padding:9px 12px;margin:8px 0;color:#ffe9a3;font-size:.92em"></div>
-<button class="alt" onclick="boardPattern()">📋 Board Pattern Test Banayen (Auto) 🔒 Premium / Ad Unlock</button>
+<button class="alt" id="boardBtn" onclick="boardPattern()">📋 Board Pattern Test Banayen (Auto) 🔒 Premium / Ad Unlock</button>
 <button class="alt" onclick="pairingInfo()">🔗 Pairing Scheme 2027 Dekhen</button>
 <div class="row"><div><label>Long Question Marks — Ek Part (a ya b) Ke Marks</label><input id="setupLongMarks" type="number" min="0.5" step="0.5" value="4" oninput="setTypeMarksValue('long',this.value)">
 <small style="color:#bcd">Long ke marks har book mein alag hote hain, is liye khud likhen. Har picked long sawal ek <b>part</b> hai; do parts (a) aur (b) mil kar full long banta hai (maslan 4 likhen to (a) 4 + (b) 4 = 8, 5 likhen to 5 + 5 = 10). Board Pattern mein marks pairing scheme ke mutabiq rehte hain.</small></div></div>
@@ -410,6 +416,7 @@ body{padding-bottom:128px}
 <div id="savedList"></div></div>
 <div class="step panel" id="premiumStep" style="display:none">
 <h2 class="sec" style="margin-top:0">👑 Premium Plans</h2>
+<div id="premiumStatusTop" style="display:none;background:linear-gradient(135deg,#3a2a05,#0b3d5c);border:2px solid #d4af37;border-radius:14px;padding:14px;margin:10px 0;color:#ffe9a3;text-align:center;line-height:1.6"></div>
 <div class="offbanner" id="offBanner"><div class="ur" dir="rtl" lang="ur">پہلے 100 اساتذہ کے لیے 25 فیصد رعایت</div><div class="en" dir="ltr" lang="en">25% OFF — First 100 Teachers Only</div></div>
 <p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b> aur <b>koi ad nahi</b> — banner, interstitial, rewarded aur app-open, chaaron ads band. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
 <label>Your Gmail</label><input id="gmail" type="email" placeholder="you@gmail.com">
@@ -557,8 +564,11 @@ function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;')}
 function classCards(){
   $('classes').innerHTML=['9','10','11','12'].map(c=>{
     const n=(MANIFEST.classes[c]||{}).total||0;
+    const prem=typeof premiumFor=='function'&&premiumFor(c);
+    const upg=!prem&&typeof isPremiumActive=='function'&&isPremiumActive();
     return `<div class="card ${selClass==c?'sel':''}" onclick="pickClass('${c}')">
-    <div class="big">${c}</div><div>Class ${c}</div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
+    ${prem?'<span class="premBadge">👑 PREMIUM</span>':(upg?'<span class="upgBadge">🔒 UPGRADE</span>':'')}
+    <div class="big">${c}</div><div>Class ${c}</div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}${prem?' • 👑 Premium Unlocked':(upg?' • Premium Upgrade chahiye':'')}</small></div>`}).join('');
 }
 function pickClass(c){
   selClass=c;selSubject=null;picked.clear();boardSections=null;updateTray();selChapter='';selChapters.clear();classCards();
@@ -573,6 +583,7 @@ function pickClass(c){
     return `<div class="card" onclick="pickSubject('${s.replace(/'/g,"\\'")}')">
     <div style="font-size:34px">${ICONS[s]||'📚'}</div><div><b>${s}</b></div><small>${n?n.toLocaleString()+' questions':'Coming Soon'}</small></div>`}).join('');
   showFlowStep('subject');
+  if(typeof renderPremiumUI=='function')renderPremiumUI();
 }
 // ===== Paper According to Smart Syllabus 2026-27 =====
 // Deleted chapters/topics/exercise questions ki list smart-syllabus.json
@@ -664,15 +675,21 @@ $('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();pic
 function refreshChapters(){
   const f=mediumPool();
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
+  const premCls=premiumFor(selClass),upgCls=!premCls&&isPremiumActive();
   const allCard=`<div class="card ${selChapters.size==chapters.length&&chapters.length?'sel':''}" onclick="pickAllChapters()">
-    <div class="big">★</div><div><b>All Chapters</b></div><small>${smartOn&&SMART?'📘 Smart Syllabus':'Full Book'} • ${f.length.toLocaleString()} questions</small></div>`;
+    ${premCls?'<span class="premBadge">👑 PREMIUM</span>':(upgCls?'<span class="upgBadge">🔒 UPGRADE</span>':'')}
+    <div class="big">★</div><div><b>All Chapters</b></div><small>${smartOn&&SMART?'📘 Smart Syllabus':'Full Book'} • ${f.length.toLocaleString()} questions${premCls?' • 👑 Premium Unlocked':''}</small></div>`;
   $('chapters').innerHTML=allCard+chapters.map((q,idx)=>{
     const n=f.filter(x=>x.chapter_no==q.chapter_no).length;
     const name=q.chapter.replace(/^(Chapter|Ch#|باب|سبق( نمبر)?)\s*\d+[:：—-]?\s*/,'');
     const locked=!chapterUnlocked(selClass,selSubject,q.chapter_no);
+    const free=isFreeChapter(selClass,selSubject,q.chapter_no);
+    const badge=premCls?'<span class="premBadge">👑 PREMIUM</span>':(free?'<span class="free">FREE</span>':(upgCls&&locked?'<span class="upgBadge">🔒 UPGRADE</span>':''));
+    const icon=locked?'<span class="lock">🔒</span>':(premCls?'':(!free?'<span class="lock">🔓</span>':''));
+    const note=premCls?' • 👑 Premium Unlocked':(locked?(upgCls?' • 🔒 Premium Upgrade chahiye':' • 🔒 Locked'):'');
     return `<div class="card ${selChapters.has(q.chapter_no)?'sel':''}" onclick="pickChapter(${q.chapter_no},${locked})">
-    ${isFreeChapter(selClass,selSubject,q.chapter_no)?'<span class="free">FREE</span>':''}${locked?'<span class="lock">🔒</span>':(!isFreeChapter(selClass,selSubject,q.chapter_no)?'<span class="lock">🔓</span>':'')}
-    <div class="big">${q.chapter_no}</div><div><b>${esc(name)}</b></div><small>${n} questions${locked?' • Locked':''}</small></div>`}).join('');
+    ${badge}${icon}
+    <div class="big">${q.chapter_no}</div><div><b>${esc(name)}</b></div><small>${n} questions${note}</small></div>`}).join('');
 }
 function pickChapter(no,locked){
   if(locked){
@@ -709,11 +726,64 @@ function syncAdsPremium(){
 }
 function premiumFor(c){
   if(!isPremiumActive())return false;
+  const pkg=(localStorage.getItem('pgPremium')||'').toLowerCase();
+  const cls=String(c);
+  const matric=pkg.includes('matric'),inter=pkg.includes('inter');
+  if(pkg.includes('both')||(matric&&inter))return true;
+  if(matric&&(cls=='9'||cls=='10'))return true;
+  if(inter&&(cls=='11'||cls=='12'))return true;
+  // Fallback: package string mein class number saaf likha ho (e.g. "Class 9+10")
+  const nums=pkg.match(/\b(9|10|11|12)\b/g)||[];
+  return nums.includes(cls);
+}
+function premiumInfo(){
+  if(!isPremiumActive())return null;
   const pkg=localStorage.getItem('pgPremium')||'';
-  if(pkg.includes('Both'))return true;
-  if(pkg.includes('Matric'))return c=='9'||c=='10';
-  if(pkg.includes('Inter'))return c=='11'||c=='12';
-  return false;
+  const exp=localStorage.getItem('pgPremiumExpiry')||'';
+  let days=null,expLabel=exp;
+  if(exp){
+    const p=exp.split('-').map(Number);
+    const end=p.length==3?new Date(p[0],p[1]-1,p[2]):new Date(exp);
+    if(!isNaN(end)){
+      const today=new Date();today.setHours(0,0,0,0);
+      days=Math.max(0,Math.ceil((end-today)/86400000));
+      expLabel=end.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'});
+    }
+  }
+  return {pkg,expiry:exp,expLabel,days};
+}
+// Premium details front/top par: package, expiry, baaki din. Chapters ke
+// lock icons bhi isi ke saath refresh hote hain taake user ko saaf nazar
+// aaye ke Premium active hai aur chapters unlock hain.
+function renderPremiumUI(){
+  const info=premiumInfo();
+  const bar=$('premiumBar'),top=$('premiumStatusTop');
+  if(info){
+    const html='👑 <b>Premium Active Hai!</b><br>Package: <b>'+esc(info.pkg)+'</b>'
+      +(info.expLabel?' • Expiry: <b>'+esc(info.expLabel)+'</b>':'')
+      +(info.days!=null?'<br><span class="days">⏳ '+info.days+' din baaki hain</span>':'')
+      +'<br><small>Saare chapters unlock hain • Koi ad nahi aayega</small>';
+    if(bar){bar.innerHTML=html;bar.style.display='block'}
+    if(top){top.innerHTML=html;top.style.display='block'}
+    const ls=$('loginStatus');
+    if(ls&&!ls.textContent.includes('doosre mobile'))ls.textContent='👑 Premium active hai! Package: '+info.pkg+(info.expLabel?' — Expiry: '+info.expLabel:'')+(info.days!=null?' — '+info.days+' din baaki hain':'')+'. Saare chapters unlock, aur koi ad nahi aayega.';
+  }else{
+    if(bar)bar.style.display='none';
+    if(top)top.style.display='none';
+  }
+  const ub=$('unlockAllBtn');
+  if(ub){
+    if(selClass&&premiumFor(selClass)){ub.textContent='👑 Premium Active — Saare Chapters Unlock Hain';ub.style.display='block'}
+    else if(info){ub.textContent='🔒 Ye Class Premium Package Mein Nahi — Upgrade Karen';ub.style.display='block'}
+    else{ub.textContent='🔓 Unlock All Chapters — Premium';ub.style.display='block'}
+  }
+  const bb=$('boardBtn');
+  if(bb)bb.textContent=(selClass&&premiumFor(selClass))
+    ?'📋 Board Pattern Test Banayen (Auto) 👑 Premium Unlocked'
+    :'📋 Board Pattern Test Banayen (Auto) 🔒 Premium / Ad Unlock';
+  if(typeof classCards=='function')classCards();
+  if(selSubject&&BANK.some(q=>q.class==selClass&&q.subject==selSubject))refreshChapters();
+  if(typeof esUpdateFreeInfo=='function')esUpdateFreeInfo();
 }
 // ===== Chapter / Board Pattern gating =====
 // Free chapter hamesha asal (full book) chapter order se tay hota hai —
@@ -1617,10 +1687,10 @@ async function forgotPassword(){
 async function checkPremium(gmail,token){
   const url='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/users/'+encodeURIComponent(gmail);
   const r=await fetch(url,{headers:{Authorization:'Bearer '+token}});
-  if(!r.ok){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
+  if(!r.ok){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();$('loginStatus').textContent='Login ho gaya: '+gmail+' — Abhi premium active nahi hai.';return}
   const d=await r.json(),f=d.fields||{};
   const pkg=f.package&&f.package.stringValue||'',expiry=f.expiry&&f.expiry.stringValue||'',dev=f.device&&f.device.stringValue||'';
-  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
+  if(expiry&&new Date(expiry)<new Date()){localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();alert('Premium khatam ho gaya hai ('+expiry+'). Renew karne ke liye WhatsApp karen.');return}
   const curDev=deviceId();
   if(dev&&dev!=curDev){
     // Graceful migration: purani random binding (dev-...) isi phone par
@@ -1628,7 +1698,7 @@ async function checkPremium(gmail,token){
     // sirf tab jab purani ID isi phone ke localStorage se match kare.
     const canMigrate=curDev.startsWith('and-')&&dev.startsWith('dev-')&&dev===legacyDeviceId();
     if(!(canMigrate&&await bindDevice(url,token,curDev))){
-      localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();
+      localStorage.removeItem('pgPremium');localStorage.removeItem('pgPremiumExpiry');syncAdsPremium();renderPremiumUI();
       $('loginStatus').textContent='❌ Ye account doosre mobile par active hai. Ek account sirf ek mobile par chalta hai. Agar mobile badla hai ya app dobara install ki hai to owner se WhatsApp par Device Reset karwayen, phir isi mobile par login karen — us ke baad isi mobile par reinstall karne se ye masla nahi aayega.';
       return;
     }
@@ -1636,8 +1706,7 @@ async function checkPremium(gmail,token){
   if(!dev){await bindDevice(url,token,curDev)}
   unlocked=true;localStorage.setItem('pgPremium',pkg);localStorage.setItem('pgPremiumExpiry',expiry);
   syncAdsPremium(); // banner/interstitial/rewarded/app-open — saare ads band
-  $('loginStatus').textContent='👑 Premium active hai! Package: '+pkg+' — Saare chapters unlock, aur koi ad nahi aayega.';
-  refreshChapters();
+  renderPremiumUI(); // top banner (package/expiry/din) + chapter locks hat jayenge
 }
 // Anti-leak: block copy, right-click, long-press save
 document.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2443,5 +2512,5 @@ $('inst').addEventListener('input',saveInstitute);
 if($('instWeb'))$('instWeb').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();syncSmartUI();syncMarksBox();if(smartOn)loadSmart().then(()=>syncSmartUI());
+classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();renderPremiumUI();pgNavInit();syncSmartUI();syncMarksBox();if(smartOn)loadSmart().then(()=>syncSmartUI());
 </script></body></html>
