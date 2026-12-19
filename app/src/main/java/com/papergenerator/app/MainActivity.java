@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.print.PrintManager;
 import android.webkit.JavascriptInterface;
+import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -382,6 +383,8 @@ public class MainActivity extends Activity {
                 return true;
             }
         });
+        // Zaroori: is ke baghair JS alert()/confirm() phone par nazar hi nahi aate.
+        webView.setWebChromeClient(new WebChromeClient());
         webView.addJavascriptInterface(new PrintBridge(), "AndroidPrint");
         webView.addJavascriptInterface(new FilesBridge(), "AndroidFiles");
         webView.addJavascriptInterface(new AdsBridge(), "AndroidAds");
