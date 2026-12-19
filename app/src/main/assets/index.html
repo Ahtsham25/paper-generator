@@ -169,24 +169,24 @@ body{padding-bottom:128px}
 <img src="logo.png" alt="PG">
 <h2 style="font-family:Georgia,serif;color:#f3d98a;margin:12px 0 4px">Paper Generator</h2>
 <div style="color:#bcd;margin-bottom:12px">Classes 9–12 • Urdu + English</div>
-<a onclick="toggleMenu(false);navGo(document.querySelectorAll('#bottomNav a')[0],'home')">🏠 Home</a>
+<a onclick="toggleMenu(false,true);navGo(document.querySelectorAll('#bottomNav a')[0],'home')">🏠 Home</a>
 <a onclick="showPage('about')">ℹ️ About Us</a>
 <a onclick="showPage('how')">📖 How to Use</a>
 <a onclick="showPage('privacy')">🔒 Privacy Policy</a>
 <a onclick="showPage('terms')">📜 Terms of Use</a>
 <a onclick="showPage('contact')">📞 Contact Us</a>
 <a href="https://wa.me/923087179003" target="_blank">💬 WhatsApp Us</a>
-<a onclick="toggleMenu(false);navGo(document.querySelectorAll('#bottomNav a')[1],'past')">📄 Past Papers 2026</a>
-<a onclick="toggleMenu(false);openDocs('pairing')">🔗 Pairing Scheme</a>
-<a onclick="toggleMenu(false);openDocs('smart')">📘 Smart Syllabus</a>
-<a onclick="toggleMenu(false);openDocs('model')">📝 Model Papers</a>
+<a onclick="toggleMenu(false,true);navGo(document.querySelectorAll('#bottomNav a')[1],'past')">📄 Past Papers 2026</a>
+<a onclick="toggleMenu(false,true);openDocs('pairing')">🔗 Pairing Scheme</a>
+<a onclick="toggleMenu(false,true);openDocs('smart')">📘 Smart Syllabus</a>
+<a onclick="toggleMenu(false,true);openDocs('model')">📝 Model Papers</a>
 <a onclick="showPage('search')">🔎 Search Questions</a>
 <a onclick="enableNotifications()">🔔 Notifications On Karen</a>
 <a onclick="shareApp()">↗️ Share App</a>
 </nav>
-<div id="pageModal" onclick="if(event.target==this){this.style.display='none';trayVis(trayShouldShow())}">
+<div id="pageModal" onclick="if(event.target==this)closePage()">
 <div id="pageBox"><div id="pageContent"></div>
-<button onclick="$('pageModal').style.display='none';trayVis(trayShouldShow())">Close</button></div></div>
+<button onclick="closePage()">Close</button></div></div>
 <div id="pastViewer" oncontextmenu="return false">
 <div id="pvHead"><div id="pvTitle">Past Paper</div><button onclick="downloadPast(pvIndex,this)" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download</button><button class="alt" onclick="closePastViewer()">✕ Close</button></div>
 <div id="pvTools"><button class="alt" onclick="pvZoom(-25)">−</button><span id="pvZoomLbl">100%</span><button class="alt" onclick="pvZoom(25)">＋</button><button class="alt" onclick="pvZoom(0)">Fit</button><span style="color:#bcd;font-size:13px">Double-tap image to zoom</span></div>
@@ -202,8 +202,8 @@ body{padding-bottom:128px}
 <div class="docCard" onclick="openDocs('smart')"><span class="dic">📘</span><b>Smart Syllabus</b><small>Class 9–12 • 2026-27 Official</small><span class="freeTag">FREE Download</span></div>
 <div class="docCard" onclick="openDocs('model')"><span class="dic">📝</span><b>Model Papers</b><small>Board Pattern • Class 9–12</small><span class="freeTag">FREE Download</span></div>
 </div></div>
-<div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="showFlowStep('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
-<div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="showFlowStep('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
+<div class="step" id="subjectStep" style="display:none"><button class="alt" onclick="appBack('class')">← Back — Class Badlen</button><h2 class="sec">2. Select Subject</h2><div class="grid" id="subjects"></div></div>
+<div class="step" id="chapterStep" style="display:none"><button class="alt" onclick="appBack('subject')">← Back — Subject Badlen</button><h2 class="sec">3. Select Chapter</h2>
 <div class="row"><div><label>Language / Medium</label><select id="medium">
 <option value="English">English Medium</option><option value="Urdu">Urdu Medium</option><option value="Both">Bilingual (Urdu + English)</option></select></div>
 </div>
@@ -211,7 +211,7 @@ body{padding-bottom:128px}
 <div class="grid" id="chapters" style="margin-top:16px"></div>
 <button onclick="continueChapters()">✔ Continue — Selected Chapters ke Sawal Dikhao</button></div>
 <div class="step panel" id="pickStep" style="display:none">
-<button class="alt" style="margin-top:0" onclick="showFlowStep('chapter')">← Back — Chapters</button>
+<button class="alt" style="margin-top:0" onclick="appBack('chapter')">← Back — Chapters</button>
 <h2 class="sec">4. Pick Questions (Pick &amp; Drop)</h2>
 <p style="color:#cfe0f2;margin:0">Tap <b>Pick</b> or drag a question into the picked list. Marks pehle se fix hain aur oopar live ginay jate hain: <b>MCQ 1 mark • Short 2 marks • Long Part 4/5 marks (do parts (a)+(b) = full long 8 marks) • Quick Check 2 marks</b>.</p>
 <div class="tabs" id="typeTabs"></div>
@@ -229,7 +229,7 @@ body{padding-bottom:128px}
 <button onclick="showFlowStep('setup')">✔ Continue — Paper Settings</button>
 </div>
 <div class="step panel" id="setup" style="display:none">
-<button class="alt" style="margin-top:0" onclick="showFlowStep('pick')">← Back — Sawal Pick Karen</button>
+<button class="alt" style="margin-top:0" onclick="appBack('pick')">← Back — Sawal Pick Karen</button>
 <h2 class="sec">5. Paper Settings &amp; Generate (A4)</h2>
 <label>Institute / School Name</label><input id="inst" placeholder="Your institute name">
 <div class="row"><div><label>Student Name</label><input id="stuName" placeholder="Student name (optional)"></div>
@@ -267,8 +267,7 @@ body{padding-bottom:128px}
 <div id="pastList" style="margin-top:16px"></div>
 </div>
 <div class="step panel" id="docsStep" style="display:none">
-<button class="alt" style="margin-top:0" onclick="navGo(document.querySelectorAll('#bottomNav a')[0],'home')">← Back — Home</button>
-<h2 class="sec" id="docsTitle" style="margin-top:10px">Pairing Scheme</h2>
+<h2 class="sec" id="docsTitle" style="margin-top:0">Pairing Scheme</h2>
 <p style="color:#cfe0f2" id="docsDesc"></p>
 <input id="docsSearch" placeholder="🔍 Search karen (e.g. Chemistry, Class 10)" oninput="renderDocs()" style="margin-bottom:12px">
 <div class="tabs" id="docsClassTabs"></div>
@@ -452,7 +451,7 @@ async function pickSubject(s){
   const meds=meta.mediums||uniq(BANK.filter(q=>q.class==selClass&&q.subject==s).map(q=>q.medium));
   if(meds.length==1)$('medium').value=meds[0];
   refreshChapters();
-  showFlowStep('chapter',false);
+  if(currentScreen=='home'&&currentFlowStep=='chapter')showFlowStep('chapter',false);
 }
 $('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();updateTray();refreshChapters();showFlowStep('chapter',false)});
 function refreshChapters(){
@@ -747,13 +746,32 @@ let previewSavedDisplay=null,flowSavedDisplay=null;
 const FLOW_IDS=['subjectStep','chapterStep','pickStep','setup'];
 function flowSteps(){return [...document.querySelectorAll('main>.step')].filter(e=>!['pastStep','savedStep','premiumStep','docsStep'].includes(e.id))}
 function restorePreviewSteps(){if(previewSavedDisplay){document.querySelectorAll('main>.step').forEach((e,i)=>e.style.display=previewSavedDisplay[i]||'');previewSavedDisplay=null}}
-function hidePreview(){$('previewPage').style.display='none';restorePreviewSteps()}
-function closePreview(){hidePreview();trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'})}
-function openPreview(){trayVis(false);const steps=[...document.querySelectorAll('main>.step')];previewSavedDisplay=steps.map(e=>e.style.display);steps.forEach(e=>e.style.display='none');$('previewPage').style.display='block';window.scrollTo({top:0})}
-function toggleMenu(open){
-  // Menu khulte hi preview band: peeche leftover paper/buttons na rahen
-  if(open&&$('previewPage').style.display!='none')hidePreview();
-  $('drawer').classList.toggle('open',open);$('overlay').style.display=open?'block':'none';trayVis(!open&&trayShouldShow())}
+function hidePreview(){$('previewPage').style.display='none';pgLayers.preview=false;restorePreviewSteps()}
+function closePreview(){
+  // Preview ka Back bhi mobile back wala hi rasta hai: history se pichli
+  // screen (Paper Settings / Saved Papers) par wapas.
+  if(pgLayers.preview&&pgNavReady&&!pgNavApplying&&pgNavIndex>0&&(pgNavStack[pgNavIndex]||{}).preview){history.back();return}
+  hidePreview();trayVis(trayShouldShow());window.scrollTo({top:0,behavior:'smooth'})}
+function openPreview(){
+  trayVis(false);
+  if($('previewPage').style.display=='block'){pgLayers.preview=true;pgNavRecord();return}
+  const steps=[...document.querySelectorAll('main>.step')];previewSavedDisplay=steps.map(e=>e.style.display);steps.forEach(e=>e.style.display='none');$('previewPage').style.display='block';window.scrollTo({top:0});
+  pgLayers.preview=true;pgNavRecord()}
+function toggleMenu(open,forNav){
+  if(open){
+    if(pgLayers.menu)return;
+    $('drawer').classList.add('open');$('overlay').style.display='block';trayVis(false);
+    pgLayers.menu=true;pgNavRecord();return;
+  }
+  const wasMenu=pgLayers.menu;
+  $('drawer').classList.remove('open');$('overlay').style.display='none';pgLayers.menu=false;
+  // Drawer se kisi screen par jana hai to menu wali history entry usi
+  // screen se badal jayegi, taake mobile back menu dobara na khole.
+  if(forNav){if(wasMenu)pgReplaceNext=true;return}
+  // Sirf menu band karna hai (bahar tap / share / notifications):
+  // history se ek qadam peeche, popstate pichli screen wapas layega.
+  if(wasMenu&&pgNavReady&&!pgNavApplying&&pgNavIndex>0&&(pgNavStack[pgNavIndex]||{}).menu){history.back();return}
+  trayVis(trayShouldShow())}
 const PAGES={
 about:`<h2>About Us</h2>
 <p><b>Paper Generator</b> is an educational app for teachers, students, schools and academies in Pakistan. It helps you create chapter-wise test papers for Classes 9, 10, 11 and 12 in Urdu medium, English medium, or bilingual format.</p>
@@ -785,9 +803,13 @@ contact:`<h2>Contact Us</h2>
 <p>We would love to hear from you — suggestions, new subjects, chapter requests, or unlock codes.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>Tap the number to chat with us on WhatsApp.</p>`};
-function showPage(name){toggleMenu(false);trayVis(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex';
+function showPage(name){toggleMenu(false,true);trayVis(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex';
+  pgLayers.page=name;pgNavRecord();
   if(name=='privacy'){fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/privacy.html',{cache:'no-store'})
-    .then(r=>r.ok?r.text():'').then(t=>{if(t){const d=new DOMParser().parseFromString(t,'text/html');$('pageContent').innerHTML=d.body.innerHTML}}).catch(()=>{})}}
+    .then(r=>r.ok?r.text():'').then(t=>{if(t&&pgLayers.page=='privacy'){const d=new DOMParser().parseFromString(t,'text/html');$('pageContent').innerHTML=d.body.innerHTML}}).catch(()=>{})}}
+function closePage(){
+  if(pgLayers.page&&pgNavReady&&!pgNavApplying&&pgNavIndex>0&&(pgNavStack[pgNavIndex]||{}).page){history.back();return}
+  pgLayers.page=null;$('pageModal').style.display='none';trayVis(trayShouldShow())}
 function shareApp(){toggleMenu(false);const data={title:'Paper Generator',text:'Paper Generator app — chapter-wise papers for Classes 9-12, Urdu + English',url:location.href};
 if(navigator.share)navigator.share(data);else alert('Copy this link to share: '+location.href)}
 let adReady=false,adLoading=false;
@@ -831,22 +853,119 @@ function trayShouldShow(){return ($('pickStep').style.display!='none'||$('setup'
 // ===== Proper screen switching: har tab/step sirf apni screen =====
 let currentScreen='home',currentFlowStep='class';
 const FLOW_SCREENS={class:'classStep',subject:'subjectStep',chapter:'chapterStep',pick:'pickStep',setup:'setup'};
+// === PG NAV HISTORY START ===
+// Mobile/browser back button native app ki tarah chale: har screen, flow
+// step aur overlay (menu, info page, paper preview, PDF viewer) ki ek
+// history entry banti hai. Back dabane par popstate pichli entry ki screen
+// wapas dikhata hai; sab se pehli (Home/Class) screen par back app se
+// bahar le jata hai, jaisa native apps mein hota hai. APK WebView ka
+// onBackPressed bhi webView.goBack() karta hai, to wahan bhi yahi chalega.
+let pgNavReady=false,pgNavApplying=false,pgReplaceNext=false;
+let pgNavStack=[],pgNavIndex=0;
+let pgLayers={preview:false,viewer:null,menu:false,page:null};
+function pgState(){
+  return {pg:1,screen:currentScreen,flow:currentFlowStep,docs:docsSection,
+    docsClass:docsClass,pastClass:pastClass,pastBoard:pastBoard,
+    preview:pgLayers.preview,viewer:pgLayers.viewer,
+    menu:pgLayers.menu,page:pgLayers.page};
+}
+function pgSameState(a,b){
+  if(!a||!b)return false;
+  const strip=x=>{const c={...x};delete c.depth;return JSON.stringify(c)};
+  return strip(a)===strip(b);
+}
+function pgNavRecord(){
+  if(!pgNavReady||pgNavApplying){pgReplaceNext=false;return}
+  const state=pgState(),cur=pgNavStack[pgNavIndex];
+  if(pgSameState(state,cur)){pgReplaceNext=false;return}
+  if(pgReplaceNext){
+    pgReplaceNext=false;
+    // Menu se usi screen par gaye jahan pehle se thay: menu entry khatam
+    // karne ke liye ek qadam peeche, duplicate entry nahi banegi.
+    if(pgNavIndex>0&&pgSameState(state,pgNavStack[pgNavIndex-1])){history.back();return}
+    state.depth=pgNavIndex;
+    try{history.replaceState(state,'')}catch(e){}
+    pgNavStack[pgNavIndex]=state;return;
+  }
+  state.depth=pgNavIndex+1;
+  try{history.pushState(state,'')}catch(e){}
+  pgNavStack=pgNavStack.slice(0,pgNavIndex+1);
+  pgNavStack.push(state);pgNavIndex++;
+}
+function pgClearLayersUI(){
+  pgLayers={preview:false,viewer:null,menu:false,page:null};
+  $('drawer').classList.remove('open');$('overlay').style.display='none';
+  $('pageModal').style.display='none';
+  if($('pastViewer').classList.contains('open'))closePastViewerUI();
+}
+function pgApplyState(state){
+  pgNavApplying=true;
+  try{
+    pgClearLayersUI();
+    if(state.docs)docsSection=state.docs;
+    if(state.docsClass)docsClass=state.docsClass;
+    if(state.pastClass)pastClass=state.pastClass;
+    if(state.pastBoard!=null)pastBoard=state.pastBoard;
+    if(state.screen=='home'){
+      // Reload ke baad subject/chapter ki maloomat nahi hoti: Class se shuru
+      const flow=(state.flow&&state.flow!='class'&&!selSubject)?'class':(state.flow||'class');
+      showFlowStep(flow,false);
+    }else{
+      currentFlowStep=state.flow||currentFlowStep;
+      navGo(null,state.screen);
+      if(state.screen=='docs')renderDocs();
+    }
+    if(state.preview&&$('paper').innerHTML.trim())openPreview();
+    if(state.viewer){
+      if(state.viewer.kind=='past')viewPast(state.viewer.index);
+      else viewDoc(state.viewer.index);
+    }
+    if(state.page)showPage(state.page);
+    if(state.menu)toggleMenu(true);
+    if(!pgLayers.menu&&!pgLayers.page&&!pgLayers.viewer&&!pgLayers.preview)trayVis(trayShouldShow());
+  }finally{pgNavApplying=false;pgReplaceNext=false}
+}
+function pgNavInit(){
+  pgNavReady=true;
+  window.addEventListener('popstate',e=>{
+    const st=e.state;
+    if(!st||!st.pg)return;
+    pgNavIndex=typeof st.depth=='number'?st.depth:Math.max(0,pgNavIndex-1);
+    pgNavStack[pgNavIndex]=st;
+    pgApplyState(st);
+  });
+  const s=history.state;
+  if(s&&s.pg){pgNavIndex=s.depth||0;pgNavStack[pgNavIndex]=s;pgApplyState(s);return}
+  const init=pgState();init.depth=0;
+  try{history.replaceState(init,'')}catch(e){}
+  pgNavStack=[init];pgNavIndex=0;
+}
+function appBack(fallbackStep){
+  if(pgNavReady&&pgNavIndex>0){history.back();return}
+  if(fallbackStep)showFlowStep(fallbackStep);
+}
+// === PG NAV HISTORY END ===
 function showFlowStep(step,scroll){
   currentScreen='home';currentFlowStep=step;
   $('previewPage').style.display='none';previewSavedDisplay=null;
+  if(!pgNavApplying)pgClearLayersUI();
   flowSteps().forEach(e=>e.style.display=e.id===FLOW_SCREENS[step]?'block':'none');
   $('pastStep').style.display='none';$('savedStep').style.display='none';$('premiumStep').style.display='none';$('docsStep').style.display='none';
+  document.querySelectorAll('#bottomNav a').forEach((a,i)=>a.classList.toggle('sel',i==0));
   trayVis(step=='pick'||step=='setup');
   if(scroll!==false)window.scrollTo({top:0});
+  pgNavRecord();
 }
 function navGo(el,where){
+  if(where=='home'){showFlowStep(currentFlowStep);return}
   // Preview screen chhodte hi paper + uske buttons hide
   hidePreview();
+  if(!pgNavApplying)pgClearLayersUI();
+  if(!el)el=document.querySelectorAll('#bottomNav a')[{past:1,saved:2,premium:3,docs:0}[where]||0];
   document.querySelectorAll('#bottomNav a').forEach(a=>a.classList.remove('sel'));
   if(el)el.classList.add('sel');
-  if(where=='home'){showFlowStep(currentFlowStep);return}
-  // Saved / Past / Premium: SIRF wahi screen — home ke saare steps hide,
-  // page top se shuru, neeche koi doosri section nahi
+  // Saved / Past / Premium / Docs: SIRF wahi screen — home ke saare steps
+  // hide, page top se shuru, neeche koi doosri section nahi
   currentScreen=where;
   flowSteps().forEach(e=>e.style.display='none');
   $('pastStep').style.display=where=='past'?'block':'none';
@@ -856,6 +975,7 @@ function navGo(el,where){
   trayVis(false);window.scrollTo({top:0});
   if(where=='saved')renderSaved();
   if(where=='past')renderPast();
+  pgNavRecord();
 }
 function paperTitle(){
   const d=new Date();
@@ -1421,13 +1541,19 @@ function pvApplyZoom(){
     el.style.maxWidth=pvZoomPct<=100?'820px':'none';
   });
 }
+let pvSession=0;
 async function viewPast(i){
-  const p=PAST_PAPERS[i];if(!p)return;pvIndex=i;pvCurrent=p;pvZoomPct=100;$('pvZoomLbl').textContent='100%';
+  pgLayers.viewer={kind:'past',index:i};pgNavRecord();
+  const session=++pvSession;
+  if(!PAST_PAPERS.length)await loadPastPapers();
+  if(session!=pvSession)return;
+  const p=PAST_PAPERS[i];if(!p){pgLayers.viewer=null;return}pvIndex=i;pvCurrent=p;pvZoomPct=100;$('pvZoomLbl').textContent='100%';
   $('pvTitle').textContent=pvTitle(p);
   $('pastViewer').classList.add('open');document.body.style.overflow='hidden';
   $('pvBody').innerHTML='<div id="pvMsg">⏳ Paper load ho raha hai…</div>';
   try{
     const blob=await pvFetchBlob(p);
+    if(session!=pvSession)return;
     if(pvObjUrl)URL.revokeObjectURL(pvObjUrl);
     pvObjUrl=URL.createObjectURL(blob);
     if(p.kind=='pdf'){
@@ -1439,10 +1565,18 @@ async function viewPast(i){
     $('pvBody').innerHTML='<div id="pvMsg">Paper load nahi ho saka. Internet check karen.<br><br><button class="alt" style="width:auto;padding:10px 22px" onclick="'+(p.title?'viewDocRetry()':'viewPast('+i+')')+'">↻ Dobara Try Karen</button></div>';
   }
 }
-function closePastViewer(){
+function closePastViewerUI(){
+  pvSession++;
   pvCleanupPdf();
   $('pastViewer').classList.remove('open');document.body.style.overflow='';
   $('pvBody').innerHTML='';if(pvObjUrl){URL.revokeObjectURL(pvObjUrl);pvObjUrl=''}pvIndex=-1;pvCurrent=null;
+  pgLayers.viewer=null;
+}
+function closePastViewer(){
+  // Viewer band karna bhi history se ek qadam peeche hai, taake uske baad
+  // mobile back dobara wahi viewer na khole.
+  if(pgLayers.viewer&&pgNavReady&&!pgNavApplying&&pgNavIndex>0&&(pgNavStack[pgNavIndex]||{}).viewer){history.back();return}
+  closePastViewerUI();
 }
 function pvZoom(delta){
   pvZoomPct=delta==0?100:Math.min(300,Math.max(50,pvZoomPct+delta));
@@ -1497,11 +1631,16 @@ async function renderDocs(){
      <button onclick="downloadDoc(${DOCS.indexOf(d)},this)" style="background:linear-gradient(90deg,#25D366,#128C7E);color:#fff">⬇ Download FREE</button></div></div>`).join('');
 }
 async function viewDoc(i){
-  const p=DOCS[i];if(!p)return;pvIndex=-1;pvCurrent=p;pvZoomPct=100;$('pvZoomLbl').textContent='100%';
+  pgLayers.viewer={kind:'doc',index:i};pgNavRecord();
+  const session=++pvSession;
+  if(!DOCS.length)await loadDocs();
+  if(session!=pvSession)return;
+  const p=DOCS[i];if(!p){pgLayers.viewer=null;return}pvIndex=-1;pvCurrent=p;pvZoomPct=100;$('pvZoomLbl').textContent='100%';
   $('pvTitle').textContent=pvTitle(p);
   $('pastViewer').classList.add('open');document.body.style.overflow='hidden';
   $('pvBody').innerHTML='<div id="pvMsg">⏳ File load ho rahi hai…</div>';
   try{const blob=await pvFetchBlob(p);
+    if(session!=pvSession)return;
     if(pvObjUrl)URL.revokeObjectURL(pvObjUrl);
     pvObjUrl=URL.createObjectURL(blob);
     if(p.kind=='pdf'){await renderPdfInViewer(blob)}
@@ -1523,5 +1662,5 @@ async function downloadDoc(i,btn){
 $('inst').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();
+classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();pgNavInit();
 </script></body></html>
