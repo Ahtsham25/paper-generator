@@ -130,15 +130,18 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 @media(max-width:560px){.bsLogo{width:48px;height:48px}.bsSpacer{width:48px}.bsInst{font-size:1.3em}.bsOpts{grid-template-columns:repeat(auto-fit,minmax(120px,1fr))}}
 /* E-Sheet (OMR bubble answer sheet, practice format) */
 #paper.esheetPaper{font-family:Arial,Helvetica,sans-serif;color:#000}
-.esPage{border:2.5px solid #000;padding:14px 16px;margin-bottom:18px;background:#fff}
-.esHead{display:flex;align-items:center;gap:12px;border-bottom:3px double #000;padding-bottom:8px}
+.esPage{border:2.5px solid var(--esColor,#000);padding:14px 24px 14px 16px;margin-bottom:18px;background:#fff;position:relative;overflow:hidden;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.esPage>*{position:relative;z-index:1}
+.esPage>.esWatermark{position:absolute;z-index:0;top:50%;left:50%;transform:translate(-50%,-50%);width:55%;max-width:420px;opacity:.07;pointer-events:none}
+.esEdge{position:absolute;z-index:1;right:3px;top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font-size:9px;letter-spacing:1px;color:#555;white-space:nowrap}
+.esHead{display:flex;align-items:center;gap:12px;border-bottom:3px double var(--esColor,#000);padding-bottom:8px}
 .esLogo{width:64px;height:64px;object-fit:contain;flex:0 0 auto}
 .esHeadMid{flex:1;text-align:center;min-width:0}
-.esInst{font-size:1.55em;font-weight:800;text-transform:uppercase;line-height:1.15;overflow-wrap:anywhere}
+.esInst{font-size:clamp(1.15em,5vw,1.55em);font-weight:800;text-transform:uppercase;line-height:1.35;overflow-wrap:anywhere;font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
 .esBoard{font-weight:700;text-transform:uppercase;margin-top:3px;font-size:.92em}
-.esTitle{text-align:center;font-weight:800;font-size:1.2em;letter-spacing:1px;margin:10px 0 2px;text-transform:uppercase}
+.esTitle{text-align:center;font-weight:800;font-size:1.2em;letter-spacing:1px;margin:10px 0 2px;text-transform:uppercase;color:var(--esColor,#000)}
 .esSub{text-align:center;font-size:.85em;margin-bottom:8px}
-.esBar{background:#000;color:#fff;display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:6px 10px;font-weight:800;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.esBar{background:var(--esColor,#000);color:#fff;display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;padding:6px 10px;font-weight:800;text-transform:uppercase;-webkit-print-color-adjust:exact;print-color-adjust:exact}
 .esFields{display:grid;grid-template-columns:1fr 1fr;gap:10px 22px;margin:14px 0}
 .esField{border-bottom:1.5px solid #000;min-height:26px;font-weight:700}
 .esField small{display:block;font-weight:400;font-size:.78em;color:#333}
@@ -152,28 +155,43 @@ table.paperTable th{background:#e8e8e8;font-weight:800;text-align:center}
 .esChoice{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;font-weight:700}
 .esChoice .opt{display:inline-flex;align-items:center;gap:5px}
 .esInstBox{border:1.5px solid #000;padding:10px 14px;margin:12px 0;line-height:1.55;font-size:.92em}
-.esMcqCols{display:grid;gap:8px 26px;margin:12px 0}
-.esMcqRow{display:flex;align-items:center;gap:7px;border-bottom:1px dotted #999;padding:4px 2px}
-.esMcqRow .qn{font-weight:800;min-width:34px;text-align:right}
-.esMcqRow .esBub{width:26px;height:26px;font-size:13px;margin:0}
+.esMcqCols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 18px;margin:12px 0}
+@media(min-width:760px){.esMcqCols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media print{.esMcqCols.c3{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.esMcqRow{display:flex;align-items:center;gap:6px;border-bottom:1px dotted #999;padding:4px 2px;min-width:0}
+.esMcqRow .qn{font-weight:800;min-width:28px;flex:0 0 auto;text-align:right}
+.esMcqRow .esBub{width:26px;height:26px;flex:0 0 auto;font-size:13px;margin:0}
 .esAward{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border:1.8px solid #000;margin-top:14px;text-align:center}
 .esAward div{border-right:1px solid #000;padding:8px 4px;font-weight:700;font-size:.85em}
 .esAward div:last-child{border-right:0}
 .esAward .awBox{height:42px;border-top:1px solid #000}
-.esAnsBlock{border:1.8px solid #000;margin:12px 0;padding:10px 12px}
+.esAnsBlock{border:1.8px solid var(--esColor,#000);margin:12px 0;padding:10px 12px}
 .esAnsHead{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-weight:800;margin-bottom:6px}
 .esPartBubs{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
 .esLines{background:repeating-linear-gradient(#fff,#fff 27px,#bbb 28px);min-height:168px;border-top:1px solid #999}
 .esLines.long{min-height:560px}
 .esLines.rough{min-height:760px;background:repeating-linear-gradient(#fff,#fff 27px,#ddd 28px)}
 .esFoot{display:flex;justify-content:space-between;font-size:.82em;margin-top:8px}
-.esAddr{text-align:center;font-size:.85em;margin-top:2px}
+.esAddr{text-align:center;font-size:.85em;margin-top:2px;line-height:1.5;overflow-wrap:anywhere;font-family:'Noto Nastaliq Urdu',Arial,sans-serif}
 .esMarksBox{border:1.5px solid #000;padding:2px 10px;font-size:.85em;white-space:nowrap}
 .esBlankBox{border:2px dashed #666;min-height:640px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:1.3em;font-weight:800;color:#444;padding:20px}
 .esAwardTable{width:100%;border-collapse:collapse;margin:14px 0}
 .esAwardTable th,.esAwardTable td{border:1.8px solid #000;padding:10px 6px;text-align:center;font-weight:700}
 .esAwardTable td.awCell{height:46px}
-@media print{.esPage{page-break-after:always;border:2.5px solid #000;margin:0}.esPage:last-child{page-break-after:auto}.esMcqRow,.esAnsBlock{page-break-inside:avoid}}
+@media(max-width:560px){
+#paper.esheetPaper{padding:10px 6px}
+.esPage{padding:10px 18px 10px 8px}
+.esLogo{width:44px;height:44px}
+.esMcqCols{gap:4px 10px}
+.esMcqRow{gap:4px;padding:3px 0}
+.esMcqRow .qn{min-width:24px;font-size:.92em}
+.esMcqRow .esBub{width:20px;height:20px;font-size:11px;border-width:1.5px}
+.esGrid2{gap:8px}.esBox{padding:6px}.esRoll .esBub{width:18px;height:18px;font-size:10px}
+.esBar{font-size:.82em;padding:5px 7px}
+.esAwardTable th,.esAwardTable td{padding:6px 2px;font-size:.8em}
+.esFields{gap:8px 12px}
+}
+@media print{.esPage{page-break-after:always;margin:0}.esPage:last-child{page-break-after:auto}.esMcqRow,.esAnsBlock{page-break-inside:avoid}}
 @media(max-width:560px){.esFields,.esGrid2{grid-template-columns:1fr}.esInst{font-size:1.25em}.esLogo{width:48px;height:48px}.esLines.long{min-height:420px}.esLines.rough{min-height:520px}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}@media print{header,#tray,main>.step,#splash,#bottomNav,#bannerAd{display:none!important}body{background:#fff}main{padding:0}#paperWrap{display:block!important;margin:0}#paper{box-shadow:none;width:auto!important;min-height:auto!important;height:auto!important;overflow:visible!important;padding:0}#paper .q{page-break-inside:avoid}#paper h3{page-break-after:avoid}#paper table{page-break-inside:auto}#paper tr{page-break-inside:avoid}}
 @page{size:A4;margin:10mm}@page landscape{size:A4 landscape;margin:8mm}
@@ -370,7 +388,13 @@ body{padding-bottom:128px}
 <option value="complete" selected>Complete E-Sheet — Auto Pages (Maths 34 / Science 26 / Inter 34)</option></select></div></div>
 <div class="row"><div><label>Exam Title (optional)</label><input id="esExam" placeholder="e.g. Send-Up Examination 2026"></div>
 <div><label>Date (optional)</label><input id="esDate" type="date"></div></div>
-<div class="row"><div><label>Group</label><select id="esGroup"><option>Group I</option><option>Group II</option></select></div>
+<div class="row"><div><label>Colour Theme</label><select id="esTheme">
+<option value="#000000">Black &amp; White</option><option value="#0b3d5c" selected>Navy Blue</option>
+<option value="#7b1e2b">Maroon</option><option value="#14532d">Green</option>
+<option value="#4c1d95">Purple</option><option value="#0f766e">Teal</option>
+<option value="#7c2d12">Brown</option><option value="#1d4ed8">Royal Blue</option></select></div>
+<div><label>Group</label><select id="esGroup"><option>Group I</option><option>Group II</option></select></div></div>
+<div class="row"><div></div>
 <div><label>Shift / Session</label><select id="esShift"><option>Morning</option><option>Evening</option></select></div></div>
 <button onclick="generateESheet()">🫧 E-Sheet Banayen (Preview)</button>
 <p style="color:#bcd"><small>Preview ke baad oopar <b>Save PDF</b> ya <b>Print</b> dabayen. Institute ka saved logo ho to woh bhi sheet par lagega.</small></p>
@@ -1995,9 +2019,9 @@ function esAutoMcq(){
   $('esMcq').value=lay.mcqDefault;
 }
 function esBub(t){return '<span class="esBub">'+t+'</span>'}
-let esAddrLine='';
+let esAddrLine='',esInstName='';
 function esHead(inst,board){
-  return '<div class="esHead">'+(logoData?'<img class="esLogo" src="'+logoData+'" alt="">':'<div class="esLogo"></div>')
+  return (logoData?'<img class="esWatermark" src="'+logoData+'" alt="">':'')+'<span class="esEdge">Paper Generator by Shami Academy</span><div class="esHead">'+(logoData?'<img class="esLogo" src="'+logoData+'" alt="">':'<div class="esLogo"></div>')
     +'<div class="esHeadMid"><div class="esInst">'+esc(inst)+'</div>'
     +(esAddrLine?'<div class="esAddr">'+esc(esAddrLine)+'</div>':'')
     +'<div class="esBoard">Board of Intermediate &amp; Secondary Education, '+esc(board.replace(/^BISE /,''))+'</div></div>'
@@ -2013,7 +2037,7 @@ function esRollGrid(cols,label){
   return h+'</div></div>';
 }
 function esMcqPage(inst,board,meta,start,end,total,pageNo,pageTotal){
-  const n=end-start+1,cols=n>20?3:2;
+  const n=end-start+1,cols=n>20?' c3':'';
   let rows='';
   for(let q=start;q<=end;q++)
     rows+='<div class="esMcqRow"><span class="qn">'+q+'.</span>'+['A','B','C','D'].map(esBub).join('')+'</div>';
@@ -2022,9 +2046,9 @@ function esMcqPage(inst,board,meta,start,end,total,pageNo,pageTotal){
     +'<div class="esBar"><span>Class: '+esc(meta.cls)+'</span><span>Subject: '+esc(meta.subject)+'</span><span>'+esc(meta.group)+'</span><span>MCQs: '+total+'</span></div>'
     +'<div class="esFields"><div class="esField"><small>Student Name</small></div><div class="esField"><small>Roll No</small></div></div>'
     +'<div class="esInstBox"><b>Instructions:</b> Har sawal ke liye sirf <b>ek</b> circle neelay ya kaalay pen se <b>poora</b> bharein. Tick, cross ya aadha bhara circle ghalat samjha jayega. Whitener / correction fluid istemal na karen.</div>'
-    +'<div class="esMcqCols" style="grid-template-columns:repeat('+cols+',1fr)">'+rows+'</div>'
+    +'<div class="esMcqCols'+cols+'">'+rows+'</div>'
     +'<div class="esAward"><div>MCQ Marks<div class="awBox"></div></div><div>Subjective Marks<div class="awBox"></div></div><div>Total Marks<div class="awBox"></div></div><div>Examiner Sign<div class="awBox"></div></div></div>'
-    +'<div class="esFoot"><span>Paper Generator by Shami Academy</span><span>Page '+pageNo+' of '+pageTotal+'</span></div></div>';
+    +esFoot(pageNo,pageTotal);
 }
 // Auto page plan, boards ke Mock Test E-Sheet layout jaisa:
 // Matric Maths 34 pages, Matric Science 26 pages, Inter 34 pages.
@@ -2080,7 +2104,7 @@ function esBuildPlan(cls,subject,mcq,complete){
   return {lay,plan};
 }
 function esFoot(pn,total){
-  return '<div class="esFoot"><span>Paper Generator by Shami Academy • Practice E-Sheet</span><span>Page '+pn+' of '+total+'</span></div></div>';
+  return '<div class="esFoot"><span>'+esc(esInstName||'Practice E-Sheet')+'</span><span>Page '+pn+' of '+total+'</span></div></div>';
 }
 function generateESheet(){
   const inst=$('esInst').value.trim()||'Your Institute Name';
@@ -2090,6 +2114,7 @@ function generateESheet(){
   const meta={cls:'Class '+cls,subject,group:$('esGroup').value,shift:$('esShift').value,
     exam:$('esExam').value.trim(),date:$('esDate').value};
   esAddrLine=[$('esAddr').value.trim(),$('esPhone').value.trim()].filter(Boolean).join(' • ');
+  esInstName=inst;
   try{localStorage.setItem('pgEsAddr',$('esAddr').value.trim());localStorage.setItem('pgEsPhone',$('esPhone').value.trim())}catch(e){}
   $('inst').value=inst;saveInstitute();
   selClass=cls;selSubject=subject+' E-Sheet';
@@ -2152,6 +2177,7 @@ function generateESheet(){
   });
   const paper=$('paper');
   paper.className='a4 esheetPaper';paper.style.fontSize='14px';
+  paper.style.setProperty('--esColor',($('esTheme')||{}).value||'#000000');
   paper.innerHTML=pages;
   $('paperWrap').style.display='block';
   openPreview();
