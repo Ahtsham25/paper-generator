@@ -60,6 +60,14 @@ button:disabled{opacity:.55}</style></head><body>
 <label>Free Chapters فی مضمون (باقی ad/Premium سے کھلیں گے)</label><input id="freeChapters" type="number" min="0" max="30">
 <button onclick="saveConfig('app')">💾 Save App Control</button>
 <div id="cfgStatus" class="status"></div></div>
+<div class="card"><h2>📜 Legal Pages (Play App)</h2>
+<p><small>Play Store wali app ki <b>Privacy Policy, Terms aur Disclaimer</b> yahan se edit karen. Save karne par app dobara khulne/wapas aane par naya text le legi — nayi APK ki zaroorat nahi. Naya paragraph banane ke liye khaali line chhoren. Kisi box ko bilkul khaali karke Save karne se app ki built-in policy wapas aa jayegi. Note: ye sirf app ke andar wale pages hain; Play Console listing ke liye privacy policy ka alag web link phir bhi chahiye hoga.</small></p>
+<label>Privacy Policy</label><textarea id="privacyPolicy" rows="12"></textarea>
+<label>Terms and Conditions</label><textarea id="terms" rows="12"></textarea>
+<label>Disclaimer</label><textarea id="disclaimer" rows="10"></textarea>
+<button onclick="saveConfig('legal')">💾 Save Legal Pages</button>
+<button onclick="resetLegal()" style="background:#0b2a52;color:#f2d98c">↩ Default text wapas bharen</button>
+<div id="legalStatus" class="status"></div></div>
 <div class="card"><h2>📋 Registered Buyers</h2><div id="list"></div></div>
 <div class="card"><h2>📊 App Status</h2><div id="status">Loading…</div></div>
 </main>
@@ -175,12 +183,16 @@ async function resetDevice(g){
 
 // ===== Remote config: Ad Manager + App Control (Firestore config/app) =====
 const TEST_ADS={adBanner:'ca-app-pub-3940256099942544/6300978111',adInterstitial:'ca-app-pub-3940256099942544/1033173712',adRewarded:'ca-app-pub-3940256099942544/5224354917',adAppOpen:'ca-app-pub-3940256099942544/9257395921'};
-const CFG_DEFAULTS={...TEST_ADS,announcement:'',announcementOn:false,maintenance:false,maintenanceMsg:'',price1:500,price3:1000,price12:4000,oldPrice1:667,oldPrice3:1333,oldPrice12:5333,discountUr:'پہلے 100 اساتذہ کے لیے 25 فیصد رعایت',discountEn:'25% OFF — First 100 Teachers Only',whatsapp:'923087179003',freeChapters:1};
+const CFG_DEFAULTS={...TEST_ADS,announcement:'',announcementOn:false,maintenance:false,maintenanceMsg:'',price1:500,price3:1000,price12:4000,oldPrice1:667,oldPrice3:1333,oldPrice12:5333,discountUr:'پہلے 100 اساتذہ کے لیے 25 فیصد رعایت',discountEn:'25% OFF — First 100 Teachers Only',whatsapp:'923087179003',freeChapters:1,
+privacyPolicy:'Last updated: 20 December 2026\n\nPaper Generator by Shami Academy is an educational app made for teachers and adult users (schools, academies and tutors) to create chapter-wise test papers for Classes 9 to 12. It is not directed at children.\n\nData we collect: The free version can be used without an account. If you have Premium, we collect your Gmail address and create a login (email and password) through Google Firebase Authentication, and store your package, expiry date and device binding in Google Firestore so your subscription works on one device and can be verified. We do not sell your personal information.\n\nAdvertising (Google AdMob): The free version shows ads provided by Google AdMob (banner, interstitial, rewarded and app-open ads). To show and measure ads, Google may collect your device advertising ID, IP address, device information and ad interactions, under Google\'s privacy policy (policies.google.com/privacy). You can reset or limit your advertising ID in your Android settings. Premium users see no ads.\n\nData stored on your device: Institute name/logo, paper settings, saved papers and app preferences are stored on your device. Question data may be downloaded and cached on your device for offline use.\n\nPermissions: Internet is used for ads, Premium login/verification, downloading updated questions and documents, and opening links you tap. We do not ask for location, contacts, camera or microphone.\n\nChildren: This app is intended for teachers and adults. It is not directed at children under 13, and children should not create an account.\n\nData deletion: Clear the app data or uninstall to delete on-device data. To delete your Premium account/purchase record, contact us through our website and we will delete it.\n\nChanges: If this policy changes, we will update this page and the date above.',
+terms:'Last updated: 20 December 2026\n\nBy using Paper Generator by Shami Academy, you agree to these terms. The app is made for teachers and adult users; it is not directed at children.\n\nEducational use: Papers generated with this app are for educational purposes - class tests, revision and exam preparation. Please verify questions against your board syllabus before use in official examinations; boards may change syllabus, pairing schemes and patterns.\n\nFree version and ads: The first chapter of each subject is free. Other chapters can be unlocked for a session by watching a rewarded ad, and the free version shows Google AdMob ads. Unlocked chapters re-lock when the app restarts. The Board Pattern Paper is generated from the full book, so it requires Premium or a rewarded-ad unlock for that subject in the current session. In the app, each E-Sheet is generated after watching one rewarded ad; Premium users can generate unlimited e-sheets with no ads.\n\nPremium: Premium packages (Matric Classes 9+10 and Inter Classes 11+12) are activated on your Gmail address; log in with that Gmail and password. Premium works on one device at a time, unlocks the chapters of your package classes, and removes all ads until expiry. Do not share your login; sharing may cause the account to be blocked.\n\nAcceptable use: Do not copy, extract, resell or redistribute the question bank or app content, and do not attempt to bypass ads, locks or Premium checks.\n\nContent: Questions, past papers, pairing schemes, smart syllabus and model papers are provided for study and teaching. We try to keep them accurate but do not guarantee they are error-free or identical to official board papers.\n\nLiability: The app is provided as-is, without warranty. The developer is not responsible for printing errors, syllabus/pattern changes by boards, or losses from relying on generated papers.\n\nChanges: We may update these terms and features; continued use means you accept the updated terms.',
+disclaimer:'Last updated: 20 December 2026\n\nPaper Generator by Shami Academy is an independent educational app for teachers and adult users. It is not affiliated with, authorised by, sponsored by or endorsed by PECTAA, the Punjab Curriculum and Textbook Board, any Board of Intermediate and Secondary Education (BISE), a government department, or any textbook publisher. Board, authority, book and subject names are used only to identify the relevant class, syllabus or examination pattern.\n\nSyllabus, pairing schemes, smart syllabus deletions and paper patterns can change through official notifications. Please verify current information from the relevant board or authority and prescribed textbook before official examination use.\n\nWe try to keep questions and documents accurate, but do not guarantee that all content is complete, current or error-free. Teachers should review generated papers and E-Sheets before printing or giving them to students. Using the app does not guarantee examination marks or results.\n\nTo the extent permitted by law, the developer is not responsible for losses arising from reliance on app content, syllabus or pattern changes, printing mistakes, or service interruptions.'};
 let CFG={...CFG_DEFAULTS};
 const CFG_URL='https://firestore.googleapis.com/v1/projects/'+FB_PROJ+'/databases/(default)/documents/config/app';
 function fsVal(v){if(!v)return undefined;if('stringValue' in v)return v.stringValue;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return Number(v.doubleValue);return undefined}
 function fillConfig(){
-  ['adBanner','adInterstitial','adRewarded','adAppOpen','announcement','maintenanceMsg','price1','price3','price12','oldPrice1','oldPrice3','oldPrice12','discountUr','discountEn','whatsapp','freeChapters'].forEach(k=>{$(k).value=CFG[k]});
+  ['adBanner','adInterstitial','adRewarded','adAppOpen','announcement','maintenanceMsg','price1','price3','price12','oldPrice1','oldPrice3','oldPrice12','discountUr','discountEn','whatsapp','freeChapters'].forEach(k=>{$(k).value=CFG[k]})
+  ['privacyPolicy','terms','disclaimer'].forEach(k=>{$(k).value=CFG[k]||''});
   $('announcementOn').checked=!!CFG.announcementOn;$('maintenance').checked=!!CFG.maintenance;
   const test=Object.keys(TEST_ADS).every(k=>CFG[k]==TEST_ADS[k]);
   $('adStatus').textContent=test?'ابھی Google TEST IDs لگے ہیں — ان سے کمائی نہیں ہوتی۔ اپنی IDs paste کر کے Save کریں۔':'آپ کی اپنی Ad IDs محفوظ ہیں۔';
@@ -199,6 +211,7 @@ async function loadConfig(){
 function readConfigForm(){
   ['adBanner','adInterstitial','adRewarded','adAppOpen','announcement','maintenanceMsg','discountUr','discountEn','whatsapp'].forEach(k=>CFG[k]=$(k).value.trim());
   ['price1','price3','price12','oldPrice1','oldPrice3','oldPrice12','freeChapters'].forEach(k=>CFG[k]=Number($(k).value)||CFG_DEFAULTS[k]);
+  ['privacyPolicy','terms','disclaimer'].forEach(k=>CFG[k]=$(k).value);
   CFG.announcementOn=$('announcementOn').checked&&!!CFG.announcement;if(!CFG.announcement)$('announcementOn').checked=false;CFG.maintenance=$('maintenance').checked;
 }
 async function saveConfig(which){
@@ -207,10 +220,14 @@ async function saveConfig(which){
   for(const k of Object.keys(TEST_ADS)){
     if(CFG[k]&&!/^ca-app-pub-\d+\/\d+$/.test(CFG[k])){$('adStatus').textContent='❌ Ad ID ghalat lag rahi hai: '+k+' — Sahi shakal: ca-app-pub-XXXXXXXXXXXXXXXX/XXXXXXXXXX';$('adStatus').className='status err';return}
   }
+  const GROUPS={ads:Object.keys(TEST_ADS),
+    app:['announcement','announcementOn','maintenance','maintenanceMsg','price1','price3','price12','oldPrice1','oldPrice3','oldPrice12','discountUr','discountEn','whatsapp','freeChapters'],
+    legal:['privacyPolicy','terms','disclaimer']};
+  const keys=GROUPS[which]||Object.keys(CFG);
   const fields={};
-  Object.entries(CFG).forEach(([k,v])=>{fields[k]=typeof v=='boolean'?{booleanValue:v}:typeof v=='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)}});
-  const mask=Object.keys(CFG).map(k=>'updateMask.fieldPaths='+k).join('&');
-  const st=$(which=='ads'?'adStatus':'cfgStatus');st.textContent='Save ho raha hai…';
+  keys.forEach(k=>{const v=CFG[k];fields[k]=typeof v=='boolean'?{booleanValue:v}:typeof v=='number'?{integerValue:String(Math.round(v))}:{stringValue:String(v)}});
+  const mask=keys.map(k=>'updateMask.fieldPaths='+k).join('&');
+  const st=$(which=='ads'?'adStatus':which=='legal'?'legalStatus':'cfgStatus');st.textContent='Save ho raha hai…';
   const r=await fetch(CFG_URL+'?'+mask,{method:'PATCH',headers:{'Content-Type':'application/json',Authorization:'Bearer '+oToken},body:JSON.stringify({fields})});
   if(!r.ok){const d=await r.json().catch(()=>({}));
     st.textContent='Save nahi hua ('+r.status+')';
@@ -219,6 +236,7 @@ async function saveConfig(which){
   st.textContent='✅ Save ho gaya — main app dobara khulne ya wapas aane par ye settings le legi. Announcement khaali karke Save karne se woh app se hat jayegi.';
   st.className='status ok';st.scrollIntoView({block:'center',behavior:'smooth'});
 }
+function resetLegal(){['privacyPolicy','terms','disclaimer'].forEach(k=>{CFG[k]=CFG_DEFAULTS[k]});fillConfig();$('legalStatus').textContent='Default text bhar diya hai — Save dabane se app mein lag jayega.';$('legalStatus').className='status'}
 function resetTestAds(){Object.assign(CFG,TEST_ADS);fillConfig();$('adStatus').textContent='Test IDs bhar diye hain — Save dabane se lag jayenge۔'}
 
 if(localStorage.getItem('pgOwnerGmail'))$('ogmail').value=localStorage.getItem('pgOwnerGmail');
