@@ -1,6 +1,6 @@
 {
- "name": "Paper Generator",
- "short_name": "PG Papers",
+ "name": "APlusPaperGen by Shami Academy",
+ "short_name": "APlusPaperGen",
  "start_url": "index.html",
  "display": "standalone",
  "background_color": "#04122a",
