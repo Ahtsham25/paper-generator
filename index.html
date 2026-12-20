@@ -302,7 +302,7 @@ body.playMode #siteFooter,body.playMode #esCardTag{display:none!important}
 <span class="chip" id="trayCount">0 Questions</span><span class="chip" id="trayDetail">MCQ 0 • Short 0 • Long 0 • Quick 0</span>
 <button class="alt" style="width:auto;margin:0;padding:8px 16px" onclick="clearPicks()">Clear</button></div>
 <main>
-<div class="step" id="classStep"><div class="tabs" style="margin-bottom:14px"><button class="tab" id="patternBoardBtn" onclick="setPatternMode('board')">📋 Board Pattern</button><button class="tab sel" id="patternOwnBtn" onclick="setPatternMode('own')">✍️ Own Pattern</button></div><h2 class="sec">1. Select Class</h2><div class="grid" id="classes"></div>
+<div class="step" id="classStep"><div class="tabs" style="margin-bottom:14px"><button class="tab" id="patternBoardBtn" onclick="setPatternMode('board')">📋 Board Pattern</button><button class="tab sel" id="patternOwnBtn" onclick="setPatternMode('own')">✍️ Own Pattern</button><button class="tab" id="patternPastBtn" onclick="setPatternMode('past')">📄 Past / Model Paper</button></div><h2 class="sec">1. Select Class</h2><div class="grid" id="classes"></div>
 <h2 class="sec">📚 Board Material — FREE</h2>
 <div class="docCards">
 <div class="docCard" onclick="openDocs('pairing')"><span class="dic">🔗</span><b>Pairing Scheme</b><small>Class 9–12</small><span class="freeTag">FREE Download</span></div>
@@ -474,7 +474,7 @@ body.playMode #siteFooter,body.playMode #esCardTag{display:none!important}
 // Manifest (counts/files) chhota sa embedded hai; sawal data/<file>.json se
 // aate hain (online auto-update), IndexedDB mein cache, APK mein bundled
 // data/<file>.js offline fallback hai.
-const MANIFEST={"version": "e98d697dc606", "total": 63685, "classes": {"10": {"total": 20324, "subjects": {"Biology": {"count": 2171, "file": "10-biology.json", "mediums": ["English", "Urdu"]}, "Chemistry": {"count": 3477, "file": "10-chemistry.json", "mediums": ["English", "Urdu"]}, "Civics": {"count": 531, "file": "10-civics.json", "mediums": ["Urdu"]}, "Computer (Tech)": {"count": 364, "file": "10-computer-tech.json", "mediums": ["English", "Urdu"]}, "Computer Science & Entrepreneurship": {"count": 1818, "file": "10-computer-science-entrepreneurship.json", "mediums": ["English", "Urdu"]}, "Economics": {"count": 126, "file": "10-economics.json", "mediums": ["English", "Urdu"]}, "English": {"count": 1690, "file": "10-english.json", "mediums": ["English", "Urdu"]}, "Health and Physical Education": {"count": 321, "file": "10-health-and-physical-education.json", "mediums": ["English", "Urdu"]}, "Home Economics": {"count": 188, "file": "10-home-economics.json", "mediums": ["Urdu"]}, "Ikhlaqiyat": {"count": 261, "file": "10-ikhlaqiyat.json", "mediums": ["Urdu"]}, "Islamiyat Ikhtiyari": {"count": 326, "file": "10-islamiyat-ikhtiyari.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3586, "file": "10-mathematics.json", "mediums": ["English", "Urdu"]}, "Pakistan Studies": {"count": 420, "file": "10-pakistan-studies.json", "mediums": ["Urdu"]}, "Physics": {"count": 3342, "file": "10-physics.json", "mediums": ["English", "Urdu"]}, "Tarjuma-tul-Quran": {"count": 499, "file": "10-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1204, "file": "10-urdu.json", "mediums": ["Urdu"]}}}, "11": {"total": 11549, "subjects": {"Biology": {"count": 1536, "file": "11-biology.json", "mediums": ["English"]}, "Chemistry": {"count": 1184, "file": "11-chemistry.json", "mediums": ["English"]}, "Computer Science": {"count": 745, "file": "11-computer-science.json", "mediums": ["English"]}, "English": {"count": 759, "file": "11-english.json", "mediums": ["English"]}, "Islamiyat": {"count": 1190, "file": "11-islamiyat.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 2965, "file": "11-mathematics.json", "mediums": ["English"]}, "Physics": {"count": 1452, "file": "11-physics.json", "mediums": ["English"]}, "Tarjuma-tul-Quran": {"count": 556, "file": "11-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1162, "file": "11-urdu.json", "mediums": ["Urdu"]}}}, "12": {"total": 11739, "subjects": {"Biology": {"count": 1873, "file": "12-biology.json", "mediums": ["English"]}, "Chemistry": {"count": 2972, "file": "12-chemistry.json", "mediums": ["English"]}, "Computer Science": {"count": 843, "file": "12-computer-science.json", "mediums": ["English"]}, "English": {"count": 489, "file": "12-english.json", "mediums": ["English"]}, "Mathematics": {"count": 1549, "file": "12-mathematics.json", "mediums": ["English"]}, "Pakistan Studies": {"count": 952, "file": "12-pakistan-studies.json", "mediums": ["Urdu"]}, "Physics": {"count": 1953, "file": "12-physics.json", "mediums": ["English"]}, "Tarjuma-tul-Quran": {"count": 284, "file": "12-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 824, "file": "12-urdu.json", "mediums": ["Urdu"]}}}, "9": {"total": 20073, "subjects": {"Biology": {"count": 3057, "file": "9-biology.json", "mediums": ["English", "Urdu"]}, "Chemistry": {"count": 2022, "file": "9-chemistry.json", "mediums": ["English", "Urdu"]}, "Civics": {"count": 148, "file": "9-civics.json", "mediums": ["Urdu"]}, "Communication Skills": {"count": 577, "file": "9-communication-skills.json", "mediums": ["English", "Urdu"]}, "Computer Science": {"count": 1963, "file": "9-computer-science.json", "mediums": ["English", "Urdu"]}, "Economics": {"count": 266, "file": "9-economics.json", "mediums": ["English", "Urdu"]}, "Education": {"count": 382, "file": "9-education.json", "mediums": ["English", "Urdu"]}, "English": {"count": 1682, "file": "9-english.json", "mediums": ["English", "Urdu"]}, "Fashion Design": {"count": 330, "file": "9-fashion-design.json", "mediums": ["English", "Urdu"]}, "General Science": {"count": 298, "file": "9-general-science.json", "mediums": ["Urdu"]}, "Health & Physical Education": {"count": 342, "file": "9-health-physical-education.json", "mediums": ["English", "Urdu"]}, "Home Economics": {"count": 258, "file": "9-home-economics.json", "mediums": ["Urdu"]}, "ICT": {"count": 156, "file": "9-ict.json", "mediums": ["English", "Urdu"]}, "ICT Tech Group": {"count": 384, "file": "9-ict-tech-group.json", "mediums": ["English", "Urdu"]}, "Islamiyat": {"count": 522, "file": "9-islamiyat.json", "mediums": ["Urdu"]}, "Islamiyat Ikhtiyari": {"count": 212, "file": "9-islamiyat-ikhtiyari.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3725, "file": "9-mathematics.json", "mediums": ["English", "Urdu"]}, "Physics": {"count": 1830, "file": "9-physics.json", "mediums": ["English", "Urdu"]}, "Tarjuma-tul-Quran": {"count": 835, "file": "9-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1084, "file": "9-urdu.json", "mediums": ["Urdu"]}}}}};
+const MANIFEST={"version": "35e8f3deb7d6", "total": 65135, "classes": {"10": {"total": 20694, "subjects": {"Biology": {"count": 2210, "file": "10-biology.json", "mediums": ["English", "Urdu"]}, "Chemistry": {"count": 3509, "file": "10-chemistry.json", "mediums": ["English", "Urdu"]}, "Civics": {"count": 531, "file": "10-civics.json", "mediums": ["Urdu"]}, "Computer (Tech)": {"count": 364, "file": "10-computer-tech.json", "mediums": ["English", "Urdu"]}, "Computer Science & Entrepreneurship": {"count": 1869, "file": "10-computer-science-entrepreneurship.json", "mediums": ["English", "Urdu"]}, "Economics": {"count": 126, "file": "10-economics.json", "mediums": ["English", "Urdu"]}, "English": {"count": 1737, "file": "10-english.json", "mediums": ["English", "Urdu"]}, "General Science": {"count": 52, "file": "10-general-science.json", "mediums": ["English"]}, "Health and Physical Education": {"count": 321, "file": "10-health-and-physical-education.json", "mediums": ["English", "Urdu"]}, "Home Economics": {"count": 188, "file": "10-home-economics.json", "mediums": ["Urdu"]}, "Ikhlaqiyat": {"count": 261, "file": "10-ikhlaqiyat.json", "mediums": ["Urdu"]}, "Islamiyat Ikhtiyari": {"count": 326, "file": "10-islamiyat-ikhtiyari.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3630, "file": "10-mathematics.json", "mediums": ["English", "Urdu"]}, "Pakistan Studies": {"count": 472, "file": "10-pakistan-studies.json", "mediums": ["Urdu"]}, "Physics": {"count": 3361, "file": "10-physics.json", "mediums": ["English", "Urdu"]}, "Tarjuma-tul-Quran": {"count": 499, "file": "10-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1238, "file": "10-urdu.json", "mediums": ["Urdu"]}}}, "11": {"total": 11890, "subjects": {"Biology": {"count": 1593, "file": "11-biology.json", "mediums": ["English"]}, "Chemistry": {"count": 1244, "file": "11-chemistry.json", "mediums": ["English"]}, "Computer Science": {"count": 786, "file": "11-computer-science.json", "mediums": ["English"]}, "English": {"count": 759, "file": "11-english.json", "mediums": ["English"]}, "Islamiyat": {"count": 1190, "file": "11-islamiyat.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3032, "file": "11-mathematics.json", "mediums": ["English"]}, "Physics": {"count": 1568, "file": "11-physics.json", "mediums": ["English"]}, "Tarjuma-tul-Quran": {"count": 556, "file": "11-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1162, "file": "11-urdu.json", "mediums": ["Urdu"]}}}, "12": {"total": 11739, "subjects": {"Biology": {"count": 1873, "file": "12-biology.json", "mediums": ["English"]}, "Chemistry": {"count": 2972, "file": "12-chemistry.json", "mediums": ["English"]}, "Computer Science": {"count": 843, "file": "12-computer-science.json", "mediums": ["English"]}, "English": {"count": 489, "file": "12-english.json", "mediums": ["English"]}, "Mathematics": {"count": 1549, "file": "12-mathematics.json", "mediums": ["English"]}, "Pakistan Studies": {"count": 952, "file": "12-pakistan-studies.json", "mediums": ["Urdu"]}, "Physics": {"count": 1953, "file": "12-physics.json", "mediums": ["English"]}, "Tarjuma-tul-Quran": {"count": 284, "file": "12-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 824, "file": "12-urdu.json", "mediums": ["Urdu"]}}}, "9": {"total": 20812, "subjects": {"Biology": {"count": 3179, "file": "9-biology.json", "mediums": ["English", "Urdu"]}, "Chemistry": {"count": 2124, "file": "9-chemistry.json", "mediums": ["English", "Urdu"]}, "Civics": {"count": 148, "file": "9-civics.json", "mediums": ["Urdu"]}, "Communication Skills": {"count": 577, "file": "9-communication-skills.json", "mediums": ["English", "Urdu"]}, "Computer Science": {"count": 2049, "file": "9-computer-science.json", "mediums": ["English", "Urdu"]}, "Economics": {"count": 266, "file": "9-economics.json", "mediums": ["English", "Urdu"]}, "Education": {"count": 382, "file": "9-education.json", "mediums": ["English", "Urdu"]}, "English": {"count": 1785, "file": "9-english.json", "mediums": ["English", "Urdu"]}, "Fashion Design": {"count": 330, "file": "9-fashion-design.json", "mediums": ["English", "Urdu"]}, "General Science": {"count": 328, "file": "9-general-science.json", "mediums": ["English", "Urdu"]}, "Health & Physical Education": {"count": 342, "file": "9-health-physical-education.json", "mediums": ["English", "Urdu"]}, "Home Economics": {"count": 258, "file": "9-home-economics.json", "mediums": ["Urdu"]}, "ICT": {"count": 156, "file": "9-ict.json", "mediums": ["English", "Urdu"]}, "ICT Tech Group": {"count": 384, "file": "9-ict-tech-group.json", "mediums": ["English", "Urdu"]}, "Islamiyat": {"count": 578, "file": "9-islamiyat.json", "mediums": ["Urdu"]}, "Islamiyat Ikhtiyari": {"count": 212, "file": "9-islamiyat-ikhtiyari.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3863, "file": "9-mathematics.json", "mediums": ["English", "Urdu"]}, "Physics": {"count": 1887, "file": "9-physics.json", "mediums": ["English", "Urdu"]}, "Tarjuma-tul-Quran": {"count": 835, "file": "9-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1129, "file": "9-urdu.json", "mediums": ["Urdu"]}}}}};
 // ===== Split: Website (purchase) vs Play Store app (login only) =====
 // APK mein native bridge hota hai = Play Mode: qeematein/Buy/WhatsApp
 // purchase hints nahi, sirf Premium login + ads. Website par purchase.
@@ -614,8 +614,8 @@ function pickedMarks(qs){return qs.reduce((sum,q)=>sum+(MARKS[q.type]||0),0)}
 let selClass=null,selSubject=null,selChapter='',selType='mcq',unlocked=false;
 let patternMode='own';
 function setPatternMode(m){patternMode=m;
-  const b=$('patternBoardBtn'),o=$('patternOwnBtn'),bc=$('boardControls');
-  if(b)b.classList.toggle('sel',m=='board'); if(o)o.classList.toggle('sel',m=='own');
+  const b=$('patternBoardBtn'),o=$('patternOwnBtn'),bc=$('boardControls'),pb=$('patternPastBtn');
+  if(b)b.classList.toggle('sel',m=='board'); if(o)o.classList.toggle('sel',m=='own'); if(pb)pb.classList.toggle('sel',m=='past');
   if(bc)bc.style.display=m=='board'?'block':'none';
   if(m=='own'){boardSections=null;updateTray()}
   if(m=='board'&&typeof boardPortionInfo=='function')boardPortionInfo();
@@ -738,11 +738,12 @@ async function pickSubject(s){
   if(meds.length==1)$('medium').value=meds[0];
   refreshChapters();syncSmartUI();
   if(patternMode=='board'){showFlowStep('setup');boardPortionInfo();renderPremiumUI();return}
+  if(patternMode=='past'){selChapters.add(0);renderTabs();renderList();showFlowStep('pick');return}
   if(currentScreen=='home'&&currentFlowStep=='chapter')showFlowStep('chapter',false);
 }
-$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();boardSections=null;updateTray();refreshChapters();showFlowStep(patternMode=='board'?'setup':'chapter',false);if(patternMode=='board')boardPortionInfo()});
+$('medium').addEventListener('change',()=>{selChapter='';selChapters.clear();picked.clear();boardSections=null;updateTray();refreshChapters();if(patternMode=='past'){selChapters.add(0);renderTabs();renderList();showFlowStep('pick',false);return}showFlowStep(patternMode=='board'?'setup':'chapter',false);if(patternMode=='board')boardPortionInfo()});
 function refreshChapters(){
-  const f=mediumPool();
+  const f=mediumPool().filter(q=>q.section!='Past Paper Questions'&&q.section!='Model Paper Questions');
   const chapters=[...new Map(f.map(q=>[q.chapter_no,q])).values()].sort((a,b)=>a.chapter_no-b.chapter_no);
   const premCls=premiumFor(selClass),upgCls=!premCls&&isPremiumActive();
   const allCard=`<div class="card ${selChapters.size==chapters.length&&chapters.length?'sel':''}" onclick="pickAllChapters()">
@@ -860,7 +861,7 @@ const _chapterOrderCache={};
 function chapterOrder(cls,subj){
   const key=cls+'|'+subj,c=_chapterOrderCache[key];
   if(c&&c.bankLen==BANK.length)return c.order;
-  const order=[...new Set(BANK.filter(q=>q.class==cls&&q.subject==subj).map(q=>q.chapter_no))].sort((a,b)=>a-b);
+  const order=[...new Set(BANK.filter(q=>q.class==cls&&q.subject==subj&&q.section!='Past Paper Questions'&&q.section!='Model Paper Questions').map(q=>q.chapter_no))].sort((a,b)=>a-b);
   _chapterOrderCache[key]={bankLen:BANK.length,order};return order;
 }
 function isFreeChapter(cls,subj,no){
@@ -871,7 +872,7 @@ function chapterUnlocked(cls,subj,no){
   return isFreeChapter(cls,subj,no)||premiumFor(cls)||sessionUnlocked.has(cls+'-'+subj+'-'+no);
 }
 function questionUnlocked(q){
-  if(!q||q.own)return true;
+  if(!q||q.own||q.section=='Past Paper Questions'||q.section=='Model Paper Questions')return true;
   return chapterUnlocked(q.class||selClass,q.subject||selSubject,q.chapter_no);
 }
 // Board Pattern poori book se banta hai, is liye ye paid feature hai:
@@ -909,7 +910,7 @@ function continueChapters(){
   showFlowStep('pick');
 }
 const TYPES=[['mcq','MCQs'],['short','Short Questions'],['long','Long Questions'],['quick_check','Quick Check']];
-function chapterPool(){return mediumPool().filter(q=>selChapters.has(q.chapter_no)&&questionUnlocked(q))}
+function chapterPool(){if(patternMode=='past')return mediumPool().filter(q=>q.section=='Past Paper Questions'||q.section=='Model Paper Questions');return mediumPool().filter(q=>q.section!='Past Paper Questions'&&q.section!='Model Paper Questions'&&selChapters.has(q.chapter_no)&&questionUnlocked(q))}
 function renderTabs(){
   const p=chapterPool();
   $('typeTabs').innerHTML=TYPES.map(([t,label])=>{
@@ -963,7 +964,7 @@ function pickByExerciseRatio(pool,n,type){
 }
 function autoPick(){
   const p=chapterPool().filter(q=>q.type==selType&&!picked.has(q.id)&&questionUnlocked(q));
-  pickByExerciseRatio(p,+$('autoN').value,selType).forEach(q=>picked.set(q.id,q));
+  (patternMode=='past'?shuffleArr(p).slice(0,+$('autoN').value):pickByExerciseRatio(p,+$('autoN').value,selType)).forEach(q=>picked.set(q.id,q));
   boardSections=null;
   updateTray();renderList();
 }
@@ -2094,7 +2095,7 @@ let boardSections=null;
 // Premium ya rewarded ad unlock.
 function boardPortionChapters(){
   const pct=parseInt(($('boardPortion')||{}).value||'100',10)||100;
-  const present=new Set(mediumPool().map(q=>q.chapter_no));
+  const present=new Set(mediumPool().filter(q=>q.section!='Past Paper Questions'&&q.section!='Model Paper Questions').map(q=>q.chapter_no));
   const order=chapterOrder(selClass,selSubject).filter(no=>present.has(no));
   const count=Math.max(1,Math.ceil(order.length*pct/100));
   return {pct,order,allowed:order.slice(0,count),
@@ -2107,7 +2108,7 @@ function boardPortionInfo(){
   el.innerHTML='📚 <b>'+b.label+'</b> • Chapters <b>'+b.allowed[0]+'–'+b.allowed[b.allowed.length-1]+'</b>';
 }
 function boardPattern(){
-  const pAll=mediumPool();
+  const pAll=mediumPool().filter(q=>q.section!='Past Paper Questions'&&q.section!='Model Paper Questions');
   if(!pAll.length){alert('Pehle class aur subject select karen');return}
   if(!boardAllowed()){requestBoardUnlock();return}
   const portion=boardPortionChapters();
