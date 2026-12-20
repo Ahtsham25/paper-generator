@@ -27,6 +27,8 @@ header small{color:#cfe0f2;display:block;font-size:13px;line-height:1.35;overflo
 #tray b{color:#f3d98a;font-size:18px}
 #tray .chip{background:rgba(212,175,55,.18);border:1px solid rgba(212,175,55,.5);padding:5px 12px;border-radius:99px}
 main{max-width:980px;margin:auto;padding:8px 16px 50px;min-width:0}
+@media(min-width:1024px){main{max-width:1180px;padding:12px 28px 60px}header{padding-left:max(28px,calc((100vw - 1180px)/2 + 28px));padding-right:max(28px,calc((100vw - 1180px)/2 + 28px))}header h1{font-size:26px}.grid{grid-template-columns:repeat(auto-fit,minmax(210px,1fr))}.docCards{grid-template-columns:repeat(auto-fit,minmax(200px,1fr))}.panel{padding:24px}#bottomNav{max-width:760px;margin:0 auto;left:50%;transform:translateX(-50%);border-radius:18px 18px 0 0}#premiumBar{max-width:1124px;margin-left:auto;margin-right:auto}.qlist{max-height:70vh}}
+@media(max-width:640px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}.docCards{grid-template-columns:repeat(2,1fr);gap:10px}.row{grid-template-columns:1fr}.card{padding:32px 8px 14px}.card .big{font-size:30px}button{padding:14px 10px}}
 @media(max-width:480px){main{padding:8px 12px 50px}header{gap:10px;padding-left:12px;padding-right:12px}header img{width:44px;height:44px}#menuBtn{padding:9px 13px!important}}
 h2.sec{font-family:Georgia,serif;color:#f3d98a;margin:24px 0 12px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(155px,1fr));gap:14px;align-items:stretch}
@@ -269,7 +271,7 @@ body{padding-bottom:128px}
 <a onclick="showPage('privacy')">🔒 Privacy Policy</a>
 <a onclick="showPage('terms')">📜 Terms of Use</a>
 <a onclick="showPage('contact')">📞 Contact Us</a>
-<a href="https://wa.me/923087179003" target="_blank">💬 WhatsApp Us</a>
+<a id="drawerWa" href="https://wa.me/923087179003" target="_blank">💬 WhatsApp Us</a>
 <a onclick="toggleMenu(false,true);navGo(document.querySelectorAll('#bottomNav a')[1],'past')">📄 Past Papers 2026</a>
 <a onclick="toggleMenu(false,true);openDocs('pairing')">🔗 Pairing Scheme</a>
 <a onclick="toggleMenu(false,true);openDocs('smart')">📘 Smart Syllabus</a>
@@ -418,25 +420,25 @@ body{padding-bottom:128px}
 <h2 class="sec" style="margin-top:0">💾 Saved Papers</h2>
 <div id="savedList"></div></div>
 <div class="step panel" id="premiumStep" style="display:none">
-<h2 class="sec" style="margin-top:0">👑 Premium Plans</h2>
+<h2 class="sec" id="premTitle" style="margin-top:0">👑 Premium Plans</h2>
 <div id="premiumStatusTop" style="display:none;background:linear-gradient(135deg,#3a2a05,#0b3d5c);border:2px solid #d4af37;border-radius:14px;padding:14px;margin:10px 0;color:#ffe9a3;text-align:center;line-height:1.6"></div>
 <div class="offbanner" id="offBanner"><div class="ur" dir="rtl" lang="ur">پہلے 100 اساتذہ کے لیے 25 فیصد رعایت</div><div class="en" dir="ltr" lang="en">25% OFF — First 100 Teachers Only</div></div>
-<p style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b> aur <b>koi ad nahi</b> — banner, interstitial, rewarded aur app-open, chaaron ads band. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
+<p id="premIntro" style="color:#cfe0f2">Har class ka plan alag hai. Premium mein us class ke <b>saare chapters unlock</b> aur <b>koi ad nahi</b> — banner, interstitial, rewarded aur app-open, chaaron ads band. Account kharidne ke liye apna Gmail bhejen — hum aapke Gmail par plan activate kar denge.</p>
 <label>Your Gmail</label><input id="gmail" type="email" placeholder="you@gmail.com">
 <label>Password (apna password banayen)</label><input id="gpass" type="password" placeholder="Password">
-<label>Package Select Karen (ek se zyada bhi pick kar sakte hain)</label>
-<div class="grid">
+<label id="pkgLabel">Package Select Karen (ek se zyada bhi pick kar sakte hain)</label>
+<div class="grid" id="pkgGrid">
 <label class="plan" style="cursor:pointer"><input type="checkbox" class="pkg" value="Matric (Class 9+10)" checked onchange="calcTotal()" style="width:auto"> 🎓 <b>Matric</b><br><small>Class 9 + 10</small></label>
 <label class="plan" style="cursor:pointer"><input type="checkbox" class="pkg" value="Inter (Class 11+12)" onchange="calcTotal()" style="width:auto"> 🎓 <b>Inter</b><br><small>Class 11 + 12</small></label>
 </div>
 <div id="planTotal" style="margin-top:12px;color:#f3d98a;font-weight:700"></div>
-<div class="grid" style="margin-top:16px">
+<div class="grid" id="priceGrid" style="margin-top:16px">
 <div class="plan"><div>1 Month</div><span class="offbadge" id="off1">25% OFF</span><div class="oldprice" id="old1">Rs 667</div><div class="price" id="price1">Rs 500</div><small>per package</small><button onclick="buyPlan('1 Month')">Buy</button></div>
 <div class="plan"><div>3 Months</div><span class="offbadge" id="off3">25% OFF</span><div class="oldprice" id="old3">Rs 1,333</div><div class="price" id="price3">Rs 1,000</div><small>per package</small><button onclick="buyPlan('3 Months')">Buy</button></div>
 <div class="plan"><div>1 Year</div><span class="offbadge" id="off12">25% OFF</span><div class="oldprice" id="old12">Rs 5,333</div><div class="price" id="price12">Rs 4,000</div><small>per package</small><button onclick="buyPlan('1 Year')">Buy</button></div>
 </div>
 <button class="alt" onclick="gmailLogin()">🔐 Login with Gmail</button><button class="alt" onclick="forgotPassword()" style="margin-top:8px">🔑 Password Bhool Gaye? (Forgot Password)</button><p id="loginStatus" style="color:#f3d98a;font-weight:700"></p>
-<p style="color:#bcd"><small>Login ke baad aapka premium plan aapke Gmail account se juda rahega. Payment aur activation WhatsApp par hoga.</small></p>
+<p id="premNote" style="color:#bcd"><small>Login ke baad aapka premium plan aapke Gmail account se juda rahega. Payment aur activation WhatsApp par hoga.</small></p>
 </div>
 <div id="previewPage" style="display:none">
 <button class="alt" onclick="closePreview()">← Back</button>
@@ -468,6 +470,32 @@ body{padding-bottom:128px}
 // aate hain (online auto-update), IndexedDB mein cache, APK mein bundled
 // data/<file>.js offline fallback hai.
 const MANIFEST={"version": "e98d697dc606", "total": 63685, "classes": {"10": {"total": 20324, "subjects": {"Biology": {"count": 2171, "file": "10-biology.json", "mediums": ["English", "Urdu"]}, "Chemistry": {"count": 3477, "file": "10-chemistry.json", "mediums": ["English", "Urdu"]}, "Civics": {"count": 531, "file": "10-civics.json", "mediums": ["Urdu"]}, "Computer (Tech)": {"count": 364, "file": "10-computer-tech.json", "mediums": ["English", "Urdu"]}, "Computer Science & Entrepreneurship": {"count": 1818, "file": "10-computer-science-entrepreneurship.json", "mediums": ["English", "Urdu"]}, "Economics": {"count": 126, "file": "10-economics.json", "mediums": ["English", "Urdu"]}, "English": {"count": 1690, "file": "10-english.json", "mediums": ["English", "Urdu"]}, "Health and Physical Education": {"count": 321, "file": "10-health-and-physical-education.json", "mediums": ["English", "Urdu"]}, "Home Economics": {"count": 188, "file": "10-home-economics.json", "mediums": ["Urdu"]}, "Ikhlaqiyat": {"count": 261, "file": "10-ikhlaqiyat.json", "mediums": ["Urdu"]}, "Islamiyat Ikhtiyari": {"count": 326, "file": "10-islamiyat-ikhtiyari.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3586, "file": "10-mathematics.json", "mediums": ["English", "Urdu"]}, "Pakistan Studies": {"count": 420, "file": "10-pakistan-studies.json", "mediums": ["Urdu"]}, "Physics": {"count": 3342, "file": "10-physics.json", "mediums": ["English", "Urdu"]}, "Tarjuma-tul-Quran": {"count": 499, "file": "10-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1204, "file": "10-urdu.json", "mediums": ["Urdu"]}}}, "11": {"total": 11549, "subjects": {"Biology": {"count": 1536, "file": "11-biology.json", "mediums": ["English"]}, "Chemistry": {"count": 1184, "file": "11-chemistry.json", "mediums": ["English"]}, "Computer Science": {"count": 745, "file": "11-computer-science.json", "mediums": ["English"]}, "English": {"count": 759, "file": "11-english.json", "mediums": ["English"]}, "Islamiyat": {"count": 1190, "file": "11-islamiyat.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 2965, "file": "11-mathematics.json", "mediums": ["English"]}, "Physics": {"count": 1452, "file": "11-physics.json", "mediums": ["English"]}, "Tarjuma-tul-Quran": {"count": 556, "file": "11-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1162, "file": "11-urdu.json", "mediums": ["Urdu"]}}}, "12": {"total": 11739, "subjects": {"Biology": {"count": 1873, "file": "12-biology.json", "mediums": ["English"]}, "Chemistry": {"count": 2972, "file": "12-chemistry.json", "mediums": ["English"]}, "Computer Science": {"count": 843, "file": "12-computer-science.json", "mediums": ["English"]}, "English": {"count": 489, "file": "12-english.json", "mediums": ["English"]}, "Mathematics": {"count": 1549, "file": "12-mathematics.json", "mediums": ["English"]}, "Pakistan Studies": {"count": 952, "file": "12-pakistan-studies.json", "mediums": ["Urdu"]}, "Physics": {"count": 1953, "file": "12-physics.json", "mediums": ["English"]}, "Tarjuma-tul-Quran": {"count": 284, "file": "12-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 824, "file": "12-urdu.json", "mediums": ["Urdu"]}}}, "9": {"total": 20073, "subjects": {"Biology": {"count": 3057, "file": "9-biology.json", "mediums": ["English", "Urdu"]}, "Chemistry": {"count": 2022, "file": "9-chemistry.json", "mediums": ["English", "Urdu"]}, "Civics": {"count": 148, "file": "9-civics.json", "mediums": ["Urdu"]}, "Communication Skills": {"count": 577, "file": "9-communication-skills.json", "mediums": ["English", "Urdu"]}, "Computer Science": {"count": 1963, "file": "9-computer-science.json", "mediums": ["English", "Urdu"]}, "Economics": {"count": 266, "file": "9-economics.json", "mediums": ["English", "Urdu"]}, "Education": {"count": 382, "file": "9-education.json", "mediums": ["English", "Urdu"]}, "English": {"count": 1682, "file": "9-english.json", "mediums": ["English", "Urdu"]}, "Fashion Design": {"count": 330, "file": "9-fashion-design.json", "mediums": ["English", "Urdu"]}, "General Science": {"count": 298, "file": "9-general-science.json", "mediums": ["Urdu"]}, "Health & Physical Education": {"count": 342, "file": "9-health-physical-education.json", "mediums": ["English", "Urdu"]}, "Home Economics": {"count": 258, "file": "9-home-economics.json", "mediums": ["Urdu"]}, "ICT": {"count": 156, "file": "9-ict.json", "mediums": ["English", "Urdu"]}, "ICT Tech Group": {"count": 384, "file": "9-ict-tech-group.json", "mediums": ["English", "Urdu"]}, "Islamiyat": {"count": 522, "file": "9-islamiyat.json", "mediums": ["Urdu"]}, "Islamiyat Ikhtiyari": {"count": 212, "file": "9-islamiyat-ikhtiyari.json", "mediums": ["Urdu"]}, "Mathematics": {"count": 3725, "file": "9-mathematics.json", "mediums": ["English", "Urdu"]}, "Physics": {"count": 1830, "file": "9-physics.json", "mediums": ["English", "Urdu"]}, "Tarjuma-tul-Quran": {"count": 835, "file": "9-tarjuma-tul-quran.json", "mediums": ["Urdu"]}, "Urdu": {"count": 1084, "file": "9-urdu.json", "mediums": ["Urdu"]}}}}};
+// ===== Split: Website (purchase) vs Play Store app (login only) =====
+// APK mein native bridge hota hai = Play Mode: qeematein/Buy/WhatsApp
+// purchase hints nahi, sirf Premium login + ads. Website par purchase.
+const PLAY_MODE=!!(window.AndroidAds||window.AndroidDevice);
+const ACADEMY_SITE='https://ahtsham25.github.io/paper-generator/';
+function playClean(t){return String(t)
+ .replace(/WhatsApp par rabta karen/g,'مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں')
+ .replace(/Package upgrade ke liye WhatsApp[^.]*\./g,'مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں۔')
+ .replace(/Premium kharidne ke liye WhatsApp karen/g,'مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں')
+ .replace(/Renew karne ke liye WhatsApp karen/g,'مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں')
+ .replace(/owner se WhatsApp par Device Reset karwayen/g,'Device Reset ke liye rabta karen')
+ .replace(/owner ko WhatsApp karen/g,'dobara koshish karen')
+ .replace(/Premium khariden/g,'Premium login karen')
+ .replace(/Premium Dekhen \/ Khariden/g,'Premium Login')
+ .replace(/Premium lein to/g,'Premium login ho to')}
+if(PLAY_MODE){const _alert=window.alert;window.alert=m=>_alert(playClean(m))}
+function applyPlayMode(){
+  if(!PLAY_MODE)return;
+  ['offBanner','pkgLabel','pkgGrid','priceGrid','planTotal','drawerWa'].forEach(id=>{const e=document.getElementById(id);if(e)e.style.display='none'});
+  const t=document.getElementById('premTitle');if(t)t.textContent='👑 Premium Login';
+  const i=document.getElementById('premIntro');if(i)i.innerHTML='Premium account ho to apne <b>Gmail aur password</b> se login karen — saare chapters unlock ho jayenge aur koi ad nahi aayega.';
+  const n=document.getElementById('premNote');if(n)n.innerHTML='<small>Login ke baad aapka premium plan aapke Gmail account se juda rahega.</small><br><span dir="rtl" lang="ur" style="font-size:16px">مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں</span><br><a href="'+ACADEMY_SITE+'" target="_blank" style="color:#f3d98a;font-weight:700">Paper Generator by Shami Academy</a>';
+  const g=document.getElementById('esPremiumGate');if(g)g.innerHTML='<b>🔒 Aapki 5 free E-Sheets mukammal ho gayi hain.</b><br>Mazeed E-Sheets ke liye Premium login karen — Premium mein E-Sheets unlimited hain aur koi ad nahi.<br><button class="alt" style="margin-top:10px" onclick="navGo(document.querySelectorAll(\'#bottomNav a\')[3],\'premium\')">👑 Premium Login</button>';
+  document.querySelectorAll('a[href*="wa.me/923"]').forEach(a=>{a.href=ACADEMY_SITE;a.textContent='🌐 ہماری ویب سائٹ'});
+}
+function goPremium(){navGo(document.querySelectorAll('#bottomNav a')[3],'premium')}
 let BANK=[];               // sirf loaded subjects ke sawal
 const loadedSubjects=new Map(); // "class|subject" -> questions[]
 const RAW='https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/';
@@ -914,6 +942,7 @@ let genCount=0;
 function showInterstitial(){
   if(isPremiumActive())return; // Premium: koi interstitial ad nahi
   if(window.AndroidAds){window.AndroidAds.showInterstitial();return}
+  return; // Website: AdMob nahi, mock ad bhi nahi
   const ad=document.createElement('div');
   ad.style.cssText='position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center';
   ad.innerHTML='<div style="background:linear-gradient(160deg,#9334e6,#1a73e8);width:100%;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center">'
@@ -1259,9 +1288,25 @@ contact:`<h2>Contact Us</h2>
 <p>We would love to hear from you — suggestions, new subjects, chapter requests, or Premium.</p>
 <p><b>WhatsApp:</b> <a href="https://wa.me/923087179003" target="_blank">03087179003</a></p>
 <p>Tap the number to chat with us on WhatsApp.</p>`};
+if(PLAY_MODE){Object.keys(PAGES).forEach(k=>{PAGES[k]=PAGES[k]
+ .replace(/<a href="https:\/\/wa\.me\/[^"]*" target="_blank">[^<]*<\/a>/g,'<a href="'+ACADEMY_SITE+'" target="_blank">Paper Generator by Shami Academy</a>')
+ .replace(/03087179003/g,'')
+ .replace(/are bought by contacting us on WhatsApp[^.]*\./g,'are activated on your Gmail address; log in with that Gmail and password.')
+ .replace(/\(currently Rs [^)]*\)/g,'')
+ .replace(/If you contact us on WhatsApp to buy Premium, you may voluntarily share your name, Gmail address and payment proof; we use these only to activate your package, provide support and keep a purchase record\./g,'')
+ .replace(/If you buy Premium, we collect/g,'If you have Premium, we collect')
+ .replace(/children should not buy Premium/g,'children should not create an account')
+ .replace(/WhatsApp us and we will delete it/g,'contact us through our website and we will delete it')
+ .replace(/<p>For questions, suggestions, or to unlock all chapters, contact us on WhatsApp\.<\/p>/g,'<p dir="rtl" lang="ur">مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں</p>')
+ .replace(/<p>Tap the number to chat with us on WhatsApp\.<\/p>/g,'<p dir="rtl" lang="ur">مزید معلومات کے لیے ہماری ویب سائٹ سرچ کریں</p>')
+ .replace(/or Premium\./g,'.')
+ .replace(/<b>WhatsApp:<\/b>/g,'<b>Website:</b>')
+ .replace(/<b>Contact:<\/b> WhatsApp/g,'<b>Contact:</b> Website')
+ .replace(/opening WhatsApp links you tap/g,'opening links you tap')
+})}
 function showPage(name){toggleMenu(false,true);trayVis(false);$('pageContent').innerHTML=PAGES[name];$('pageModal').style.display='flex';
   pgLayers.page=name;pgNavRecord();
-  if(name=='privacy'){fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/privacy.html',{cache:'no-store'})
+  if(name=='privacy'&&!PLAY_MODE){fetch('https://raw.githubusercontent.com/Ahtsham25/paper-generator/main/privacy.html',{cache:'no-store'})
     .then(r=>r.ok?r.text():'').then(t=>{if(t&&pgLayers.page=='privacy'){const d=new DOMParser().parseFromString(t,'text/html');$('pageContent').innerHTML=d.body.innerHTML}}).catch(()=>{})}}
 function closePage(){
   if(pgLayers.page&&pgNavReady&&!pgNavApplying&&pgNavIndex>0&&(pgNavStack[pgNavIndex]||{}).page){history.back();return}
@@ -1285,8 +1330,9 @@ function startRewardAd(){
   }
   // Android app: real AdMob rewarded ad opens directly, no window
   if(window.AndroidAds){window.AndroidAds.showRewardedAd(String(pendingChapter));return}
-  // Web preview: Google test ad simulation opens directly full-screen
-  if(!adReady){preloadAd();alert('Ad load ho raha hai, 5 second baad phir tap karen');return}
+  // Website: ad nahi — lock par Premium purchase option
+  if(confirm('🔒 Ye chapter locked hai.\n\nPremium lein to saare chapters unlock ho jayenge, koi ad nahi.\n\nOK = Premium plans dekhen\nCancel = Wapas'))goPremium();
+  return;
   adReady=false;preloadAd();
   const ad=document.createElement('div');
   ad.style.cssText='position:fixed;inset:0;z-index:99;background:#000;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center';
@@ -1634,7 +1680,7 @@ function applyConfig(){
   if(CFG.discountUr||CFG.discountEn){ob.innerHTML='<div class="ur" dir="rtl" lang="ur">'+esc(CFG.discountUr||'')+'</div><div class="en" dir="ltr" lang="en">'+esc(CFG.discountEn||'')+'</div>';ob.style.display='block'}else ob.style.display='none';
   document.querySelectorAll('a[href*="wa.me/"]').forEach(x=>{x.href=x.href.replace(/wa\.me\/\d+/,'wa.me/'+CFG.whatsapp)});
   if(window.AndroidAds&&AndroidAds.setAdUnitIds){try{AndroidAds.setAdUnitIds(CFG.adBanner,CFG.adInterstitial,CFG.adRewarded,CFG.adAppOpen)}catch(e){}}
-  calcTotal();
+  calcTotal();applyPlayMode();
   if(selSubject)refreshChapters();
 }
 function fsVal(v){if(!v)return undefined;if('stringValue' in v)return v.stringValue;if('booleanValue' in v)return v.booleanValue;if('integerValue' in v)return Number(v.integerValue);if('doubleValue' in v)return Number(v.doubleValue);return undefined}
@@ -2552,5 +2598,5 @@ $('inst').addEventListener('input',saveInstitute);
 if($('instWeb'))$('instWeb').addEventListener('input',saveInstitute);
 
 loadInstitute();renderOwnList();
-classCards();updateTray();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();renderPremiumUI();pgNavInit();syncSmartUI();syncMarksBox();if(smartOn)loadSmart().then(()=>syncSmartUI());
+classCards();updateTray();applyPlayMode();applyConfig();loadRemoteConfig();showFlowStep('class',false);syncAdsPremium();renderPremiumUI();pgNavInit();syncSmartUI();syncMarksBox();if(smartOn)loadSmart().then(()=>syncSmartUI());
 </script></body></html>
